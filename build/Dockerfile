@@ -15,51 +15,63 @@
 ARG NODE_IMAGE=node:20.11.0-alpine
 ARG NGINX_IMAGE=openeuler/nginx:1.21.5-oe2203lts
 
-# stage 1A: build ordinary
-FROM --platform=${BUILDPLATFORM} ${NODE_IMAGE} AS build
+ARG BUILD_PLATFORM=$BUILDOS/amd64
+
+# stage 1: build
+FROM --platform=${BUILD_PLATFORM:-$BUILDPLATFORM} ${NODE_IMAGE} AS build
 
 WORKDIR /app
 
-COPY --link package.json ./
-RUN npm install
+ARG NPM_CONFIG_REGISTRY
 
-COPY --link index.html vite.config.js ./
-COPY --link ./src ./src
+# instal dependenies
+RUN --mount=source=package.json,target=package.json \
+    --mount=source=package-lock.json,target=package-lock.json \
+    npm ci
 
-RUN npm run build
+# build project
+RUN --mount=source=package.json,target=package.json \
+    --mount=source=package-lock.json,target=package-lock.json \
+    --mount=source=index.html,target=index.html \
+    --mount=source=vite.config.js,target=vite.config.js \
+    --mount=source=src,target=src \
+    npm run build
 
 # stage 2: final
 FROM ${NGINX_IMAGE} AS final
 
-USER 0
+USER 0:0
 
-ARG PLUGIN_NAME=colocation
+ENV USER=fuyao \
+    GROUP=fuyao \
+    UID=65532 \
+    GID=65532
 
-ARG USER=nonroot
-ARG HOME=/home/${USER}
+RUN groupadd -g ${GID} ${GROUP} && \
+    useradd -u ${UID} -g ${GROUP} -s /sbin/nologin -M ${USER}
 
-ENV USER=${USER}
-ENV HOME=${HOME}
-
-WORKDIR ${HOME}
-
-RUN chmod g=u "${HOME}" /etc/passwd
-
-COPY --link --from=build /app/dist/index.html /usr/share/nginx/html/
-COPY --link --from=build /app/dist/${PLUGIN_NAME}/${PLUGIN_NAME}.mjs /usr/share/nginx/html/dist/
+COPY --link --from=build /app/dist /usr/share/nginx/html
 COPY --link build/nginx.conf /etc/nginx/nginx.conf
 
-COPY --link --chmod=555 <<EOF /entrypoint
-#!/bin/sh -e
-if ! whoami > /dev/null 2>& 1; then
-    if [ -w /etc/passwd ]; then
-        echo "${USER}:x:\$(id -u):0::${HOME}:/sbin/nologin" >> /etc/passwd
-    fi
-fi
-exec "\$@"
-EOF
+
+RUN touch /var/log/nginx/access.log && \
+    touch /var/log/nginx/error.log && \
+    touch /tmp/nginx.pid
+
+RUN chown -R ${USER}:${GROUP} /etc/nginx && \
+    chown -R ${USER}:${GROUP} /var/log/nginx && \
+    chown ${USER}:${GROUP} /etc/nginx/nginx.conf && \
+    chown ${USER}:${GROUP} /tmp/nginx.pid && \
+    chown -R ${USER}:${GROUP} /usr/share/nginx/html
+
+RUN chmod -R 500 /etc/nginx/ && \
+    chmod 600 /var/log/nginx/access.log /var/log/nginx/error.log && \
+    chmod 400 /etc/nginx/nginx.conf && \
+    chmod 600 /tmp/nginx.pid && \ 
+    chmod -R 500 /usr/share/nginx/html
+
+USER ${USER}:${GROUP}
 
 EXPOSE 8080
 
-ENTRYPOINT ["/entrypoint"]
-CMD ["nginx", "-g", "daemon off;"]
+# ENTRYPOINT ["sleep", "300"]
