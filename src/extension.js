@@ -8,7 +8,7 @@ EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 
-const config = {
+const extension = {
   menu: {
     entrypoint: '/container_platform',
     pluginName: 'ray',
@@ -34,4 +34,4 @@ const config = {
   },
 };
 
-export default config;
+export default extension;

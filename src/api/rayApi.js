@@ -16,10 +16,10 @@ function commonApiPrefix() {
   const clusterStore = sessionStorage?.cluster;
   const clusterPrefix = clusterStore ? `/clusters/${clusterStore}` : '';
   let paramObj = {
-    url: `${clusterPrefix}/`,
+    nodeUrl: `${clusterPrefix}/`,
   };
   return paramObj;
-};
+}
 /**
  *  接口1
  */
