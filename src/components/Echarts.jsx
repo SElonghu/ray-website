@@ -10,7 +10,7 @@ See the Mulan PSL v2 for more details. */
 import { useEffect, useRef } from 'openinula';
 import * as echarts from 'echarts';
 
-export default function OverviewEcharts({
+export default function Echarts({
   overOption,
   echartHeight,
   idProps,
@@ -43,4 +43,4 @@ export default function OverviewEcharts({
     }
   }, [overOption]);
   return <div className='overviewEcharts' ref={chartRef} style={{ width: '100%', height: echartHeight }}></div>;
-};
+}

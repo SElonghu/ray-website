@@ -26,7 +26,7 @@ import { useCallback, useEffect, useState } from 'openinula';
  * @param checkFn 选中回调(默认不展示)
  * @returns 
  */
-export default function UploadConfigInfoModal({
+export default function UploadConfig({
   open,
   title,
   cancelText,
@@ -53,7 +53,7 @@ export default function UploadConfigInfoModal({
         message.error(uploadtip);
       }
       setFileList([...fileList, file]);
-      return false;;
+      return false;
     },
     progress: {
       strokeColor: {

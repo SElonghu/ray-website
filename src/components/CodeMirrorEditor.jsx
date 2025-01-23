@@ -61,7 +61,7 @@ const CodeMirrorEditor = forwardRef(
       });
       viewRef = codeEditorView;
 
-      () => {
+     return () => {
         codeEditorView.destroy();
       };
     }, [editorRef]);
