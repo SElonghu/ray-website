@@ -13,9 +13,15 @@ import { useHistory, Link } from 'inula-router';
 import { useCallback, useEffect, useState } from 'openinula';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import '../../styles/rayCluster.less';
-
+import AddYamlModal from '@/components/AddYamlModal';
 export default function RayCluster() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
+  const getChildYaml = (data) => {
+    console.log(data);
+  };
+  const oncancel = () => {
+
+  };
   useEffect(() => {
 
   }, [currentTheme]);
@@ -25,7 +31,12 @@ export default function RayCluster() {
       { title: 'RayCluster', path: `/` },
     ]} />
     <div className="overview_content">
-      raycluster
+      <AddYamlModal
+        open={true}
+        parentYaml={''}
+        getYaml={getChildYaml}
+        cancelFn={oncancel}
+      />
     </div>
   </div>;
 }
