@@ -187,15 +187,13 @@ export default function RayCluster() {
           }
         });
         const versionKey = Object.keys(versionOption);
-        versionKey.map(item => {
+        versionKey.forEach(item => {
           versionArr.push({ text: item, value: versionOption[item] });
-          return item;
         });
         setFilterVersionList([...versionArr]);
         const creatorKey = Object.keys(creatorOption);
-        creatorKey.map(item => {
+        creatorKey.forEach(item => {
           creatorArr.push({ text: item, value: creatorOption[item] });
-          return item;
         });
         setFilterCreatorList([...creatorArr]);
         setOriginalList(_data);
@@ -218,10 +216,10 @@ export default function RayCluster() {
     if (searchName) {
       temporyList = totalData.filter(item => (item.name).toLowerCase().includes(searchName.toLowerCase()));
     } else {
-      temporyList = temporyList;
+      temporyList = totalData;
     }
     setRayClusterTableData([...temporyList]);
-    isChange ? setRayClusterPage(DEFAULT_CURRENT_PAGE) : null;
+    isChange ? setRayClusterPage(DEFAULT_CURRENT_PAGE) : '';
   };
 
   // 取消删除
