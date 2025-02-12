@@ -13,7 +13,6 @@ import * as echarts from 'echarts';
 export default function Echarts({
   overOption,
   echartHeight,
-  idProps,
   type,
 }) {
   const chartRef = useRef(null);

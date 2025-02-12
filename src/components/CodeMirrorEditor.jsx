@@ -37,7 +37,6 @@ const CodeMirrorEditor = forwardRef(
     ref,
   ) => {
     useImperativeHandle(ref, () => ({ resetCodeEditor }));
-
     const editorRef = useRef(null);
     // 绘制 codeyaml
     const paintCanvas = useCallback(() => {
@@ -60,7 +59,6 @@ const CodeMirrorEditor = forwardRef(
         parent: editorRef.current,
       });
       viewRef = codeEditorView;
-
      return () => {
         codeEditorView.destroy();
       };
@@ -110,7 +108,7 @@ const CodeMirrorEditor = forwardRef(
 
     return (
       <div
-        className={`code_mirror_box ${className}_mirror`}
+        className={`code_mirror_box ${className}_mirror ${isEdit ? '' : 'hidden_active'}`}
         ref={editorRef}
       ></div>
     );

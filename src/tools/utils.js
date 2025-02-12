@@ -11,6 +11,7 @@
  *   MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  *   See the Mulan PSL v2 for more details.
  */
+import jsYaml from 'js-yaml';
 
 export function sorterFirstAlphabet(a = '--', b = '--') {
   if (typeof (a) === 'number' && typeof (b) === 'number') {
@@ -38,9 +39,27 @@ export function jsonToYaml(text) {
   let yaml = '';
   try {
     let jsonObj = JSON.parse(text);
-    yaml = jsyaml.dump(jsonObj);
+    yaml = jsYaml.dump(jsonObj);
   } catch (e) {
     const str = `json转yaml失败，详细信息为:${e}`;
   }
   return yaml;
+}
+
+export function yamlTojson(text) {
+  return JSON.parse(JSON.stringify(jsYaml.load(text)));
+}
+
+export function filterStatusValue(data) {
+  let background = '';
+  if (data === '运行中') {
+    background = '#09aa71';
+  }
+  if (data === '未运行') {
+    background = '#fcd72e';
+  }
+  if (data === '创建失败') {
+    background = '#e7434a';
+  }
+  return background;
 }

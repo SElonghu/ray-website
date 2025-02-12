@@ -75,8 +75,8 @@ export default {
     host: '0.0.0.0',
     port: 7777,
     proxy: {
-      '/clusters': {
-        target: 'https://192.168.100.198:31616',
+      '/rest': {
+        target: 'http://192.168.100.144:30001',
         changeOrigin: true,
         secure: false,
         configure: (proxy, options) => {

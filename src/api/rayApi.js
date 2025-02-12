@@ -9,23 +9,48 @@ MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import { GET, POST, PUT, DELETE, PATCH } from '@/api/request';
 import qs from 'query-string';
-import { solveParams } from '@/tools/utils';
 
 // 统一公共前缀
 function commonApiPrefix() {
   const clusterStore = sessionStorage?.cluster;
   const clusterPrefix = clusterStore ? `/clusters/${clusterStore}` : '';
   let paramObj = {
-    nodeUrl: `${clusterPrefix}/`,
+    commonUrl: `${clusterPrefix}/rest/v1`,
   };
   return paramObj;
 }
 /**
- *  接口1
+ *  概览接口
  */
-export function getNodeListData() {
+export function getOverviewNum() {
   const url = qs.stringifyUrl({
-    url: `${commonApiPrefix().nodeUrl}/nodes`,
+    url: `${commonApiPrefix().commonUrl}/overview/all`,
+  });
+  return GET(url);
+}
+
+/**
+ *  cluster接口
+ */
+export function getClusterList() {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/raycluster/list`,
+  });
+  return POST(url);
+}
+
+// 删除cluster
+export function deleteClusterList(namespace, name) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/raycluster/delete/${namespace}/${name}`,
+  });
+  return DELETE(url);
+}
+
+// 获取cluster详情
+export function getClusterDetail(namespace, name) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/raycluster/get/${namespace}/${name}`,
   });
   return GET(url);
 }

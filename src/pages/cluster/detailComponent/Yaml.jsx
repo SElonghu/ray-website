@@ -1,0 +1,32 @@
+/* Copyright (c) 2024 Huawei Technologies Co., Ltd.
+openFuyao is licensed under Mulan PSL v2.
+You can use this software according to the terms and conditions of the Mulan PSL v2.
+You may obtain a copy of Mulan PSL v2 at:
+         http://license.coscl.org.cn/MulanPSL2
+THIS SOFTWARE IS PROVIDED ON AN 'AS IS' BASIS, WITHOUT WARRANTIES OF ANY KIND,
+EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+See the Mulan PSL v2 for more details. */
+import BreadCrumbCom from '@/components/BreadCrumbCom';
+import { containerRouterPrefix, ResponseCode } from '@/common/constants';
+import { useHistory, Link } from 'inula-router';
+import { useCallback, useEffect, useState } from 'openinula';
+import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider } from 'antd';
+import { DownOutlined, UpOutlined } from '@ant-design/icons';
+import useLocalStorage from '@/hooks/useLocalStorage';
+import Dayjs from 'dayjs';
+import zhCN from 'antd/es/locale/zh_CN';
+import  '@/styles/rayServiceDetail.less';
+import AddYaml from '@/components/AddYaml';
+export default function Yaml() {
+  const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
+  useEffect(() => {
+  }, [currentTheme]);
+  return <div className="">
+    <AddYaml
+      isShowBtn={false}
+      ifEditCode={false}
+      parentYaml={''}
+    />
+  </div>;
+}

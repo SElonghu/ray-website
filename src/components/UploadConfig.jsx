@@ -7,12 +7,15 @@ THIS SOFTWARE IS PROVIDED ON AN 'AS IS' BASIS, WITHOUT WARRANTIES OF ANY KIND,
 EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
-import { Modal, Button, Checkbox, message, Upload } from 'antd';
+import { Modal, Button, message, Upload } from 'antd';
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
 import '@/styles/components/uploadConfig.less';
-import { Fragment, useStore } from 'openinula';
+import { Fragment } from 'openinula';
 import useLocalStorage from '@/hooks/useLocalStorage';
-import { useCallback, useEffect, useState } from 'openinula';
+import CodeMirrorEditor from '@/components/CodeMirrorEditor';
+import { useState, createRef } from 'openinula';
+import fileimg from '@/assets/images/file.png';
+import { jsonToYaml, yamlTojson } from '@/tools/utils';
 /**
  * 
  * @param title 对话框标题
@@ -24,6 +27,8 @@ import { useCallback, useEffect, useState } from 'openinula';
  * @param showCheck 是否展示检查框(默认不展示)
  * @param isCheck 是否选中(默认不展示)
  * @param checkFn 选中回调(默认不展示)
+ * @param size 上传文件大小(必传)
+ * @param type 上传文件类型(必传)
  * @returns 
  */
 export default function UploadConfig({
@@ -35,24 +40,41 @@ export default function UploadConfig({
   cancelFn,
   uploadText,
   uploadtip,
+  size,
+  type,
 }) {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [fileList, setFileList] = useState([]);
+  const childCodeMirrorRef = createRef(null);
+  const [messageApi, contextHolder] = message.useMessage();
+  const [isClickUpload, setIsClickUpload] = useState(true);
+  const [isShowCode, setIsShowCode] = useState(false);
+  const [paramsYamlData, setParamsYamlData] = useState();
   const props = {
     name: 'file',
     onRemove: (file) => {
       const index = fileList.indexOf(file);
-      const newFileList = fileList.slice();                                
+      const newFileList = fileList.slice();
       newFileList.splice(index, 1);
-      setFileList(newFileList);
+      (newFileList);
+      setIsClickUpload(true);
+      setIsShowCode(false);
     },
     beforeUpload: (file) => {
-      const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
-      const isLt2M = file.size / 1024 / 1024 < 2;
-      if (!isJpgOrPng || !isLt2M) {
-        message.error(uploadtip);
+      let uploadfile = [];
+      const isType = file.name.split('.').pop() === type;
+      const isLtSize = file.size / 1024 / 1024 <= size;
+      if (!isType || !isLtSize) {
+        messageApi.error(uploadtip);
+      } else {
+        setIsClickUpload(false);
       }
-      setFileList([...fileList, file]);
+      if (fileList.length === 0) {
+        setFileList([...fileList, file]);
+      } else {
+        setFileList([]);
+        setFileList([...uploadfile, file]);
+      }
       return false;
     },
     progress: {
@@ -64,26 +86,56 @@ export default function UploadConfig({
       format: (percent) => percent && `${parseFloat(percent.toFixed(2))}%`,
     },
   };
+  const handleUploadChange = ({ fileList }) => {
+    const file = fileList[0];
+    if (!file) {
+      return;
+    }
 
-  return <Modal getContainer={false} className={`modal_flex_uploadConfig ${currentTheme === 'dark' ? 'dark_box' : ''}`} open={open} title={title} onCancel={cancelFn} destroyOnClose
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        setIsShowCode(false);
+        const content = e.target.result;
+        const parsedData = yamlTojson(content);
+        setParamsYamlData(jsonToYaml(JSON.stringify(parsedData)));
+        setIsShowCode(true);
+        messageApi.success('YAML文件解析成功！');
+      } catch (error) {
+        messageApi.error('解析YAML文件失败！');
+      }
+    };
+    reader.readAsText(file.originFileObj);
+  };
+
+  return <Modal width={800} getContainer={false} className={`modal_flex_uploadConfig ${currentTheme === 'dark' ? 'dark_box' : ''}`} open={open} title={title} onCancel={cancelFn} destroyOnClose
     footer={[
       <Fragment>
         <Button onClick={cancelFn}>{cancelText}</Button>
-        <Button >{confirmText}</Button>
+        <Button disabled={isClickUpload} onClick={() => propsServiceUpload(fileList)}>{confirmText}</Button>
       </Fragment>,
     ]}>
+    {contextHolder}
     <div className='downloadContent'>
       <DownloadOutlined className='textColor' />
       <p className='textColor downloadText'>{downloadText}</p>
     </div>
     <div className='uploadContent'>
-      <img src="" alt="" className='uploadContentImg' />
+      <img src={fileimg} alt="" className='uploadContentImg' />
       <div className='uploadContentSelect'>
-        <Upload {...props} maxCount={1}>
+        <Upload {...props} maxCount={1} onChange={handleUploadChange} >
           <Button icon={<UploadOutlined />}>{uploadText}</Button>
         </Upload>
         <p className='uploadContentSelectTip'>{uploadtip}</p>
       </div>
     </div>
+    {
+      isShowCode ? <CodeMirrorEditor
+        className='uploadServiceYaml'
+        yamlData={paramsYamlData}
+        ref={childCodeMirrorRef}
+        isEdit={false}
+      /> : <p className='pleaserSelect'>请选择YAML文件</p>
+    }
   </Modal>;
 }
