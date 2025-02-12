@@ -8,19 +8,21 @@ EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import BreadCrumbCom from '@/components/BreadCrumbCom';
-import { containerRouterPrefix, ResponseCode } from '../../common/constants';
+import { containerRouterPrefix, ResponseCode } from '@/common/constants';
 import { useHistory, Link } from 'inula-router';
 import { useCallback, useEffect, useState } from 'openinula';
 import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider } from 'antd';
 import { DownOutlined, UpOutlined, MoreOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
+import UploadConfigInfoModal from '@/components/UploadConfig';
 import { sorterFirstAlphabet } from '@/tools/utils';
 import Dayjs from 'dayjs';
 import zhCN from 'antd/es/locale/zh_CN';
-import '../../styles/rayService.less';
+import '@/styles/rayService.less';
 
 export default function RayService() {
   const { Search } = Input;
+  const history = useHistory();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const onSearch = (value, _e, info) => console.log(info?.source, value);
   const [isShowConfig, setIsShowConfig] = useState(false);
@@ -28,22 +30,31 @@ export default function RayService() {
   const items = [
     {
       key: '1',
-      label: '新建配置',
+      label: <div onClick={() => goAddConig()}>新建配置</div>,
     },
     {
       key: '2',
-      label: '上传配置',
+      label: <div onClick={() => setIsServiceUpload(true)}>上传配置</div>,
     },
   ];
+  const [isServiceUpload, setIsServiceUpload] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const onSelectChange = (newSelectedRowKeys) => {
     setSelectedRowKeys(newSelectedRowKeys);
+  };
+  const goAddConig= ()=>{
+    history.push('/RayService/addConfig');
   };
   const rayServicesColumns = [
     {
       title: '服务名称',
       dataIndex: 'serviceName',
       sorter: (a, b) => sorterFirstAlphabet(a.serviceName, b.serviceName),
+      render: (_, record) => (
+        <Space size="middle" >
+          <Link to={{ pathname: `/RayService/detail`, state: { name: record.serviceName } }}>{record.serviceName}</Link>
+        </Space>
+      ),
     },
     {
       title: '状态',
@@ -115,21 +126,29 @@ export default function RayService() {
     onChange: onSelectChange,
   };
   const handleChangeConfig = (open) => {
+    // 展示创建下拉菜单
     setIsShowConfig(open);
   };
+  const cancelFnUpload = () => {
+    // 关闭上传配置弹窗
+    setIsServiceUpload(false);
+  };
+  const getServiceUpload = (data) => {
+    // 获取上传配置文件
+    console.log(data)
+  };
   useEffect(() => {
-
   }, [currentTheme]);
   return <div className="child_content">
     <BreadCrumbCom className="create_bread" items={[
-      { title: 'Ray', path: `/RayService` },
-      { title: 'RayService', path: `/` },
+      { title: 'Ray', path: `/` },
+      { title: 'RayService', path: `/RayService` },
     ]} />
     <div className="service_content">
       <div className="service_table">
         <div className="service_table_top">
           <Search
-            placeholder="input search text"
+            placeholder="请输入名称"
             allowClear
             onSearch={onSearch}
             style={{ width: 200 }}
@@ -153,5 +172,18 @@ export default function RayService() {
         </ConfigProvider>
       </div>
     </div>
+    <UploadConfigInfoModal
+      open={isServiceUpload}
+      title={'上传配置'}
+      cancelText={'取消'}
+      cancelFn={cancelFnUpload}
+      confirmText={'上传并部署'}
+      uploadText={'选择文件'}
+      downloadText={'下载RayService模版'}
+      uploadtip={'文件最大限制1M，支持上传yaml格式。'}
+      size={1}
+      type={'yaml'}
+      propsServiceUpload={getServiceUpload}
+    />
   </div>;
 }

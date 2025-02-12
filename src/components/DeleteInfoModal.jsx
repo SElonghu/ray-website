@@ -39,8 +39,7 @@ export default function DeleteInfoModal({
   checkFn = () => { },
   checkboxText = `已了解${confirmText}操作无法恢复`,
 }) {
-  const themeStore = useStore('theme');
-  return <Modal className={`modal_flex_delete ${themeStore.$s.theme === 'dark' ? 'dark_box' : ''}`} open={open} title={title} onCancel={cancelFn} destroyOnClose
+  return <Modal getContainer={false} className={`modal_flex_delete`} open={open} title={title} onCancel={cancelFn} destroyOnClose
     footer={[
       <Fragment>
         <Button className={`${!isCheck && showCheck ? 'disabled_btn' : 'delete_btn'}`} onClick={confirmFn} disabled={!isCheck && showCheck}>{confirmText}</Button>

@@ -19,7 +19,7 @@ export default function BreadCrumbCom({
     return (isLast || currentRoute.disabled) ? (
       <span style={{ color: 'rgba(0, 0, 0, 0.88)' }}>{currentRoute.title}</span>
     ) : (
-      <Link to={`/${paths.join('/')}`}>{currentRoute.title}</Link>
+      <Link to={`/${paths.join('')}`}>{currentRoute.title}</Link>
     );
   };
 

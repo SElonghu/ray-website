@@ -7,6 +7,8 @@ THIS SOFTWARE IS PROVIDED ON AN 'AS IS' BASIS, WITHOUT WARRANTIES OF ANY KIND,
 EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
+export const DEFAULT_PAGE_SIZE = 10;
+export const DEFAULT_CURRENT_PAGE = 1;
 export const ResponseCode = {
   OK: 200,
   Created: 201,
@@ -25,3 +27,55 @@ export const ResponseCode = {
 // 容器平台路由前缀
 export const containerRouterPrefix = 'ray';
 export const containerStylePrefix = 'ray-website'; // 样式前缀
+export const timePeriodOptions = [
+  {
+    label: '近10分钟',
+    value: '10m',
+  },
+  {
+    label: '近30分钟',
+    value: '30m',
+  },
+  {
+    label: '近1小时',
+    value: '1h',
+  },
+  {
+    label: '近3小时',
+    value: '3h',
+  },
+  {
+    label: '近6小时',
+    value: '6h',
+  },
+  {
+    label: '近1天',
+    value: '1d',
+  },
+  {
+    label: '近3天',
+    value: '3d',
+  },
+  {
+    label: '近7天',
+    value: '7d',
+  },
+  {
+    label: '近14天',
+    value: '14d',
+  },
+];
+export const filterStatusList = [
+  {
+    text: '运行中',
+    value: '运行中',
+  },
+  {
+    text: '未运行',
+    value: '未运行',
+  },
+  {
+    text: '创建失败',
+    value: '创建失败',
+  },
+]
