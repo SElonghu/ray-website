@@ -13,9 +13,12 @@ import { useHistory, Link } from 'inula-router';
 import { useCallback, useEffect, useState } from 'openinula';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import '../../styles/rayJob.less';
-
+import UploadConfigInfoModal from '@/components/UploadConfig';
 export default function RayJob() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
+  const cancelFn = () => {
+
+  }
   useEffect(() => {
 
   }, [currentTheme]);
@@ -25,7 +28,16 @@ export default function RayJob() {
       { title: 'RayJob', path: `/` },
     ]} />
     <div className="overview_content">
-      rayjob
+      <UploadConfigInfoModal
+        open={true}
+        title={'上传配置'}
+        cancelText={'取消'}
+        cancelFn={cancelFn}
+        confirmText={'上传并部署'}
+        uploadText={'选择文件'}
+        downloadText={'下载RayService模版'}
+        uploadtip={'文件最大限制2M，支持上传png，jpg格式。'}
+      />
     </div>
   </div>;
 }
