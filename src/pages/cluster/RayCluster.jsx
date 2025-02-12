@@ -219,7 +219,11 @@ export default function RayCluster() {
       temporyList = totalData;
     }
     setRayClusterTableData([...temporyList]);
-    isChange ? setRayClusterPage(DEFAULT_CURRENT_PAGE) : '';
+    if (isChange) {
+      setRayClusterPage(DEFAULT_CURRENT_PAGE)
+    } else {
+      setRayClusterPage(rayClusterPage);
+    }
   };
 
   // 取消删除
