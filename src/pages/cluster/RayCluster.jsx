@@ -170,56 +170,6 @@ export default function RayCluster() {
 
   const getClusterTable = async (isChange = true) => {
     try {
-      // let data = [
-      //   {
-      //     key: 1,
-      //     name: "ray1",
-      //     namespace: "vcjob",
-      //     ray_version: "2.8.0",
-      //     create_by: "ZhangSan",
-      //     error_info: "",
-      //     config_detail: "",
-      //     gcs_port: "32312",
-      //     cluster_ip: "172.17.70.175",
-      //     dashboard_port: "31484",
-      //     cluster_status_zhcn: "运行中",
-      //     ray_head_logs: "",
-      //     create_time: "2025-02-06 14:36:36",
-      //     update_time: "2025-02-06 14:36:36",
-      //   },
-      //   {
-      //     key: 2,
-      //     name: "ray2",
-      //     namespace: "vcjob",
-      //     ray_version: "2.7.0",
-      //     create_by: "ZhangSan",
-      //     error_info: "",
-      //     config_detail: "",
-      //     gcs_port: "32312",
-      //     cluster_ip: "172.17.70.175",
-      //     dashboard_port: "31484",
-      //     cluster_status_zhcn: "未运行",
-      //     ray_head_logs: "",
-      //     create_time: "2025-02-07 18:00:36",
-      //     update_time: "2025-02-07 18:00:36",
-      //   },
-      //   {
-      //     key: 3,
-      //     name: "ray3",
-      //     namespace: "vcjob",
-      //     ray_version: "2.8.0",
-      //     create_by: "lisi",
-      //     error_info: "",
-      //     config_detail: "",
-      //     gcs_port: "32312",
-      //     cluster_ip: "172.17.70.175",
-      //     dashboard_port: "31484",
-      //     cluster_status_zhcn: "创建失败",
-      //     ray_head_logs: "",
-      //     create_time: "2025-02-04 02:36:36",
-      //     update_time: "2025-02-04 02:36:36",
-      //   },
-      // ]
       const res = await getClusterList();
       if (res.status === ResponseCode.OK) {
         let versionArr = [];
@@ -239,11 +189,13 @@ export default function RayCluster() {
         const versionKey = Object.keys(versionOption);
         versionKey.map(item => {
           versionArr.push({ text: item, value: versionOption[item] });
+          return item;
         });
         setFilterVersionList([...versionArr]);
         const creatorKey = Object.keys(creatorOption);
         creatorKey.map(item => {
           creatorArr.push({ text: item, value: creatorOption[item] });
+          return item;
         });
         setFilterCreatorList([...creatorArr]);
         setOriginalList(_data);
@@ -265,6 +217,8 @@ export default function RayCluster() {
     let temporyList = totalData;
     if (searchName) {
       temporyList = totalData.filter(item => (item.name).toLowerCase().includes(searchName.toLowerCase()));
+    } else {
+      temporyList = temporyList;
     }
     setRayClusterTableData([...temporyList]);
     isChange ? setRayClusterPage(DEFAULT_CURRENT_PAGE) : null;

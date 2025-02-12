@@ -56,7 +56,7 @@ export default function UploadConfig({
       const index = fileList.indexOf(file);
       const newFileList = fileList.slice();
       newFileList.splice(index, 1);
-      (newFileList);
+      setFileList(newFileList);
       setIsClickUpload(true);
       setIsShowCode(false);
     },

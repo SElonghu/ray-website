@@ -14,7 +14,7 @@ import useLocalStorage from '@/hooks/useLocalStorage';
 import '@/styles/rayServiceAdd.less';
 import RayAddForm from './RayAddForm';
 import RayAddYaml from './RayAddYaml';
-export default function RayService() {
+export default function RayAddConfig() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [mode, setMode] = useState('form');
   const handleModeChange = (e) => {
