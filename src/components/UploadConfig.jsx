@@ -42,6 +42,7 @@ export default function UploadConfig({
   uploadtip,
   size,
   type,
+  propsServiceUpload,
 }) {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [fileList, setFileList] = useState([]);
@@ -102,7 +103,7 @@ export default function UploadConfig({
         setIsShowCode(true);
         messageApi.success('YAML文件解析成功！');
       } catch (error) {
-        messageApi.error('解析YAML文件失败！');
+        messageApi.error('解析YAML文件失败，请检查YAML格式！');
       }
     };
     reader.readAsText(file.originFileObj);
@@ -112,7 +113,7 @@ export default function UploadConfig({
     footer={[
       <Fragment>
         <Button onClick={cancelFn}>{cancelText}</Button>
-        <Button disabled={isClickUpload} onClick={() => propsServiceUpload(fileList)}>{confirmText}</Button>
+        <Button disabled={isClickUpload} onClick={() => propsServiceUpload(paramsYamlData)}>{confirmText}</Button>
       </Fragment>,
     ]}>
     {contextHolder}

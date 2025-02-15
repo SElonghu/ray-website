@@ -39,6 +39,22 @@ export function getClusterList() {
   return POST(url);
 }
 
+// 启动cluster
+export function restartClusterList(namespace, name) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/raycluster/restart/${namespace}/${name}`,
+  });
+  return POST(url);
+}
+
+// 终止cluster
+export function stopClusterList(namespace, name) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/raycluster/stop/${namespace}/${name}`,
+  });
+  return POST(url);
+}
+
 // 删除cluster
 export function deleteClusterList(namespace, name) {
   const url = qs.stringifyUrl({
@@ -53,4 +69,113 @@ export function getClusterDetail(namespace, name) {
     url: `${commonApiPrefix().commonUrl}/raycluster/get/${namespace}/${name}`,
   });
   return GET(url);
+}
+
+
+// 创建cluster
+export function addCluster(data) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/raycluster/create`,
+  });
+  return POST(url, data);
+}
+
+/**
+ *  service接口
+ */
+export function getServiceList() {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/rayservice/list`,
+  });
+  return POST(url);
+}
+
+// 启动service接口
+export function restartServiceList(namespace, name) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/rayservice/restart/${namespace}/${name}`,
+  });
+  return POST(url);
+}
+
+// 终止service接口
+export function stopServiceList(namespace, name) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/rayservice/stop/${namespace}/${name}`,
+  });
+  return POST(url);
+}
+
+// 删除service接口
+export function deleteServiceList(namespace, name) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/rayservice/delete/${namespace}/${name}`,
+  });
+  return DELETE(url);
+}
+
+// 获取service详情
+export function getServiceDetail(namespace, name) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/rayservice/get/${namespace}/${name}`,
+  });
+  return GET(url);
+}
+
+// 创建service
+export function addService(data) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/rayservice/create`,
+  });
+  return POST(url, data);
+}
+
+/**
+ *  job接口
+ */
+export function getJobList() {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/rayjob/list`,
+  });
+  return POST(url);
+}
+
+// 启动Job接口
+export function restartJobList(namespace, name) { 
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/rayjob/restart/${namespace}/${name}`,
+  });
+  return POST(url);
+}
+
+// 终止Job接口
+export function stopJobList(namespace, name) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/rayjob/stop/${namespace}/${name}`,
+  });
+  return POST(url);
+}
+
+// 删除Job接口
+export function deleteJobList(namespace, name) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/rayjob/delete/${namespace}/${name}`,
+  });
+  return DELETE(url);
+}
+
+// 获取Job详情
+export function getJobDetail(namespace, name) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/rayjob/get/${namespace}/${name}`,
+  });
+  return GET(url);
+}
+
+// 创建Job
+export function addJob(data) {
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().commonUrl}/rayjob/create`,
+  });
+  return POST(url, data);
 }

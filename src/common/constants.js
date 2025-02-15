@@ -79,3 +79,165 @@ export const filterStatusList = [
     value: '创建失败',
   },
 ]
+// nputype
+export const npuTypeOption = [
+  {
+    label: 'huawei.com/Ascend910',
+    value: 'huawei.com/Ascend910',
+  },
+  {
+    label: 'huawei.com/Ascend310',
+    value: 'huawei.com/Ascend310',
+  },
+  {
+    label: 'huawei.com/Ascend310P',
+    value: 'huawei.com/Ascend310P',
+  },
+]
+
+export const addFormDefault = {
+  apiVersion: "ray.io/v1",
+  kind: "RayCluster",
+  metadata: {
+    name: "",
+    namespace: "vcjob",
+    labels: {
+      "raycluster-createby": "openfuyao.com"
+    }
+  },
+  spec: {
+    rayVersion: "",
+    autoscalerOptions: {
+      idleTimeoutSeconds: 120,
+      imagePullPolicy: "IfNotPresent",
+      resources: {
+        limits: {
+          cpu: "500m",
+          memory: "512Mi"
+        },
+        requests: {
+          cpu: "500m",
+          memory: "512Mi"
+        }
+      },
+      securityContext: {},
+      upscalingMode: "Default"
+    },
+    enableInTreeAutoscaling: true,
+    headGroupSpec: {
+      rayStartParams: {
+        "dashboard-host": "0.0.0.0",
+        "dashboard-port": "8265",
+        "num-cpus": "0",
+        resources: {}
+      },
+      serviceType: "NodePort",
+      template: {
+        spec: {
+          containers: [
+            {
+              image: "",
+              lifecycle: {
+                preStop: {
+                  exec: {
+                    command: [
+                      "/bin/sh",
+                      "-c",
+                      "ray stop"
+                    ]
+                  }
+                }
+              },
+              name: "",
+              ports: [
+                {
+                  "containerPort": 6379,
+                  "name": "gcs",
+                  "protocol": "TCP"
+                },
+                {
+                  "containerPort": 8265,
+                  "name": "dashboard",
+                  "protocol": "TCP"
+                },
+                {
+                  "containerPort": 10001,
+                  "name": "client",
+                  "protocol": "TCP"
+                }
+              ],
+              resources: {
+                limits: {
+                  cpu: '',
+                  memory: '',
+                },
+                requests: {
+                  cpu: 1,
+                  memory: '',
+                }
+              },
+              env: [],
+              volumeMounts: [
+                {
+                  mountPath: '/tmp-ms',
+                  name: 'host-pvc-vol',
+                }
+              ]
+            }
+          ],
+          volumes: [
+            {
+              name: 'host-pvc-vol',
+              persistentVolumeClaim: {
+                claimName: 'host-512m-pvc'
+              }
+            }
+          ]
+        }
+      }
+    },
+    workerGroupSpecs: [
+    ]
+  }
+}
+
+export const addFormWorkGroupData = {
+  groupName: "small-group",
+  maxReplicas: 0,
+  minReplicas: 0,
+  rayStartParams: {},
+  numOfHosts: 1,
+  replicas: 0,
+  scaleStrategy: {},
+  template: {
+    spec: {
+      containers: [
+        {
+          name: "",
+          image: "",
+          lifecycle: {
+            preStop: {
+              exec: {
+                command: [
+                  "/bin/sh",
+                  "-c",
+                  "ray stop"
+                ]
+              }
+            }
+          },
+          resources: {
+            limits: {
+              cpu: "",
+              memory: "",
+            },
+            requests: {
+              cpu: "",
+              memory: "",
+            }
+          }
+        }
+      ]
+    }
+  }
+};

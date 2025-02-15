@@ -33,10 +33,9 @@ export function GET(url, headers = { 'Content-Type': 'application/json' }) {
 /**
  * post请求
  */
-export function POST(url, data, headers = { 'Content-Type': 'application/json' }) {
+export function POST(url, data, headers = {}) {
   return new Promise((resolve, reject) => {
     ir.post(url, data, {
-      headers,
       withCredentials: true,
     }).then(response => {
       // 请求成功，处理响应数据

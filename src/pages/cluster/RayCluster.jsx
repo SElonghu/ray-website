@@ -20,10 +20,11 @@ import DeleteInfoModal from '@/components/DeleteInfoModal';
 import Dayjs from 'dayjs';
 import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayService.less';
-import { getClusterList, deleteClusterList } from '@/api/rayApi.js';
+import { getClusterList, deleteClusterList, addCluster, stopClusterList, restartClusterList } from '@/api/rayApi.js';
 export default function RayCluster() {
   const { Search } = Input;
   const history = useHistory();
+  const creator = JSON.parse(localStorage.getItem('user')).name;
   const [messageApi, contextHolder] = message.useMessage();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [isShowConfig, setIsShowConfig] = useState(false);
@@ -112,16 +113,19 @@ export default function RayCluster() {
       title: '集群IP',
       dataIndex: 'cluster_ip',
       sorter: (a, b) => sorterFirstAlphabet(a.cluster_ip, b.cluster_ip),
+      render: (_, record) => record.cluster_ip || '-',
     },
     {
       title: 'GSC端口',
       dataIndex: 'gcs_port',
       sorter: (a, b) => sorterFirstAlphabet(a.gcs_port, b.gcs_port),
+      render: (_, record) => record.gcs_port || '-',
     },
     {
       title: 'Dashboard端口',
       dataIndex: 'dashboard_port',
       sorter: (a, b) => sorterFirstAlphabet(a.dashboard_port, b.dashboard_port),
+      render: (_, record) => record.dashboard_port || '-',
     },
     {
       title: '创建人',
@@ -138,11 +142,13 @@ export default function RayCluster() {
       title: '创建时间',
       dataIndex: 'create_time',
       sorter: (a, b) => sorterFirstAlphabet(a.create_time, b.create_time),
+      render: (_, record) => record.create_time || '-',
     },
     {
       title: '更新时间',
       dataIndex: 'update_time',
       sorter: (a, b) => sorterFirstAlphabet(a.update_time, b.update_time),
+      render: (_, record) => record.update_time || '-',
     },
     {
       title: '操作',
@@ -154,7 +160,7 @@ export default function RayCluster() {
           <Popover placement="bottom" getPopupContainer={() => document.getElementById('rayServiceTable')}
             content={
               <div className="pop_modal">
-                <Button type="link">终止</Button>
+                <Button type="link" onClick={() => handleStopCluster([record])}>终止</Button>
                 <Button type="link" onClick={() => handleDeleteCluster([record])}>删除</Button>
               </div>
             }
@@ -200,7 +206,6 @@ export default function RayCluster() {
         handleSearchRayCluster(_data, isChange); // 先搜索
       }
     } catch (e) {
-      console.log(e)
       if (e.response.data.code === ResponseCode.NotFound) {
         setRayClusterTableData([]); // 数组为空
       }
@@ -225,7 +230,83 @@ export default function RayCluster() {
       setRayClusterPage(rayClusterPage);
     }
   };
+  //终止、删除、启动后重置页面
+  const resetPage = () => {
+    setMultipleDeleteList([]);
+    getClusterTable();
+    setSelectedRowKeys();
+    setSearchName();
+    setRayClusterPage(DEFAULT_CURRENT_PAGE);
+  };
 
+  //启动接口
+  const handleStartCluster = (data) => {
+    let startNameList = [];
+    let startNamespaceList = [];
+    data.map(item => {
+      startNameList.push(item.name);
+      startNamespaceList.push(item.namespace);
+    })
+    setDeleteClusterNameList(startNameList);
+    setDeleteClusterNamespaceList(startNamespaceList);
+    const startList = []
+    startNameList.map((item, index) => {
+      startList.push(restartClusterList(deleteClusterNamespaceList[index], item));
+    });
+    Promise.allSettled([startList]).then(res => {
+      res.forEach(res1 => {
+        res1.value.forEach((item, index) => {
+          item.then((data) => {
+            if (data.data.code == ResponseCode.OK) {
+              messageApi.success(`${startNameList[index]}启动成功！`);
+            } else {
+              messageApi.error(`${startNameList[index]}启动失败,原因：${data.data.msg}！`);
+            }
+          }).catch((error) => {
+            messageApi.error(`${startNameList[index]}启动失败！`);
+          });
+        })
+      });
+      resetPage();
+    });
+  };
+
+  // 终止接口
+  const handleStopCluster = (data) => {
+    if (data.length === 1) {
+      setSelectedRowKeys([]);
+    } else {
+      setSelectedRowKeys(selectedRowKeys);
+    }
+    let stopNameList = [];
+    let stopNamespaceList = [];
+    data.map(item => {
+      stopNameList.push(item.name);
+      stopNamespaceList.push(item.namespace);
+    })
+    setDeleteClusterNameList(stopNameList);
+    setDeleteClusterNamespaceList(stopNamespaceList);
+    const stopList = []
+    stopNameList.map((item, index) => {
+      stopList.push(stopClusterList(deleteClusterNamespaceList[index], item));
+    });
+    Promise.allSettled([stopList]).then(res => {
+      res.forEach(res1 => {
+        res1.value.forEach((item, index) => {
+          item.then((data) => {
+            if (data.data.code == ResponseCode.OK) {
+              messageApi.success(`${stopNameList[index]}终止成功！`);
+            } else {
+              messageApi.error(`${stopNameList[index]}终止失败,原因：${data.data.msg}！`);
+            }
+          }).catch((error) => {
+            messageApi.error(`${stopNameList[index]}终止失败！`);
+          });
+        })
+      });
+      resetPage();
+    });
+  };
   // 取消删除
   const handleDelClusterCancel = () => {
     setClusterDelModalOpen(false);
@@ -237,6 +318,11 @@ export default function RayCluster() {
   };
   // 打开删除弹窗
   const handleDeleteCluster = (data) => {
+    if (data.length === 1) {
+      setSelectedRowKeys([]);
+    } else {
+      setSelectedRowKeys(selectedRowKeys);
+    }
     let _deleteNameList = [];
     let _deleteNamespaceList = [];
     data.map(item => {
@@ -254,14 +340,23 @@ export default function RayCluster() {
       deleterList.push(deleteClusterList(deleteClusterNamespaceList[index], item));
     });
     Promise.allSettled([deleterList]).then(res => {
-      res.forEach((res1, index) => {
-        if (res1.status === 'fulfilled') {
-          messageApi.success(`${deleteClusterNameList[index]}删除成功！`);
-        } else {
-          messageApi.error(`${deleteClusterNameList[index]}删除失败！`);
-        }
+      res.forEach(res1 => {           
+        res1.value.forEach((item, index) => {
+          item.then((data) => {
+            if (data.data.code == ResponseCode.OK) {
+              messageApi.success(`${deleteClusterNameList[index]}删除成功！`);
+            } else {
+              messageApi.error(`${deleteClusterNameList[index]}删除失败,原因：${data.data.msg}！`);
+            }
+          }).catch((error) => {
+            messageApi.error(`${deleteClusterNameList[index]}删除失败！`);
+          });
+        })
       });
-      setClusterDelModalOpen(false);
+      resetPage();
+      setTimeout(() => {
+        setClusterDelModalOpen(false);
+      }, 500);
       setIsClusterDelCheck(false);
     });
   };
@@ -281,9 +376,24 @@ export default function RayCluster() {
     // 关闭上传配置弹窗
     setIsClusterUpload(false);
   };
-  const getClusterUpload = (data) => {
+  const getClusterUpload = async (data) => {
     // 获取上传配置文件
-    console.log(data)
+    const appFormData = new FormData();
+    appFormData.append("config", data);
+    appFormData.append("createBy", creator);
+    appFormData.append("isStart", true);
+    try {
+      const res = await addCluster(appFormData);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`新建成功！`);
+        setTimeout(() => {
+          setIsClusterUpload(false);
+        }, 500);
+        getClusterTable();
+      }
+    } catch (e) {
+      messageApi.error(`新建失败！`);
+    }
   };
   useEffect(() => {
     getClusterTable();
@@ -302,6 +412,7 @@ export default function RayCluster() {
           <Search
             placeholder="请输入名称"
             allowClear
+            value={searchName}
             onChange={() => onChangeName()}
             onSearch={() => handleSearchRayCluster()}
             style={{ width: 200 }}
@@ -315,8 +426,8 @@ export default function RayCluster() {
             >
               <Button className='primary_btn'>创建{isShowConfig ? <UpOutlined /> : <DownOutlined />} </Button>
             </Dropdown>
-            <Button className='cancel_btn ml16'>启动</Button>
-            <Button className='cancel_btn ml16'>终止</Button>
+            <Button className='cancel_btn ml16' disabled={!multipleDeleteList.length} onClick={() => handleStartCluster(multipleDeleteList)}>启动</Button>
+            <Button className='cancel_btn ml16' disabled={!multipleDeleteList.length} onClick={() => handleStopCluster(multipleDeleteList)}>终止</Button>
             <Button className='cancel_btn ml16' disabled={!multipleDeleteList.length} onClick={() => handleDeleteCluster(multipleDeleteList)}>删除</Button>
           </div>
         </div>
