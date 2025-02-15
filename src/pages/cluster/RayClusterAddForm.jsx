@@ -439,7 +439,7 @@ export default function RayClusterAddForm() {
     if (addClusterForm.getFieldsValue().check) {
       delete clustetFormData.spec.headGroupSpec.rayStartParams['num-cpus'];
       if (clusterHeadTableData[0].npu !== '--') {
-        clustetFormData.spec.headGroupSpec.rayStartParams.resources = `"{\\\"NPU"\\\":${clusterHeadTableData[0].npu}}"`;
+        clustetFormData.spec.headGroupSpec.rayStartParams.resources = `"{\"NPU"\":${clusterHeadTableData[0].npu}}"`;
       }
       if (clusterHeadTableData[0].npuType !== '--') {
         clustetFormData.spec.headGroupSpec.template.spec.containers[0]['schedulerName'] = 'volcano';

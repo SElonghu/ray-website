@@ -214,8 +214,9 @@ export default function RayService() {
     setDeleteServiceNameList(startNameList);
     setDeleteServiceNamespaceList(startNamespaceList);
     const startList = []
-    startNameList.map((item, index) => {
+    startNameList.forEach((item, index) => {
       startList.push(restartServiceList(deleteServiceNamespaceList[index], item));
+      return item;
     });
     Promise.allSettled([startList]).then(res => {
       res.forEach(res1 => {
@@ -251,8 +252,9 @@ export default function RayService() {
     setDeleteServiceNameList(stopNameList);
     setDeleteServiceNamespaceList(stopNamespaceList);
     const stopList = []
-    stopNameList.map((item, index) => {
+    stopNameList.forEach((item, index) => {
       stopList.push(stopServiceList(deleteServiceNamespaceList[index], item));
+      return item;
     });
     Promise.allSettled([stopList]).then(res => {
       res.forEach(res1 => {

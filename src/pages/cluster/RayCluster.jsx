@@ -250,8 +250,9 @@ export default function RayCluster() {
     setDeleteClusterNameList(startNameList);
     setDeleteClusterNamespaceList(startNamespaceList);
     const startList = []
-    startNameList.map((item, index) => {
+    startNameList.forEach((item, index) => {
       startList.push(restartClusterList(deleteClusterNamespaceList[index], item));
+      return item;
     });
     Promise.allSettled([startList]).then(res => {
       res.forEach(res1 => {
@@ -287,8 +288,9 @@ export default function RayCluster() {
     setDeleteClusterNameList(stopNameList);
     setDeleteClusterNamespaceList(stopNamespaceList);
     const stopList = []
-    stopNameList.map((item, index) => {
+    stopNameList.forEach((item, index) => {
       stopList.push(stopClusterList(deleteClusterNamespaceList[index], item));
+      return item;
     });
     Promise.allSettled([stopList]).then(res => {
       res.forEach(res1 => {
