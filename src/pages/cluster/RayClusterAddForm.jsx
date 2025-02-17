@@ -7,137 +7,211 @@ THIS SOFTWARE IS PROVIDED ON AN 'AS IS' BASIS, WITHOUT WARRANTIES OF ANY KIND,
 EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
-import { Space, Select, Checkbox, Table, Button, Form, Input, Popconfirm } from 'antd';
+import { Space, Select, Checkbox, Table, Button, Form, message, Input, InputNumber, Popconfirm } from 'antd';
 import BreadCrumbCom from '@/components/BreadCrumbCom';
 import { containerRouterPrefix, ResponseCode } from '@/common/constants';
 import { useHistory, Link } from 'inula-router';
 import Inula, { useCallback, useEffect, useState, createRef, useContext, useRef } from 'openinula';
 import { PlusCircleOutlined, DeleteOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
-import CodeMirrorEditor from '@/components/CodeMirrorEditor';
-
+import { workHeadConfigTh, jsonToYaml, yamlTojson } from '@/tools/utils';
+import { npuTypeOption, addFormDefault, addFormWorkGroupData } from '@/common/constants';
+import { addCluster } from '@/api/rayApi.js';
 export default function RayClusterAddForm() {
+  const history = useHistory();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
+  const creator = JSON.parse(localStorage.getItem('user')).name;
+  const [messageApi, contextHolder] = message.useMessage();
   const [addClusterForm] = Form.useForm();
   const childCodeMirrorRef = createRef(null);
   const [paramsYamlData, setParamsYamlData] = useState();
-  const [isClickVersion, setIsClickVersion] = useState(true);
-  const [imagenameOption, setImagenameOption] = useState(
-    [
-      {
-        value: 'Yiminghe',
-        label: 'yiminghe',
-      }
-    ]
-  )
-  const [imageversionOption, setImageversionOption] = useState(
-    [
-      {
-        value: 'Yiminghe',
-        label: 'yiminghe',
-      }
-    ]
-  )
-  const getHeadConfigNpu = () => {
+  const [isWorkCreate, setIsWorkCreate] = useState(false);
+  const [isHeadCreate, setIsHeadCreate] = useState(false);
+  const [isStart, setIsStart] = useState(false);
+  // head节点规格配置操作
+  const EditableContextHead = Inula.createContext(null);
+  const EditableRowHead = ({ index, ...props }) => {
+    const [form] = Form.useForm();
+    return (
+      <Form form={form} component={false}>
+        <EditableContextHead.Provider value={form}>
+          <tr {...props} />
+        </EditableContextHead.Provider>
+      </Form>
+    );
   };
-  const onChangeHeadNode = () => {
+  const EditableCellHead = ({
+    title,
+    editable,
+    children,
+    dataIndex,
+    record,
+    handleSaveHeadTable,
+    ...restProps
+  }) => {
+    const [editing, setEditing] = useState(false);
+    const inputRef = useRef(null);
+    const selectRef = useRef(null);
+    const form = useContext(EditableContextHead);
+    useEffect(() => {
+      if (editing) {
+        inputRef.current?.focus();
+        selectRef.current?.focus();
+      }
+    }, [editing]);
+    const toggleEdit = () => {
+      setEditing(!editing);
+      form.setFieldsValue({
+        [dataIndex]: record[dataIndex],
+      });
+    };
+    const save = async () => {
+      try {
+        const values = await form.validateFields();
+        toggleEdit();
+        handleSaveHeadTable({
+          ...record,
+          ...values,
+        });
+      } catch (errInfo) {
+      }
+    };
 
+    let childNode = children;
+    if (editable) {
+      childNode = editing ? (
+        <Form.Item
+          style={{ margin: 0 }}
+          name={dataIndex}
+          rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : validateHead }]}
+        >
+          {title !== 'NPU类型' ? <Input ref={inputRef} onBlur={save} /> :
+            <Select
+              ref={selectRef}
+              onBlur={save}
+              style={{ width: 120 }}
+              options={npuTypeOption}
+            />
+          }
+        </Form.Item>
+      ) : (
+        <div
+          className="editable-cell-value-wrap"
+          style={{
+            paddingInlineEnd: 24,
+          }}
+          onClick={toggleEdit}
+        >
+          {children}
+        </div>
+      );
+    }
+    return <td {...restProps}>{childNode}</td>;
   };
-  const headConfigColumns = [
+
+  const validateHead = async (_rule, value) => {
+    const regex = /^\d+$/;
+    if (value && !regex.test(value)) {
+      return Promise.reject(new Error(`${workHeadConfigTh(_rule.field)}类型应为数字！`));
+    } else {
+      return Promise.resolve();
+    }
+  };
+  const [clusterHeadTableData, setClusterHeadTableData] = useState([
+    {
+      key: '0',
+      nodeType: 'head',
+      nodeConfigName: '--',
+      npu: '--',
+      cpu: '--',
+      memory: '--',
+      maxCopy: 8,
+      minCopy: 0,
+      npuType: '--',
+    },
+  ]);
+  const defaultClusterHeadlTable = [
     {
       title: '节点类型',
-      dataIndex: 'type',
-      key: 'type',
-      render: (type) => <p>{type}</p>,
+      dataIndex: 'nodeType',
+      render: (_, record) => record.nodeType || '--',
     },
     {
       title: '节点配置名称',
-      dataIndex: 'name',
-      key: 'name',
-      render: (name) => <p>{name}</p>,
+      dataIndex: 'nodeConfigName',
+      editable: true,
+      render: (_, record) => record.nodeConfigName || '--',
     },
     {
-      title: 'NPU (卡)',
+      title: 'NPU （卡）',
       dataIndex: 'npu',
-      key: 'npu',
-      render: () => <Input onChange={() => getHeadConfigNpu()} placeholder='请填写' />,
+      editable: true,
+      render: (_, record) => record.npu || '--',
     },
     {
       title: 'CPU (Core)',
       dataIndex: 'cpu',
-      key: 'cpu',
       editable: true,
-      render: () => <Input placeholder='请填写' />
+      render: (_, record) => record.cpu || '--',
     },
     {
       title: '内存 (G)',
       dataIndex: 'memory',
-      key: 'memory',
       editable: true,
-      render: () => <Input placeholder='请填写' />
+      render: (_, record) => record.memory || '--',
     },
     {
       title: '最大副本数',
       dataIndex: 'maxCopy',
-      key: 'maxCopy',
-      render: (maxCopy) => <p>{maxCopy}</p>,
+      editable: true,
+      render: (_, record) => record.maxCopy || 8,
     },
     {
       title: '最小副本数',
       dataIndex: 'minCopy',
-      key: 'minCopy',
-      render: (minCopy) => <p>{minCopy}</p>,
+      editable: true,
+      render: (_, record) => record.minCopy || 0,
     },
     {
       title: 'NPU类型',
       dataIndex: 'npuType',
-      key: 'npuType',
-      render: (minCopy) => <Select
-        allowClear
-        placeholder="请选择"
-        onChange={handleChangeIamgename}
-        options={imagenameOption}
-      />,
+      editable: true,
+      render: (_, record) => record.npuType || '--',
     },
   ];
-  const headConfigData = [
-    {
-      key: '1',
-      type: 'head',
-      name: '--',
-      npu: '',
-      cpu: '',
-      memory: '',
-      maxCopy: '--',
-      minCopy: '--',
-      npuType: '',
-    },
-  ];
-  const handleChangeAddServiceYaml = (yaml) => {
-    setParamsYamlData(yaml);
+  const handleSaveHeadTable = (row) => {
+    const newData = [...clusterWorkTableData];
+    const index = newData.findIndex((item) => row.key === item.key);
+    const item = newData[index];
+    newData.splice(index, 1, {
+      ...item,
+      ...row,
+    });
+    setClusterHeadTableData(newData);
   };
-  const handleChangeIamgename = (value) => {
-    console.log(`selected ${value}`);
-    if (value) {
-      setIsClickVersion(false);
-    } else {
-      setIsClickVersion(true);
-      if (addClusterForm.getFieldValue('serviceImageversion')) {
-        console.log(addClusterForm.getFieldValue('serviceImageversion'))
-        addClusterForm.setFieldValue('serviceImageversion', '');
-      }
+  const headComponents = {
+    body: {
+      row: EditableRowHead,
+      cell: EditableCellHead,
+    },
+  };
+  const headColumns = defaultClusterHeadlTable.map((col) => {
+    if (!col.editable) {
+      return col;
     }
-  };
-  const handleChangeImageversion = (value) => {
-    console.log(`selected ${value}`);
-  };
-  const onFinish = (values) => {
-    console.log('Success:', values);
-  };
-  const onFinishFailed = (errorInfo) => {
-    console.log('Failed:', errorInfo);
-  };
-  // 添加节点规格配置操作
+    return {
+      ...col,
+      onCell: (record) => ({
+        record,
+        editable: col.editable,
+        dataIndex: col.dataIndex,
+        title: col.title,
+        handleSaveHeadTable,
+      }),
+    };
+  });
+
+  //添加work节点规格配置操作
   const EditableContext = Inula.createContext(null);
   const EditableRow = ({ index, ...props }) => {
     const [form] = Form.useForm();
@@ -155,11 +229,12 @@ export default function RayClusterAddForm() {
     children,
     dataIndex,
     record,
-    handleSave,
+    handleSaveWorkTable,
     ...restProps
   }) => {
     const [editing, setEditing] = useState(false);
     const inputRef = useRef(null);
+    const selectRef = useRef(null);
     const form = useContext(EditableContext);
     useEffect(() => {
       if (editing) {
@@ -176,43 +251,30 @@ export default function RayClusterAddForm() {
       try {
         const values = await form.validateFields();
         toggleEdit();
-        handleSave({
+        handleSaveWorkTable({
           ...record,
           ...values,
         });
       } catch (errInfo) {
-        console.log('Save failed:', errInfo);
       }
     };
+
     let childNode = children;
     if (editable) {
       childNode = editing ? (
         <Form.Item
-          style={{
-            margin: 0,
-          }}
+          style={{ margin: 0 }}
           name={dataIndex}
-          rules={[
-            {
-              required: true,
-              message: `${title} is required.`,
-            },
-          ]}
+          rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : validateWork }]}
         >
           {title !== 'NPU类型' ? <Input ref={inputRef} onPressEnter={save} onBlur={save} /> :
             <Select
+              ref={selectRef}
+              onBlur={save}
               style={{ width: 120 }}
-              options={[
-                {
-                  value: 'jack',
-                  label: 'Jack',
-                },
-                {
-                  value: 'lucy',
-                  label: 'Lucy',
-                },
-              ]}
-            />}
+              options={npuTypeOption}
+            />
+          }
         </Form.Item>
       ) : (
         <div
@@ -228,17 +290,26 @@ export default function RayClusterAddForm() {
     }
     return <td {...restProps}>{childNode}</td>;
   };
+
+  const validateWork = async (_rule, value) => {
+    const regex = /^\d+$/;
+    if (value && !regex.test(value)) {
+      return Promise.reject(new Error(`${workHeadConfigTh(_rule.field)}类型应为数字！`));
+    } else {
+      return Promise.resolve();
+    }
+  };
   const [clusterWorkTableData, setClusterWorkTableData] = useState([
     {
       key: '0',
       nodeType: 'worker',
-      nodeConfigName: '节点配置名称',
-      npu: 0,
-      cpu: 0,
-      memory: 0,
-      maxCopy: 0,
+      nodeConfigName: '--',
+      npu: '--',
+      cpu: '--',
+      memory: '--',
+      maxCopy: 8,
       minCopy: 0,
-      npuType: '1',
+      npuType: '--',
     },
   ]);
   const [count, setCount] = useState(1);
@@ -250,64 +321,72 @@ export default function RayClusterAddForm() {
     {
       title: '节点类型',
       dataIndex: 'nodeType',
-      width: '30%',
+      render: (_, record) => record.nodeType || '--',
     },
     {
       title: '节点配置名称',
       dataIndex: 'nodeConfigName',
+      editable: true,
+      render: (_, record) => record.nodeConfigName || '--',
     },
     {
       title: 'NPU （卡）',
       dataIndex: 'npu',
       editable: true,
+      render: (_, record) => record.npu || '--',
     },
     {
       title: 'CPU (Core)',
       dataIndex: 'cpu',
       editable: true,
+      render: (_, record) => record.cpu || '--',
     },
     {
       title: '内存 (G)',
       dataIndex: 'memory',
       editable: true,
+      render: (_, record) => record.memory || '--',
     },
     {
       title: '最大副本数',
       dataIndex: 'maxCopy',
       editable: true,
+      render: (_, record) => record.maxCopy || 8,
     },
     {
       title: '最小副本数',
       dataIndex: 'minCopy',
       editable: true,
+      render: (_, record) => record.minCopy || 0,
     },
     {
       title: 'NPU类型',
       dataIndex: 'npuType',
       editable: true,
+      render: (_, record) => record.npuType || '--',
     },
     {
       title: '操作',
       dataIndex: 'operation',
       render: (_, record) =>
-        clusterWorkTableData.length >= 1 ? (
+        clusterWorkTableData.length > 1 ? (
           <Popconfirm title="确认删除?" onConfirm={() => handleDeleteWorkTable(record.key)}>
             <DeleteOutlined style={{ color: '#346ac4' }} />
           </Popconfirm>
-        ) : null,
+        ) : <DeleteOutlined style={{ color: '#89939b' }} />,
     },
   ];
   const handleAddWorkTable = () => {
     const newData = {
       key: count,
       nodeType: 'worker',
-      nodeConfigName: '节点配置名称',
-      npu: '',
-      cpu: '',
-      memory: '',
-      maxCopy: '',
-      minCopy: '',
-      npuType: '',
+      nodeConfigName: '--',
+      npu: '--',
+      cpu: '--',
+      memory: '--',
+      maxCopy: 8,
+      minCopy: 0,
+      npuType: '--',
     };
     setClusterWorkTableData([...clusterWorkTableData, newData]);
     setCount(count + 1);
@@ -343,75 +422,179 @@ export default function RayClusterAddForm() {
       }),
     };
   });
+
+  const onFinish = (data) => {
+    setIsStart(data);
+    if (isWorkCreate && isHeadCreate) {
+      submitAdd(data);
+    } else {
+      messageApi.error('表单格式有问题，请重新填写！')
+    }
+  };
+  // 调用创建接口
+  const submitAdd = async (data) => {
+    let clustetFormData = addFormDefault;
+    clustetFormData.metadata.name = addClusterForm.getFieldsValue().clusterName;
+    clustetFormData.spec.rayVersion = addClusterForm.getFieldsValue().rayVersion;
+    if (addClusterForm.getFieldsValue().check) {
+      delete clustetFormData.spec.headGroupSpec.rayStartParams['num-cpus'];
+      if (clusterHeadTableData[0].npu !== '--') {
+        clustetFormData.spec.headGroupSpec.rayStartParams.resources = `{"NPU":${clusterHeadTableData[0].npu}}`;
+      }
+      if (clusterHeadTableData[0].npuType !== '--') {
+        clustetFormData.spec.headGroupSpec.template.spec.containers[0]['schedulerName'] = 'volcano';
+      }
+    } else {
+      clustetFormData.spec.headGroupSpec.rayStartParams['num-cpus'] = '0';
+      delete clustetFormData.spec.headGroupSpec.rayStartParams.resources.NPU;
+    }
+    clustetFormData.spec.headGroupSpec.template.spec.containers[0].image = `${addClusterForm.getFieldsValue().clusterImagename}:${addClusterForm.getFieldsValue().clusterImageversion}`;
+    clustetFormData.spec.headGroupSpec.template.spec.containers[0].name = clusterHeadTableData[0].nodeConfigName;
+    clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['limits']['cpu'] = clusterHeadTableData[0].cpu;
+    clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['limits']['memory'] = `${clusterHeadTableData[0].memory}G`;
+    clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['requests']['cpu'] = clusterHeadTableData[0].cpu;
+    clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['requests']['memory'] = `${clusterHeadTableData[0].memory}G`;
+    clustetFormData.spec.headGroupSpec['maxReplicas'] = clusterHeadTableData[0].maxCopy;
+    clustetFormData.spec.headGroupSpec['minReplicas'] = clusterHeadTableData[0].minCopy;
+    if (clusterHeadTableData[0].npu !== '--') {
+      clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['limits'][clusterHeadTableData[0].npuType] = clusterHeadTableData[0].npu;
+      clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['requests'][clusterHeadTableData[0].npuType] = clusterHeadTableData[0].npu;
+    }
+    clustetFormData.spec.headGroupSpec.template.spec.containers[0].env = addClusterForm.getFieldsValue().headEnv;
+    let workGroupSpecs = [];
+    clusterWorkTableData.forEach(item => {
+      let defaultWorkSingleData = addFormWorkGroupData;
+      defaultWorkSingleData.maxReplicas = item.maxCopy;
+      defaultWorkSingleData.minReplicas = item.minCopy;
+      defaultWorkSingleData.rayStartParams['num-cpus'] = '0';
+      defaultWorkSingleData.template.spec.containers[0].name = item.nodeConfigName;
+      defaultWorkSingleData.template.spec.containers[0].image = `${addClusterForm.getFieldsValue().clusterImagename}:${addClusterForm.getFieldsValue().clusterImageversion}`;
+      defaultWorkSingleData.template.spec.containers[0].resources['limits']['cpu'] = item.cpu;
+      defaultWorkSingleData.template.spec.containers[0].resources['limits']['memory'] = `${item.memory}G`;
+      defaultWorkSingleData.template.spec.containers[0].resources['requests']['cpu'] = item.cpu;
+      defaultWorkSingleData.template.spec.containers[0].resources['requests']['memory'] = `${item.memory}G`;
+      if (item.npu !== '--') {
+        defaultWorkSingleData.template.spec.containers[0].resources['limits'][item.npuType] = item.npu;
+        defaultWorkSingleData.template.spec.containers[0].resources['requests'][item.npuType] = item.npu;
+      }
+      defaultWorkSingleData.template.spec.containers[0].env = addClusterForm.getFieldsValue().workEnv;
+      workGroupSpecs.push(defaultWorkSingleData);
+    });
+    clustetFormData.spec.workerGroupSpecs = workGroupSpecs;
+    const appFormData = new FormData();
+    appFormData.append("config", jsonToYaml(JSON.stringify(clustetFormData)));
+    appFormData.append("createBy", creator);
+    appFormData.append("isStart", data);
+    try {
+      const res = await addCluster(appFormData);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`新建成功！`);
+        setTimeout(() => {
+          history.push('/RayCluster');
+        }, 500);
+      }
+    } catch (e) {
+      messageApi.error(`新建失败！原因：${e.response.data.msg}`);
+    }
+  };
+  useEffect(() => {
+    let checkWorkvalue = [];
+    clusterWorkTableData.forEach(item => {
+      let value = item.cpu == '--' || item.memory == '--' || (item.npu !== '--' && item.npuType === '--') || (item.npuType !== '--' && item.npu === '--');
+      if (value) {
+        checkWorkvalue.push('false');
+      } else {
+        checkWorkvalue.push('true');
+      }
+    });
+    if (checkWorkvalue.includes('false')) {
+      setIsWorkCreate(false);
+    } else {
+      setIsWorkCreate(true);
+    }
+  }, [clusterWorkTableData]);
+  useEffect(() => {
+    let checkHeadvalue = [];
+    clusterHeadTableData.forEach(item => {
+      let value = item.cpu == '--' || item.memory == '--' || (item.npu !== '--' && item.npuType === '--') || (item.npuType !== '--' && item.npu === '--');
+      if (value) {
+        checkHeadvalue.push('false');
+      } else {
+        checkHeadvalue.push('true');
+      }
+    });
+    if (checkHeadvalue.includes('false')) {
+      setIsHeadCreate(false);
+    } else {
+      setIsHeadCreate(true);
+    }
+  }, [clusterHeadTableData]);
   useEffect(() => {
   }, [currentTheme]);
   return <div className='rayAddForm'>
+    {contextHolder}
     <div className='rayAddFormContent'>
       <Form form={addClusterForm}
         initialValues={{ remember: true }}
-        onFinish={onFinish}
-        onFinishFailed={onFinishFailed}
         autoComplete="off"
         layout={'vertical'}
       >
         <div className='rayAddForm_info'>
           <p className='rayAddForm_info_title'>基本信息</p>
-          <Form.Item
-            label="集群名称"
-            name="clusterName"
-            rules={[{ required: true, message: '请输入!' }]}
-          >
-            <Input showCount maxLength={256} style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item
-            label="Ray版本"
-            name="rayVersion"
-            rules={[{ required: true, message: '请输入!' }]}
-          >
-            <Input showCount maxLength={256} style={{ width: '100%' }} />
-          </Form.Item>
+          <div className='rayAddForm_images'>
+            <Form.Item
+              label="集群名称"
+              name="clusterName"
+              rules={[{ required: true, message: '请输入!' }]}
+            >
+              <Input showCount maxLength={256} style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item
+              label="Ray版本"
+              name="rayVersion"
+              rules={[{ required: true, message: '请输入!' }]}
+            >
+              <Input showCount maxLength={256} style={{ width: '100%' }} />
+            </Form.Item>
+          </div>
         </div>
         <div className='rayAddForm_info'>
           <p className='rayAddForm_info_title'>算法框架</p>
           <div className='rayAddForm_images'>
             <Form.Item
               label="镜像名称"
-              name="serviceImagename"
+              name="clusterImagename"
               rules={[{ required: true, message: '请输入镜像名称!' }]}
             >
-              <Select
-                allowClear
-                placeholder="请选择"
-                onChange={handleChangeIamgename}
-                options={imagenameOption}
-              />
+              <Input placeholder='请先输入' style={{ width: '100%' }} />
             </Form.Item>
             <Form.Item
               label="镜像版本"
-              name="serviceImageversion"
+              name="clusterImageversion"
               rules={[{ required: true, message: '请输入镜像版本!' }]}
             >
-              <Select
-                allowClear
-                disabled={isClickVersion}
-                placeholder="请先选择镜像名称"
-                onChange={handleChangeImageversion}
-                options={imageversionOption}
-              />
+              <Input placeholder='请先输入镜像名称' style={{ width: '100%' }} />
             </Form.Item>
           </div>
         </div>
         <div className='rayAddForm_info'>
           <p className='rayAddForm_head'>head节点规格配置</p>
-          <Form.Item
-            label=""
-            name="serviceHeadConfig"
-          >
-            <Table columns={headConfigColumns} pagination={false} dataSource={headConfigData} />
+          <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：节点配置名称、CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'--'</p>
+          <Form.Item label="" >
+            <Table
+              components={headComponents}
+              rowClassName={() => 'editable-row'}
+              bordered
+              dataSource={clusterHeadTableData}
+              columns={headColumns}
+              pagination={false}
+            />
           </Form.Item>
-          <Checkbox onChange={onChangeHeadNode}>允许头节点处理换工作负载</Checkbox>
+          <Form.Item label="" name="check" valuePropName="checked">
+            <Checkbox >允许头节点处理换工作负载</Checkbox>
+          </Form.Item>
           <p className='rayAddForm_head_environment_title'>环境变量</p>
-          <Form.List name="users">
+          <Form.List name="headEnv">
             {(fields, { add, remove }) => (
               <>
                 {fields.map(({ key, name, ...restField }) => (
@@ -424,28 +607,28 @@ export default function RayClusterAddForm() {
                   >
                     <Form.Item
                       {...restField}
-                      name={[name, 'first']}
+                      name={[name, 'name']}
                       rules={[
                         {
                           required: true,
-                          message: 'Missing first name',
+                          message: '请输入名称',
                         },
                       ]}
                     >
-                      <Input style={{ width: '320px' }} placeholder="First Name" />
+                      <Input style={{ width: '320px' }} placeholder="请输入名称" />
                     </Form.Item>
                     <p className='list_equal'>=</p>
                     <Form.Item
                       {...restField}
-                      name={[name, 'last']}
+                      name={[name, 'value']}
                       rules={[
                         {
                           required: true,
-                          message: 'Missing last name',
+                          message: '请输入值',
                         },
                       ]}
                     >
-                      <Input style={{ width: '320px' }} placeholder="Last Name" />
+                      <Input style={{ width: '320px' }} placeholder="请输入值" />
                     </Form.Item>
                     <DeleteOutlined style={{ color: '#346ac4' }} onClick={() => remove(name)} />
                   </Space>
@@ -456,78 +639,79 @@ export default function RayClusterAddForm() {
               </>
             )}
           </Form.List>
-          <p className='split_line'></p>
-          <div>
-            <Table
-              components={workComponents}
-              rowClassName={() => 'editable-row'}
-              bordered
-              dataSource={clusterWorkTableData}
-              columns={workColumns}
-              pagination={true}
-            />
-            <Button
-              className='rayAddForm_work_add_button'
-              onClick={handleAddWorkTable}
-              type="dashed"
-              icon={<PlusCircleOutlined />}
-            >
-              添加节点配置
-            </Button>
-            <p className='rayAddForm_head_environment_title'>环境变量</p>
-            <Form.List name="workEnvironment">
-              {(fields, { add, remove }) => (
-                <>
-                  {fields.map(({ key, name, ...restField }) => (
-                    <Space
-                      key={key}
-                      style={{
-                        display: 'flex',
-                      }}
-                      align="baseline"
+        </div>
+        <div className='rayAddForm_info'>
+          <p className='rayAddForm_head'>worker节点规格配置</p>
+          <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：节点配置名称、CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'--'</p>
+          <Table
+            components={workComponents}
+            rowClassName={() => 'editable-row'}
+            bordered
+            dataSource={clusterWorkTableData}
+            columns={workColumns}
+            pagination={true}
+          />
+          <Button
+            className='rayAddForm_work_add_button'
+            onClick={handleAddWorkTable}
+            type="dashed"
+            icon={<PlusCircleOutlined />}
+          >
+            添加节点配置
+          </Button>
+          <p className='rayAddForm_head_environment_title'>环境变量</p>
+          <Form.List name="workEnv">
+            {(fields, { add, remove }) => (
+              <>
+                {fields.map(({ key, name, ...restField }) => (
+                  <Space
+                    key={key}
+                    style={{
+                      display: 'flex',
+                    }}
+                    align="baseline"
+                  >
+                    <Form.Item
+                      {...restField}
+                      name={[name, 'name']}
+                      rules={[
+                        {
+                          required: true,
+                          message: '请输入名称',
+                        },
+                      ]}
                     >
-                      <Form.Item
-                        {...restField}
-                        name={[name, 'key']}
-                        rules={[
-                          {
-                            required: true,
-                            message: 'Missing first name',
-                          },
-                        ]}
-                      >
-                        <Input style={{ width: '320px' }} placeholder="First Name" />
-                      </Form.Item>
-                      <p className='list_equal'>=</p>
-                      <Form.Item
-                        {...restField}
-                        name={[name, 'value']}
-                        rules={[
-                          {
-                            required: true,
-                            message: 'Missing last name',
-                          },
-                        ]}
-                      >
-                        <Input style={{ width: '320px' }} placeholder="Last Name" />
-                      </Form.Item>
-                      <DeleteOutlined style={{ color: '#346ac4' }} onClick={() => remove(name)} />
-                    </Space>
-                  ))}
-                  <Form.Item>
-                    <p className='rayAddForm_head_environment' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
-                  </Form.Item>
-                </>
-              )}
-            </Form.List>
-          </div>
+                      <Input style={{ width: '320px' }} placeholder="请输入名称" />
+                    </Form.Item>
+                    <p className='list_equal'>=</p>
+                    <Form.Item
+                      {...restField}
+                      name={[name, 'value']}
+                      rules={[
+                        {
+                          required: true,
+                          message: '请输入值',
+                        },
+                      ]}
+                    >
+                      <Input style={{ width: '320px' }} placeholder="请输入值" />
+                    </Form.Item>
+                    <DeleteOutlined style={{ color: '#346ac4' }} onClick={() => remove(name)} />
+                  </Space>
+                ))}
+                <Form.Item>
+                  <p className='rayAddForm_head_environment' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
+                </Form.Item>
+              </>
+            )}
+          </Form.List>
+        </div>
+        <div className='rayAddFormButtons'>
+          <Button className='cancel_btn'>取消</Button>
+          <Button className='primary_btn ml' htmlType='submit' onClick={() => onFinish(false)}>创建</Button>
+          <Button className='primary_btn ml' htmlType='submit' onClick={() => onFinish(true)}>创建并启动</Button>
         </div>
       </Form>
-    </div>
-    <div className='rayAddFormButtons'>
-      <Button className='cancel_btn'>取消</Button>
-      <Button className='primary_btn ml'>创建</Button>
-      <Button className='primary_btn ml'>创建并启动</Button>
     </div>
   </div>;
 }

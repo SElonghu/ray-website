@@ -1,11 +1,12 @@
-import { Modal, Button, Checkbox, message, Upload } from 'antd';
+import { Button, message } from 'antd';
 import { CopyOutlined, ExportOutlined, } from '@ant-design/icons';
+import { useHistory } from 'inula-router';
 import '@/styles/components/addYaml.less';
-import { Fragment, useStore, createRef } from 'openinula';
+import { createRef } from 'openinula';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import CodeMirrorEditor from '@/components/CodeMirrorEditor';
-import { useCallback, useEffect, useState } from 'openinula';
-import { jsonToYaml, exportYamlOutPut } from '@/tools/utils';
+import { useState } from 'openinula';
+import { exportYamlOutPut } from '@/tools/utils';
 import copy from 'copy-to-clipboard';
 /**
  * 
@@ -14,20 +15,22 @@ import copy from 'copy-to-clipboard';
  * @param getYaml 回传yaml值
  * @param isShowBtn 是否显示底部按钮
  * @param ifEditCode 是否可编辑代码框
+ * @param path 返回上页面路径
  * @returns 
  */
 
 export default function AddYaml({
   parentYaml,
-  cancelFn,
   getYaml,
   isShowBtn,
   ifEditCode,
+  path,
 }) {
+  const childCodeMirrorRef = createRef(null);
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
+  const history = useHistory();
   const [messageApi, contextHolder] = message.useMessage();
   const [paramsYamlData, setParamsYamlData] = useState(parentYaml);
-  const childCodeMirrorRef = createRef(null);
   const handleChangeYaml = (yaml) => {
     setParamsYamlData(yaml);
   };
@@ -40,11 +43,20 @@ export default function AddYaml({
     messageApi.success('复制成功！');
   };
   const submitYaml = () => {
-    getYaml(paramsYamlData);
+    const isStart = false;
+    getYaml(isStart, paramsYamlData);
+  };
+  const submitYamlStasrt = () => {
+    const isStart = true;
+    getYaml(isStart, paramsYamlData);
+  };
+  const cancelFn = () => {
+    setParamsYamlData('');
+    history.push(path);
   };
   return <div className='addYaml'>
     {contextHolder}
-    <div className='addYamlContent' style={{ padding: isShowBtn ? '32px' : '0 32px' }}>
+    <div className='addYamlContent' style={{ padding: isShowBtn ? '32px' : '0 32px 32px' }}>
       <div className='addYamlTop'>
         <p className='addYamlTopTitle'>YAML</p>
         <div className='yaml_tools'>
@@ -58,18 +70,30 @@ export default function AddYaml({
           </div>
         </div>
       </div>
-      <CodeMirrorEditor
-        isEdit={ifEditCode}
-        yamlData={paramsYamlData}
-        changeYaml={handleChangeYaml}
-        ref={childCodeMirrorRef}
-      />
+      {isShowBtn ?
+        <div className='code_box'>
+          <CodeMirrorEditor
+            isEdit={ifEditCode}
+            yamlData={paramsYamlData}
+            changeYaml={handleChangeYaml}
+            ref={childCodeMirrorRef}
+          />
+        </div>
+        : (paramsYamlData ? <div className='code_box'>
+          <CodeMirrorEditor
+            isEdit={ifEditCode}
+            yamlData={paramsYamlData}
+            changeYaml={handleChangeYaml}
+            ref={childCodeMirrorRef}
+          />
+        </div> : '')
+      }
     </div>
     {isShowBtn ?
       <div className='addYamlBtns'>
-        <Button className='cancel_btn'>取消</Button>
+        <Button className='cancel_btn' onClick={cancelFn}>取消</Button>
         <Button className='primary_btn ml' onClick={submitYaml}>创建</Button>
-        <Button className='primary_btn ml'>创建并启动</Button>
+        <Button className='primary_btn ml' onClick={submitYamlStasrt}>创建并启动</Button>
       </div>
       : ''}
   </div>;

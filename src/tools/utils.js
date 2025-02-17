@@ -63,3 +63,29 @@ export function filterStatusValue(data) {
   }
   return background;
 }
+
+export function workHeadConfigTh(data) {
+  let th = '';
+  switch (data) {
+    case 'nodeConfigName':
+      th = '节点配置名称';
+      break;
+    case 'npu':
+      th = 'NPU';
+      break;
+    case 'cpu':
+      th = 'CPU';
+      break;
+    case 'memory':
+      th = '内存';
+      break;
+    case 'maxCopy':
+      th = '最大副本数';
+      break;
+    case 'minCopy':
+      th = '最小副本数';
+      break;
+    default: { }
+  }
+  return th;
+}

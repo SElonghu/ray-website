@@ -7,26 +7,44 @@ THIS SOFTWARE IS PROVIDED ON AN 'AS IS' BASIS, WITHOUT WARRANTIES OF ANY KIND,
 EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
-import BreadCrumbCom from '@/components/BreadCrumbCom';
-import { containerRouterPrefix, ResponseCode } from '@/common/constants';
-import { useHistory, Link } from 'inula-router';
-import { useCallback, useEffect, useState } from 'openinula';
-import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider } from 'antd';
-import { DownOutlined, UpOutlined } from '@ant-design/icons';
+import { ResponseCode } from '@/common/constants';
+import { useLocation } from 'inula-router';
+import { useEffect, useState } from 'openinula';
 import useLocalStorage from '@/hooks/useLocalStorage';
-import Dayjs from 'dayjs';
-import zhCN from 'antd/es/locale/zh_CN';
-import  '@/styles/rayServiceDetail.less';
+import '@/styles/rayServiceDetail.less';
 import AddYaml from '@/components/AddYaml';
+import { getClusterDetail } from '@/api/rayApi.js';
 export default function Yaml() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
+  const location = useLocation();
+  const clusterName = location.state.name;
+  const clusterNameSpace = location.state.namespace;
+  const [yamlData, setYamlData] = useState();
+  const getClusterInfo = async () => {
+    try {
+      const res = await getClusterDetail(clusterNameSpace, clusterName);
+      if (res.status === ResponseCode.OK) {
+        setYamlData(res.data.data.config_detail)
+      }
+    } catch (error) {
+      if (error.response.status === ResponseCode.Forbidden) {
+        messageApi.error('操作失败，当前用户没有操作权限，请联系管理员添加权限!');
+      } else {
+        messageApi.error(`获取${clusterName}详情失败！`);
+      }
+    }
+  };
+  useEffect(() => {
+    getClusterInfo();
+  }, []);
   useEffect(() => {
   }, [currentTheme]);
   return <div className="">
-    <AddYaml
-      isShowBtn={false}
-      ifEditCode={false}
-      parentYaml={''}
-    />
+    {yamlData ?
+      <AddYaml
+        isShowBtn={false}
+        ifEditCode={false}
+        parentYaml={yamlData}
+      /> : ''}
   </div>;
 }

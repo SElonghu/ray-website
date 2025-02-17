@@ -129,76 +129,76 @@ export default function Detail() {
         type: '',
       },
     ];
-    // try {
-    const res = await getClusterDetail(clusterNameSpace, clusterName);
-    if (res.status === ResponseCode.OK) {
-      detailInfo[0].value = res.data.data.name;
-      detailInfo[1].value = res.data.data.ray_version;
-      detailInfo[2].value = res.data.data.cluster_status_zhcn;
-      detailInfo[3].value = res.data.data.cluster_ip;
-      detailInfo[4].value = res.data.data.gcs_port;
-      detailInfo[5].value = res.data.data.dashboard_port;
-      detailInfo[6].value = res.data.data.create_by;
-      detailInfo[7].value = res.data.data.create_time;
-      detailInfo[8].value = res.data.data.update_time;
-      setDetailInfo(detailInfo);
-      let configData = yamlTojson(res.data.data.config_detail);
-      const headGroupSpec = configData.spec.headGroupSpec;
-      const workerGroupSpecs = configData.spec.workerGroupSpecs;
-      setClusterImageName(headGroupSpec.template.spec.containers[0].image.split(":")[0]);
-      setClusterImageVersion(headGroupSpec.template.spec.containers[0].image.split(":")[1]);
-      setClusterHeadChangeWork(Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
-      const isHasHeadenv = Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0], 'resources') && Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0].resources, 'env');
-      setHeadEnv(isHasHeadenv ? headGroupSpec.template.spec.containers[0].resources.env : []);
-      let headTableSourece = [];
-      const headLimitsKeys = Object.keys(headGroupSpec.template.spec.containers[0].resources.limits);
-      const headNpuKeyArr = headLimitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
-      headTableSourece.push(
-        {
-          type: 'head',
-          name: headGroupSpec.template.spec.containers[0].name,
-          npu: Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0].resources.limits, 'npu') ? headGroupSpec.template.spec.containers[0].resources.limits.npu : '',
-          cpu: headGroupSpec.template.spec.containers[0].resources.limits.cpu,
-          memory: headGroupSpec.template.spec.containers[0].resources.limits.memory,
-          maxCopy: headGroupSpec.maxReplicas,
-          minCopy: headGroupSpec.minReplicas,
-          npuType: headNpuKeyArr.length ? headGroupSpec.template.spec.containers[0].resources.limits[headNpuKeyArr[0]] : '',
-        }
-      )
-      let workEnvData = [];
-      let workTableSourece = [];
-      workerGroupSpecs.map(item => {
-        const limitsKeys = Object.keys(item.template.spec.containers[0].resources.limits);
-        const npuKeyArr = limitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
-        workTableSourece.push(
+    try {
+      const res = await getClusterDetail(clusterNameSpace, clusterName);
+      if (res.status === ResponseCode.OK) {
+        detailInfo[0].value = res.data.data.name;
+        detailInfo[1].value = res.data.data.ray_version;
+        detailInfo[2].value = res.data.data.cluster_status_zhcn;
+        detailInfo[3].value = res.data.data.cluster_ip;
+        detailInfo[4].value = res.data.data.gcs_port;
+        detailInfo[5].value = res.data.data.dashboard_port;
+        detailInfo[6].value = res.data.data.create_by;
+        detailInfo[7].value = res.data.data.create_time;
+        detailInfo[8].value = res.data.data.update_time;
+        setDetailInfo(detailInfo);
+        let configData = yamlTojson(res.data.data.config_detail);
+        const headGroupSpec = configData.spec.headGroupSpec;
+        const workerGroupSpecs = configData.spec.workerGroupSpecs;
+        setClusterImageName(headGroupSpec.template.spec.containers[0].image.split(":")[0]);
+        setClusterImageVersion(headGroupSpec.template.spec.containers[0].image.split(":")[1]);
+        setClusterHeadChangeWork(Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
+        const isHasHeadenv = Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0], 'resources') && Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0].resources, 'env');
+        setHeadEnv(isHasHeadenv ? headGroupSpec.template.spec.containers[0].resources.env : []);
+        let headTableSourece = [];
+        const headLimitsKeys = Object.keys(headGroupSpec.template.spec.containers[0].resources.limits);
+        const headNpuKeyArr = headLimitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
+        headTableSourece.push(
           {
-            type: 'worker',
-            name: item.template.spec.containers[0].name,
-            npu: Object.prototype.hasOwnProperty.call(item.template.spec.containers[0].resources.limits, 'npu') ? item.template.spec.containers[0].resources.limits.npu : '',
-            cpu: item.template.spec.containers[0].resources.limits.cpu,
-            memory: item.template.spec.containers[0].resources.limits.memory,
-            maxCopy: item.maxReplicas,
-            minCopy: item.minReplicas,
-            npuType: npuKeyArr.length ? item.template.spec.containers[0].resources.limits[npuKeyArr[0]] : '',
+            type: 'head',
+            name: headGroupSpec.template.spec.containers[0].name,
+            npu: Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0].resources.limits, 'npu') ? headGroupSpec.template.spec.containers[0].resources.limits.npu : '',
+            cpu: headGroupSpec.template.spec.containers[0].resources.limits.cpu,
+            memory: headGroupSpec.template.spec.containers[0].resources.limits.memory,
+            maxCopy: headGroupSpec.maxReplicas,
+            minCopy: headGroupSpec.minReplicas,
+            npuType: headNpuKeyArr.length ? headGroupSpec.template.spec.containers[0].resources.limits[headNpuKeyArr[0]] : '',
           }
         )
-        // 获取workenv
-        const isHasWodkenv = Object.prototype.hasOwnProperty.call(item.template.spec.containers[0], 'resources') && Object.prototype.hasOwnProperty.call(item.template.spec.containers[0].resources, 'env');
-        if (isHasWodkenv) {
-          workEnvData = workEnvData.concat(item.template.spec.containers[0].resources.env);
-        }
-      })
-      setHeadTableData(headTableSourece);
-      setWorkTableData(workTableSourece);
-      setWorkEnv(workEnvData);
+        let workEnvData = [];
+        let workTableSourece = [];
+        workerGroupSpecs.map(item => {
+          const limitsKeys = Object.keys(item.template.spec.containers[0].resources.limits);
+          const npuKeyArr = limitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
+          workTableSourece.push(
+            {
+              type: 'worker',
+              name: item.template.spec.containers[0].name,
+              npu: Object.prototype.hasOwnProperty.call(item.template.spec.containers[0].resources.limits, 'npu') ? item.template.spec.containers[0].resources.limits.npu : '',
+              cpu: item.template.spec.containers[0].resources.limits.cpu,
+              memory: item.template.spec.containers[0].resources.limits.memory,
+              maxCopy: item.maxReplicas,
+              minCopy: item.minReplicas,
+              npuType: npuKeyArr.length ? item.template.spec.containers[0].resources.limits[npuKeyArr[0]] : '',
+            }
+          )
+          // 获取workenv
+          const isHasWodkenv = Object.prototype.hasOwnProperty.call(item.template.spec.containers[0], 'resources') && Object.prototype.hasOwnProperty.call(item.template.spec.containers[0].resources, 'env');
+          if (isHasWodkenv) {
+            workEnvData = workEnvData.concat(item.template.spec.containers[0].resources.env);
+          }
+        })
+        setHeadTableData(headTableSourece);
+        setWorkTableData(workTableSourece);
+        setWorkEnv(workEnvData);
+      }
+    } catch (error) {
+      if (error.response.status === ResponseCode.Forbidden) {
+        messageApi.error('操作失败，当前用户没有操作权限，请联系管理员添加权限!');
+      } else {
+        messageApi.error(`获取${clusterName}详情失败！`);
+      }
     }
-    // } catch (error) {
-    //   if (error.response.status === ResponseCode.Forbidden) {
-    //     messageApi.error('操作失败，当前用户没有操作权限，请联系管理员添加权限!');
-    //   } else {
-    //     messageApi.error(`获取${clusterName}详情失败！`);
-    //   }
-    // }
   };
   useEffect(() => {
     getClusterInfo();
