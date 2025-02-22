@@ -13,6 +13,15 @@
  */
 import jsYaml from 'js-yaml';
 
+
+// 去重过滤value
+export function filterRepeatVolume(arr) {
+  const newArr = arr.filter((item, index, self) => {
+    return self.findIndex(obj => obj.value === item.value && obj.name === item.name) === index;
+  });
+  return newArr;
+}
+
 export function sorterFirstAlphabet(a = '--', b = '--') {
   if (typeof (a) === 'number' && typeof (b) === 'number') {
     return a - b;

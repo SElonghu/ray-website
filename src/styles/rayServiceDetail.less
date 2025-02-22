@@ -96,8 +96,8 @@
     }
   }
   .detail_config{
-    .code_mirror_box{
-      margin-top: 17px;
+    .cm-theme-light{
+      border: 1px solid rgba(206, 204, 204, 0.9);
     }
   }
   .detail_cluster{
@@ -123,6 +123,19 @@
       // }
       .@{container-prefix}-checkbox-inner:after{
         border-color: none !important;
+      }
+    }
+    .detail_cluster_code{
+      display: flex;
+      justify-content: space-between;
+      .detail_config_name{
+        width: 49%;
+        margin: 18px 0 8px 0;
+        color: #666;
+      }
+      .cm-theme-light{
+        width: 49% !important;
+        border: 1px solid rgba(206, 204, 204, 0.9);
       }
     }
   }

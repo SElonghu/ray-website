@@ -8,45 +8,39 @@ EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import { containerRouterPrefix, ResponseCode } from '@/common/constants';
-import { useHistory, Link } from 'inula-router';
+import { useHistory, Link, useLocation } from 'inula-router';
 import { useCallback, useEffect, useState, createRef } from 'openinula';
-import { Table, Checkbox, ConfigProvider } from 'antd';
+import { Table, Checkbox, message } from 'antd';
 import { InfoCircleOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
-import Dayjs from 'dayjs';
-import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayServiceDetail.less';
-import CodeMirrorEditor from '@/components/CodeMirrorEditor';
+import { getServiceDetail } from '@/api/rayApi.js';
+import { yamlTojson, jsonToYaml, filterStatusValue, filterRepeatVolume } from '@/tools/utils';
+import CodeMirror from '@uiw/react-codemirror';
+import { javascript } from '@codemirror/lang-javascript';
+import '@/styles/components/codeMirrorEditor.less';
 export default function Detail() {
-  const childCodeMirrorRef = createRef(null);
-  const [isCheck, setIsCheck] = useState(false);
+  const location = useLocation();
+  const serviceName = location.state.name;
+  const serviceNameSpace = location.state.namespace;
+  const [messageApi, contextHolder] = message.useMessage();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
-  const [detailInfo, setDetailInfo] = useState([
-    {
-      label: '服务名称：',
-      value: 'test-rayservice',
-    },
-    {
-      label: '状态：',
-      value: '运行中',
-    },
-    {
-      label: '集群IP：',
-      value: '10.123.132.121',
-    },
-    {
-      label: '创建人：',
-      value: 'test-rayservice',
-    },
-    {
-      label: '创建时间：',
-      value: '2025-01-25 10:10:10',
-    },
-    {
-      label: '更新时间:',
-      value: '2025-01-25 10:10:10',
-    },
-  ])
+  const [detailInfo, setDetailInfo] = useState([]);
+  const [serviceImageName, setServiceImageName] = useState();
+  const [serviceImageVersion, setServiceImageVersion] = useState();
+  const [serviceHeadChangeWork, setServiceHeadChangeWork] = useState(false);
+  const [serviceHeadEnv, setServiceHeadEnv] = useState([]);
+  const [serviceWorkEnv, setServiceWorkEnv] = useState([]);
+  const [serviceWorkTableData, setServiceWorkTableData] = useState([]);
+  const [serviceHeadTableData, setServiceHeadTableData] = useState([]);
+  const [serverConfigData, setServerConfigData] = useState();
+  const [headVolumesData, setHeadVolumesData] = useState();
+  const [headVolumeMountsData, setHeadVolumeMountsData] = useState();
+  const [workVolumesData, setWorkVolumesData] = useState();
+  const [workVolumeMountsData, setWorkVolumeMountsData] = useState();
+  const [isGetDetail, setIsGetDetail] = useState(false);
+  const [isHasServiceHeadEnv, setIsHasServiceHeadEnv] = useState(false);
+  const [isHasServiceWorkEnv, setIsHasServiceWorkEnv] = useState(false);
   const detailHeadConfigColumns = [
     {
       title: '节点类型',
@@ -57,56 +51,172 @@ export default function Detail() {
       title: '节点配置名称',
       dataIndex: 'name',
       key: 'name',
+      render: (_, record) => record.name !== '' ? record.name : '--',
     },
     {
       title: 'NPU (卡)',
       dataIndex: 'npu',
       key: 'npu',
+      render: (_, record) => record.npu !== '' ? record.npu : '--',
     },
     {
       title: 'CPU (Core)',
       dataIndex: 'cpu',
       key: 'cpu',
-      editable: true,
+      render: (_, record) => record.cpu || '--',
     },
     {
       title: '内存 (G)',
       dataIndex: 'memory',
       key: 'memory',
-      editable: true,
+      render: (_, record) => record.memory || '--',
     },
     {
       title: '最大副本数',
       dataIndex: 'maxCopy',
       key: 'maxCopy',
+      render: (_, record) => record.maxCopy || '--',
     },
     {
       title: '最小副本数',
       dataIndex: 'minCopy',
       key: 'minCopy',
+      render: (_, record) => record.minCopy || '--',
     },
     {
       title: 'NPU类型',
       dataIndex: 'npuType',
       key: 'npuType',
+      render: (_, record) => record.npuType || '--',
     },
   ];
-  const detailHeadConfigData = [
-    {
-      key: '1',
-      type: 'head',
-      name: '--',
-      npu: '',
-      cpu: '',
-      memory: '',
-      maxCopy: '--',
-      minCopy: '--',
-      npuType: '',
-    },
-  ];
+  const getServiceInfo = async () => {
+    let detailInfo = [
+      {
+        label: '服务名称：',
+        value: '',
+        type: '',
+      },
+      {
+        label: '状态：',
+        value: '',
+        type: '',
+      },
+      {
+        label: '集群IP：',
+        value: '',
+        type: '',
+      },
+      {
+        label: '创建人：',
+        value: '',
+        type: '',
+      },
+      {
+        label: '创建时间：',
+        value: '',
+        type: '',
+      },
+      {
+        label: '更新时间：',
+        value: '',
+        type: '',
+      },
+    ];
+    try {
+      const res = await getServiceDetail(serviceNameSpace, serviceName);
+      if (res.status === ResponseCode.OK) {
+        detailInfo[0].value = res.data.data.name;
+        detailInfo[1].value = res.data.data.cluster_status_zhcn;
+        detailInfo[2].value = res.data.data.dashboard_address;
+        detailInfo[3].value = res.data.data.create_by;
+        detailInfo[4].value = res.data.data.create_time;
+        detailInfo[5].value = res.data.data.update_time;
+        setDetailInfo(detailInfo);
+        let configData = yamlTojson(res.data.data.config_detail);
+        setServerConfigData(configData.spec.serveConfigV2);
+        const headGroupSpec = configData.spec.rayClusterConfig.headGroupSpec;
+        setServiceImageName(headGroupSpec.template.spec.containers[0].image.split(":")[0]);
+        setServiceImageVersion(headGroupSpec.template.spec.containers[0].image.split(":")[1]);
+        const isHasServiceHeadenv = Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0], 'env');
+        if (isHasServiceHeadenv && headGroupSpec.template.spec.containers[0].env.length > 0) {
+          setIsHasServiceHeadEnv(true);
+        }
+        setServiceHeadEnv(isHasServiceHeadenv ? headGroupSpec.template.spec.containers[0].env : []);
+        setServiceHeadChangeWork(Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
+        if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec, 'volumes')) {
+          setHeadVolumesData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.volumes)));
+        }
+        if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0], 'volumeMounts')) {
+          setHeadVolumeMountsData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.containers[0].volumeMounts)));
+        }
+        let serviceHeadTableSource = [];
+        const headLimitsKeys = Object.keys(headGroupSpec.template.spec.containers[0].resources.limits);
+        const headNpuKeyArr = headLimitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
+        serviceHeadTableSource.push(
+          {
+            type: 'head',
+            name: '',
+            npu: Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0].resources.limits, 'npu') ? headGroupSpec.template.spec.containers[0].resources.limits.npu : '',
+            cpu: headGroupSpec.template.spec.containers[0].resources.limits.cpu,
+            memory: headGroupSpec.template.spec.containers[0].resources.limits.memory,
+            maxCopy: '',
+            minCopy: '',
+            npuType: headNpuKeyArr.length ? headGroupSpec.template.spec.containers[0].resources.limits[headNpuKeyArr[0]] : '',
+          }
+        )
+        const workerGroupSpecs = configData.spec.rayClusterConfig.workerGroupSpecs;
+        let serviceWorkEnvData = [];
+        let serviceWorkTableSourece = [];
+        workerGroupSpecs.map(item => {
+          if (Object.prototype.hasOwnProperty.call(item.template.spec, 'volumes')) {
+            setWorkVolumesData(jsonToYaml(JSON.stringify(item.template.spec.volumes)));
+          }
+          if (Object.prototype.hasOwnProperty.call(item.template.spec.containers[0], 'volumeMounts')) {
+            setWorkVolumeMountsData(jsonToYaml(JSON.stringify(item.template.spec.containers[0].volumeMounts)));
+          }
+          const limitsKeys = Object.keys(item.template.spec.containers[0].resources.limits);
+          const npuKeyArr = limitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
+          serviceWorkTableSourece.push(
+            {
+              type: 'worker',
+              name: item.template.spec.containers[0].name,
+              npu: Object.prototype.hasOwnProperty.call(item.template.spec.containers[0].resources.limits, 'npu') ? item.template.spec.containers[0].resources.limits.npu : '',
+              cpu: item.template.spec.containers[0].resources.limits.cpu,
+              memory: item.template.spec.containers[0].resources.limits.memory,
+              maxCopy: item.maxReplicas,
+              minCopy: item.minReplicas,
+              npuType: npuKeyArr.length ? item.template.spec.containers[0].resources.limits[npuKeyArr[0]] : '',
+            }
+          )
+          // 获取workenv
+          if (Object.prototype.hasOwnProperty.call(item.template.spec.containers[0], 'env')) {
+            serviceWorkEnvData = serviceWorkEnvData.concat(item.template.spec.containers[0].env);
+          }
+        })
+        if (serviceWorkEnvData.length > 0) {
+          setIsHasServiceWorkEnv(true);
+        }
+        setServiceWorkTableData(serviceWorkTableSourece);
+        setServiceWorkEnv(filterRepeatVolume(serviceWorkEnvData));
+        setServiceHeadTableData(serviceHeadTableSource);
+        setIsGetDetail(true);
+      }
+    } catch (error) {
+      if (error.response.status === ResponseCode.Forbidden) {
+        messageApi.error('操作失败，当前用户没有操作权限，请联系管理员添加权限!');
+      } else {
+        messageApi.error(`获取${clusterName}详情失败！`);
+      }
+    }
+  }
+  useEffect(() => {
+    getServiceInfo();
+  }, []);
   useEffect(() => {
   }, [currentTheme]);
   return <div className="detail">
+    {contextHolder}
     <p className='detail_dashboard'>
       <InfoCircleOutlined style={{ color: '#346ac4', margin: '0 12px 0 32px' }} />
       监控详情请前往
@@ -118,50 +228,99 @@ export default function Detail() {
       <div className='detail_info_row'>
         {detailInfo.map(item => (
           <div className='detail_info_row_single'>
-            <p className='detail_info_row_single_label'>{item.label}</p>
-            <p className='detail_info_row_single_value'><span className='detail_info_row_single_status' style={{ display: item.label.includes('状态') ? 'flex' : 'none' }}></span>{item.value}</p>
+            <p className={`detail_info_row_single_label ${item.type.includes('cluster') ? 'cluster_label' : ''}`}>{item.label}</p>
+            <p className='detail_info_row_single_value'><span className='detail_info_row_single_status' style={{ display: item.label.includes('状态') ? 'flex' : 'none', background: filterStatusValue(item.value) }}></span>{item.value}</p>
           </div>
         ))}
       </div>
     </div>
     <div className='detail_config detail_common_content'>
-      <p className='detail_common_title'>Serve配置</p>
-      <CodeMirrorEditor
-        className='detail_config_code'
-        yamlData={''}
-        isEdit={false}
-        ref={childCodeMirrorRef}
-      />
+      <p className='detail_common_title' style={{ marginBottom: '17px' }}>Serve配置</p>
+      {isGetDetail ? <CodeMirror
+        value={serverConfigData}
+        extensions={[javascript()]}
+        editable={false}
+      /> : ''}
     </div>
     <div className='detail_cluster detail_common_content'>
       <p className='detail_common_title'>Ray集群配置</p>
       <div className='detail_cluster_image'>
         <div className='detail_cluster_image_single'>
           <p className='detail_cluster_image_single_lable'>镜像名称：</p>
-          <p className='detail_cluster_image_single_value'>openfuyao-ray</p>
+          <p className='detail_cluster_image_single_value'>{serviceImageName}</p>
         </div>
         <div className='detail_cluster_image_single'>
           <p className='detail_cluster_image_single_lable'>镜像版本：</p>
-          <p className='detail_cluster_image_single_value'>v0.11</p>
+          <p className='detail_cluster_image_single_value'>{serviceImageVersion}</p>
         </div>
       </div>
       <p className='split_line'></p>
       <p className='detail_common_title2'>head节点规格配置</p>
-      <Table columns={detailHeadConfigColumns} pagination={false} dataSource={detailHeadConfigData} />
-      <Checkbox checked={isCheck} disabled >允许头节点处理换工作负载</Checkbox>
+      <Table columns={detailHeadConfigColumns} pagination={false} dataSource={serviceHeadTableData} />
+      <Checkbox checked={serviceHeadChangeWork} disabled >允许头节点处理换工作负载</Checkbox>
+      <div className='detail_cluster_code'>
+        <p className='detail_config_name'>volumes</p>
+        <p className='detail_config_name'>volumeMounts</p>
+      </div>
+      <div className='detail_cluster_code'>
+        {isGetDetail ? <CodeMirror
+          value={headVolumesData}
+          extensions={[javascript()]}
+          editable={false}
+        /> : ''}
+        {isGetDetail ? <CodeMirror
+          value={headVolumeMountsData}
+          extensions={[javascript()]}
+          editable={false}
+        /> : ''}
+      </div>
       <p className='detail_common_title3'>环境变量</p>
-      <p className='detail_common_title4'>无</p>
+      {isHasServiceHeadEnv ?
+        <div className='detail_work_environment'>
+          {serviceHeadEnv.map(item => (
+            <div className='detail_work_environment_single'>
+              <p>{item.name}</p>
+              <p className='detail_work_environment_single_equal'>=</p>
+              <p>{item.value}</p>
+            </div>
+          ))}
+        </div>
+        :
+        <p className='detail_common_title4'>无</p>
+      }
       <p className='split_line'></p>
       <p className='detail_common_title2'>wodk节点规格配置</p>
-      <Table columns={detailHeadConfigColumns} pagination={false} dataSource={detailHeadConfigData} />
-      <p className='detail_common_title3'>环境变量</p>
-      <div className='detail_work_environment'>
-        <div className='detail_work_environment_single'>
-          <p>cuda</p>
-          <p className='detail_work_environment_single_equal'>=</p>
-          <p>123</p>
-        </div>
+      <Table columns={detailHeadConfigColumns} pagination={false} dataSource={serviceWorkTableData} />
+      <div className='detail_cluster_code'>
+        <p className='detail_config_name'>volumes</p>
+        <p className='detail_config_name'>volumeMounts</p>
       </div>
+      <div className='detail_cluster_code'>
+        {isGetDetail ? <CodeMirror
+          value={workVolumesData}
+          extensions={[javascript()]}
+          editable={false}
+        /> : ''}
+        {isGetDetail ? <CodeMirror
+          value={workVolumeMountsData}
+          extensions={[javascript()]}
+          editable={false}
+        /> : ''}
+      </div>
+      <p className='detail_common_title3'>环境变量</p>
+      {isHasServiceWorkEnv ?
+        <div className='detail_work_environment'>
+          {serviceWorkEnv.map(item => (
+            <div className='detail_work_environment_single'>
+              <p>{item.name}</p>
+              <p className='detail_work_environment_single_equal'>=</p>
+              <p>{item.value}</p>
+            </div>
+          ))}
+        </div>
+        :
+        <p className='detail_common_title4'>无</p>
+      }
     </div>
   </div>;
 }
