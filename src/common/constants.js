@@ -196,8 +196,7 @@ export const addFormDefault = {
         }
       }
     },
-    workerGroupSpecs: [
-    ]
+    workerGroupSpecs: []
   }
 }
 
@@ -213,7 +212,6 @@ export const addFormWorkGroupData = {
     spec: {
       containers: [
         {
-          name: "",
           image: "",
           lifecycle: {
             preStop: {
@@ -241,3 +239,90 @@ export const addFormWorkGroupData = {
     }
   }
 };
+
+export const serviceAddFormDefault = {
+  apiVersion: "ray.io/v1",
+  kind: "RayService",
+  metadata: {
+    name: "rayservice-2",
+  },
+  spec: {
+    serveConfigV2: null,
+    rayClusterConfig: {
+      rayVersion: "",
+      headGroupSpec: {
+        rayStartParams: {
+          "num-cpus": "0",
+        },
+        template: {
+          spec: {
+            containers: [
+              {
+                name: "",
+                image: "",
+                resources: {
+                  limits: {
+                    cpu: "",
+                    memory: "",
+                  },
+                  requests: {
+                    cpu: "",
+                    memory: "",
+                  }
+                },
+                ports: [
+                  {
+                    containerPort: 6379,
+                    name: "gcs-server",
+                  },
+                  {
+                    containerPort: 8265,
+                    name: "dashboard",
+                  },
+                  {
+                    containerPort: 10001,
+                    name: "client",
+                  },
+                  {
+                    containerPort: 8000,
+                    name: "serve",
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      workerGroupSpecs: []
+    }
+  }
+};
+
+export const serviceAddFormWorkGroupData = {
+  replicas: 1,
+  minReplicas: '',
+  maxReplicas: '',
+  groupName: "small-group",
+  rayStartParams: {},
+  template: {
+    spec: {
+      containers: [
+        {
+          name: "",
+          image: "",
+          resources: {
+            limits: {
+              cpu: "",
+              memory: ""
+            },
+            requests: {
+              cpu: "",
+              memory: ""
+            }
+          }
+        }
+      ]
+    }
+  }
+};
+

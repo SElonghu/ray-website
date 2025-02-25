@@ -7,21 +7,21 @@ THIS SOFTWARE IS PROVIDED ON AN 'AS IS' BASIS, WITHOUT WARRANTIES OF ANY KIND,
 EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
-import { containerRouterPrefix, ResponseCode } from '@/common/constants';
-import { useHistory, Link, useLocation } from 'inula-router';
-import { useCallback, useEffect, useState, createRef } from 'openinula';
-import { Table, Checkbox, ConfigProvider } from 'antd';
+import { ResponseCode } from '@/common/constants';
+import { Link, useLocation } from 'inula-router';
+import { useEffect, useState } from 'openinula';
+import { Table, Checkbox, message } from 'antd';
 import { InfoCircleOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
-import Dayjs from 'dayjs';
-import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayServiceDetail.less';
-import CodeMirrorEditor from '@/components/CodeMirrorEditor';
 import { getClusterDetail } from '@/api/rayApi.js';
-import { yamlTojson, filterStatusValue } from '@/tools/utils';
+import { yamlTojson, filterStatusValue, filterRepeatVolume, jsonToYaml } from '@/tools/utils';
+import CodeMirror from '@uiw/react-codemirror';
+import { javascript } from '@codemirror/lang-javascript';
+import '@/styles/components/codeMirrorEditor.less';
 export default function Detail() {
-  const childCodeMirrorRef = createRef(null);
   const location = useLocation();
+  const [messageApi, contextHolder] = message.useMessage();
   const clusterName = location.state.name;
   const clusterNameSpace = location.state.namespace;
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
@@ -29,10 +29,17 @@ export default function Detail() {
   const [clusterImageName, setClusterImageName] = useState();
   const [clusterImageVersion, setClusterImageVersion] = useState();
   const [clusterHeadChangeWork, setClusterHeadChangeWork] = useState(false);
-  const [headEnv, setHeadEnv] = useState([]);
-  const [workEnv, setWorkEnv] = useState([]);
-  const [workTableData, setWorkTableData] = useState([]);
-  const [headTableData, setHeadTableData] = useState([]);
+  const [clusterHeadEnv, setClusterHeadEnv] = useState([]);
+  const [clusterWorkEnv, setClusterWorkEnv] = useState([]);
+  const [clusterWorkTableData, setClusterWorkTableData] = useState([]);
+  const [clusterHeadTableData, setClusterHeadTableData] = useState([]);
+  const [isHasClusterHeadEnv, setIsHasClusterHeadEnv] = useState(false);
+  const [isHasClusterWorkEnv, setIsHasServiceWorkEnv] = useState(false);
+  const [clusterHeadVolumesData, setClusterHeadVolumesData] = useState();
+  const [clusterHeadVolumeMountsData, setClusterHeadVolumeMountsData] = useState();
+  const [clusterWorkVolumesData, setClusterWorkVolumesData] = useState();
+  const [clusterWorkVolumeMountsData, setClusterWorkVolumeMountsData] = useState();
+  const [isGetClusterDetail, setIsGetClusterDetail] = useState(false);
   const detailHeadConfigColumns = [
     {
       title: '节点类型',
@@ -148,8 +155,17 @@ export default function Detail() {
         setClusterImageName(headGroupSpec.template.spec.containers[0].image.split(":")[0]);
         setClusterImageVersion(headGroupSpec.template.spec.containers[0].image.split(":")[1]);
         setClusterHeadChangeWork(Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
-        const isHasHeadenv = Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0], 'resources') && Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0].resources, 'env');
-        setHeadEnv(isHasHeadenv ? headGroupSpec.template.spec.containers[0].resources.env : []);
+        if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec, 'volumes')) {
+          setClusterHeadVolumesData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.volumes)));
+        }
+        if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0], 'volumeMounts')) {
+          setClusterHeadVolumeMountsData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.containers[0].volumeMounts)));
+        }
+        const isHasHeadenv = Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0], 'env');
+        if (isHasHeadenv && headGroupSpec.template.spec.containers[0].env.length > 0) {
+          setIsHasClusterHeadEnv(true);
+        }
+        setClusterHeadEnv(isHasHeadenv ? headGroupSpec.template.spec.containers[0].resources.env : []);
         let headTableSourece = [];
         const headLimitsKeys = Object.keys(headGroupSpec.template.spec.containers[0].resources.limits);
         const headNpuKeyArr = headLimitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
@@ -168,6 +184,12 @@ export default function Detail() {
         let workEnvData = [];
         let workTableSourece = [];
         workerGroupSpecs.map(item => {
+          if (Object.prototype.hasOwnProperty.call(item.template.spec, 'volumes')) {
+            setClusterWorkVolumesData(jsonToYaml(JSON.stringify(item.template.spec.volumes)));
+          }
+          if (Object.prototype.hasOwnProperty.call(item.template.spec.containers[0], 'volumeMounts')) {
+            setClusterWorkVolumeMountsData(jsonToYaml(JSON.stringify(item.template.spec.containers[0].volumeMounts)));
+          }
           const limitsKeys = Object.keys(item.template.spec.containers[0].resources.limits);
           const npuKeyArr = limitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
           workTableSourece.push(
@@ -188,9 +210,13 @@ export default function Detail() {
             workEnvData = workEnvData.concat(item.template.spec.containers[0].resources.env);
           }
         })
-        setHeadTableData(headTableSourece);
-        setWorkTableData(workTableSourece);
-        setWorkEnv(workEnvData);
+        if (workEnvData.length > 0) {
+          setIsHasServiceWorkEnv(true);
+        }
+        setClusterHeadTableData(headTableSourece);
+        setClusterWorkTableData(workTableSourece);
+        setClusterWorkEnv(filterRepeatVolume(workEnvData));
+        setIsGetClusterDetail(true);
       }
     } catch (error) {
       if (error.response.status === ResponseCode.Forbidden) {
@@ -206,6 +232,7 @@ export default function Detail() {
   useEffect(() => {
   }, [currentTheme]);
   return <div className="detail">
+    {contextHolder}
     <p className='detail_dashboard'>
       <InfoCircleOutlined style={{ color: '#346ac4', margin: '0 12px 0 32px' }} />
       监控详情请前往
@@ -238,35 +265,67 @@ export default function Detail() {
     </div>
     <div className='detail_cluster detail_common_content'>
       <p className='detail_common_title2'>head节点规格配置</p>
-      <Table columns={detailHeadConfigColumns} pagination={false} dataSource={headTableData} />
+      <Table columns={detailHeadConfigColumns} pagination={false} dataSource={clusterHeadTableData} />
       <Checkbox checked={clusterHeadChangeWork} disabled >允许头节点处理换工作负载</Checkbox>
+      <div className='detail_cluster_code'>
+        <p className='detail_config_name'>volumes</p>
+        <p className='detail_config_name'>volumeMounts</p>
+      </div>
+      <div className='detail_cluster_code'>
+        {isGetClusterDetail ? <CodeMirror
+          value={clusterHeadVolumesData}
+          extensions={[javascript()]}
+          editable={false}
+        /> : ''}
+        {isGetClusterDetail ? <CodeMirror
+          value={clusterHeadVolumeMountsData}
+          extensions={[javascript()]}
+          editable={false}
+        /> : ''}
+      </div>
       <p className='detail_common_title3'>环境变量</p>
-      {headEnv.length ?
+      {isHasClusterHeadEnv ?
         <div className='detail_work_environment'>
-          {headEnv.map(item => {
+          {clusterHeadEnv.map(item => (
             <div className='detail_work_environment_single'>
               <p>{item.name}</p>
               <p className='detail_work_environment_single_equal'>=</p>
               <p>{item.value}</p>
             </div>
-          })}
+          ))}
         </div>
         :
         <p className='detail_common_title4'>无</p>
       }
       <p className='split_line'></p>
       <p className='detail_common_title2'>wodk节点规格配置</p>
-      <Table columns={detailHeadConfigColumns} pagination={false} dataSource={workTableData} />
+      <Table columns={detailHeadConfigColumns} pagination={false} dataSource={clusterWorkTableData} />
+      <div className='detail_cluster_code'>
+        <p className='detail_config_name'>volumes</p>
+        <p className='detail_config_name'>volumeMounts</p>
+      </div>
+      <div className='detail_cluster_code'>
+        {isGetClusterDetail ? <CodeMirror
+          value={clusterWorkVolumesData}
+          extensions={[javascript()]}
+          editable={false}
+        /> : ''}
+        {isGetClusterDetail ? <CodeMirror
+          value={clusterWorkVolumeMountsData}
+          extensions={[javascript()]}
+          editable={false}
+        /> : ''}
+      </div>
       <p className='detail_common_title3'>环境变量</p>
-      {workEnv.length ?
+      {isHasClusterWorkEnv ?
         <div className='detail_work_environment'>
-          {workEnv.map(item => {
+          {clusterWorkEnv.map(item => (
             <div className='detail_work_environment_single'>
               <p>{item.name}</p>
               <p className='detail_work_environment_single_equal'>=</p>
               <p>{item.value}</p>
             </div>
-          })}
+          ))}
         </div>
         :
         <p className='detail_common_title4'>无</p>

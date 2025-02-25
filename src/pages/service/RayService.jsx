@@ -11,7 +11,7 @@ import BreadCrumbCom from '@/components/BreadCrumbCom';
 import { containerRouterPrefix, ResponseCode, DEFAULT_CURRENT_PAGE, filterStatusList } from '@/common/constants';
 import { useHistory, Link } from 'inula-router';
 import { useCallback, useEffect, useState } from 'openinula';
-import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider, message } from 'antd';
+import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider, message, Form } from 'antd';
 import { DownOutlined, UpOutlined, MoreOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import UploadConfigInfoModal from '@/components/UploadConfig';
@@ -21,8 +21,8 @@ import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayService.less';
 import { getServiceList, getClusterList, deleteServiceList, addService, stopServiceList, restartServiceList } from '@/api/rayApi.js';
 export default function RayService() {
-  const { Search } = Input;
   const history = useHistory();
+  const [serviceForm] = Form.useForm();
   const creator = JSON.parse(localStorage.getItem('user')).name;
   const [messageApi, contextHolder] = message.useMessage();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
@@ -46,7 +46,6 @@ export default function RayService() {
   const [filterServiceStatus, setFilterServiceStatus] = useState();
   const [originalServiceList, setOriginalServiceList] = useState([]); // 原始数据
   const [rayServiceTableData, setRayServiceTableData] = useState([]);
-  const [searchServiceName, setSearchServiceName] = useState();
   const [isServiceDelCheck, setIsServiceDelCheck] = useState(false); // 是否选中
   const [ServiceDelModalOpen, setServiceDelModalOpen] = useState(false);
   const [deleteServiceNameList, setDeleteServiceNameList] = useState([]);
@@ -97,9 +96,9 @@ export default function RayService() {
     },
     {
       title: '集群IP',
-      dataIndex: 'Service_ip',
-      sorter: (a, b) => sorterFirstAlphabet(a.Service_ip, b.Service_ip),
-      render: (_, record) => record.Service_ip || '-',
+      dataIndex: 'cluster_ip',
+      sorter: (a, b) => sorterFirstAlphabet(a.cluster_ip, b.cluster_ip),
+      render: (_, record) => record.cluster_ip || '-',
     },
     {
       title: '创建人',
@@ -150,8 +149,8 @@ export default function RayService() {
 
   const getServiceTable = async (isChange = true) => {
     try {
-      const res = await getClusterList();
-      if (res.status === ResponseCode.OK) {
+      const res = await getServiceList();
+      if (res.status === ResponseCode.OK && res.data.data.items) {
         let creatorArr = [];
         let creatorOption = {};
         let _data = res.data.data.items;
@@ -175,15 +174,13 @@ export default function RayService() {
       }
     }
   };
-  const onChangeServiceName = (value) => {
-    setSearchServiceName(value);
-  };
 
   // 检索
   const handleSearchRayService = (totalData = originalServiceList, isChange = true) => {
     let temporyList = totalData;
-    if (searchServiceName) {
-      temporyList = totalData.filter(item => (item.name).toLowerCase().includes(searchServiceName.toLowerCase()));
+    const serviceFormName = serviceForm.getFieldValue('service_name');
+    if (serviceFormName) {
+      temporyList = totalData.filter(item => (item.name).toLowerCase().includes(serviceFormName.toLowerCase()));
     } else {
       temporyList = totalData;
     }
@@ -199,8 +196,8 @@ export default function RayService() {
     setMultipleServiceDeleteList([]);
     getServiceTable();
     setSelectedRowKeys();
-    setSearchServiceName();
     setRayServicePage(DEFAULT_CURRENT_PAGE);
+    serviceForm.setFieldsValue('service_name', '');
   };
 
   //启动接口
@@ -210,10 +207,10 @@ export default function RayService() {
     data.map(item => {
       startNameList.push(item.name);
       startNamespaceList.push(item.namespace);
-    })
+    });
     setDeleteServiceNameList(startNameList);
     setDeleteServiceNamespaceList(startNamespaceList);
-    const startList = []
+    const startList = [];
     startNameList.forEach((item, index) => {
       startList.push(restartServiceList(deleteServiceNamespaceList[index], item));
       return item;
@@ -224,11 +221,9 @@ export default function RayService() {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
               messageApi.success(`${startNameList[index]}启动成功！`);
-            } else {
-              messageApi.error(`${startNameList[index]}启动失败,原因：${data.data.msg}！`);
             }
           }).catch((error) => {
-            messageApi.error(`${startNameList[index]}启动失败！`);
+            messageApi.error(`${startNameList[index]}启动失败，原因：${error.response.data.msg}！`);
           });
         })
       });
@@ -251,7 +246,7 @@ export default function RayService() {
     })
     setDeleteServiceNameList(stopNameList);
     setDeleteServiceNamespaceList(stopNamespaceList);
-    const stopList = []
+    const stopList = [];
     stopNameList.forEach((item, index) => {
       stopList.push(stopServiceList(deleteServiceNamespaceList[index], item));
       return item;
@@ -262,11 +257,9 @@ export default function RayService() {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
               messageApi.success(`${stopNameList[index]}终止成功！`);
-            } else {
-              messageApi.error(`${stopNameList[index]}终止失败,原因：${data.data.msg}！`);
             }
           }).catch((error) => {
-            messageApi.error(`${stopNameList[index]}终止失败！`);
+            messageApi.error(`${stopNameList[index]}终止失败，原因：${error.response.data.msg}！`);
           });
         })
       });
@@ -279,7 +272,7 @@ export default function RayService() {
     setIsServiceDelCheck(false);
   }
   // 确认删除按钮删除
-  const handleSilentCheckFn = (e) => {
+  const handleServiceCheckFn = (e) => {
     setIsServiceDelCheck(e.target.checked);
   };
   // 打开删除弹窗
@@ -311,11 +304,9 @@ export default function RayService() {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
               messageApi.success(`${deleteServiceNameList[index]}删除成功！`);
-            } else {
-              messageApi.error(`${deleteServiceNameList[index]}删除失败,原因：${data.data.msg}！`);
             }
           }).catch((error) => {
-            messageApi.error(`${deleteServiceNameList[index]}删除失败！`);
+            messageApi.error(`${deleteServiceNameList[index]}删除失败，原因：${error.response.data.msg}！`);
           });
         })
       });
@@ -357,8 +348,8 @@ export default function RayService() {
         }, 500);
         getServiceTable();
       }
-    } catch (e) {
-      messageApi.error(`新建失败！`);
+    } catch (error) {
+      messageApi.error(`新建失败，原因：${error.response.data.msg}！`);
     }
   };
   useEffect(() => {
@@ -375,14 +366,11 @@ export default function RayService() {
     <div className="service_content">
       <div className="service_table">
         <div className="service_table_top">
-          <Search
-            placeholder="请输入名称"
-            allowClear
-            value={searchServiceName}
-            onChange={() => onChangeServiceName()}
-            onSearch={() => handleSearchRayService()}
-            style={{ width: 200 }}
-          />
+          <Form form={serviceForm}>
+            <Form.Item name="service_name">
+              <Input.Search placeholder="请输入名称" onSearch={() => handleSearchRayService()} autoComplete="off" style={{ width: 200 }} />
+            </Form.Item>
+          </Form>
           <div>
             <Dropdown
               menu={{ items }}
@@ -422,12 +410,12 @@ export default function RayService() {
       open={ServiceDelModalOpen}
       cancelFn={handleDelServiceCancel}
       content={[
-        '删除静默后，相关告警会恢复至当前告警列表。',
-        `确定删除静默${deleteServiceNameList[0]}${deleteServiceNameList.length > 1 ? '等多条数据' : ''} 吗？`,
+        '删除RayService后将无法恢复，请谨慎操作。',
+        `确定删除RayService${deleteServiceNameList[0]}${deleteServiceNameList.length > 1 ? '等多条数据' : ''} 吗？`,
       ]}
       showCheck={true}
       isCheck={isServiceDelCheck}
-      checkFn={handleSilentCheckFn}
+      checkFn={handleServiceCheckFn}
       confirmFn={deleteService} />
     <UploadConfigInfoModal
       open={isServiceUpload}

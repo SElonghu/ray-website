@@ -9,28 +9,35 @@ MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import BreadCrumbCom from '@/components/BreadCrumbCom';
 import { containerRouterPrefix, ResponseCode } from '@/common/constants';
-import { useHistory, Link } from 'inula-router';
-import { useCallback, useEffect, useState } from 'openinula';
-import { Input, Space, Button, Dropdown, Table, Popover, Tabs, ConfigProvider } from 'antd';
+import { useHistory, Link, useLocation } from 'inula-router';
+import { useEffect, useState } from 'openinula';
+import { Button, Dropdown, Tabs, message } from 'antd';
 import { DownOutlined, UpOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
-import Dayjs from 'dayjs';
-import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayServiceDetail.less';
 import Detail from '@/pages/job/detailComponent/Detail';
 import Yaml from '@/pages/job/detailComponent/Yaml';
 import Log from '@/pages/job/detailComponent/Log';
+import { deleteJobList, stopJobList } from '@/api/rayApi.js';
+import DeleteInfoModal from '@/components/DeleteInfoModal';
 export default function RayJobDetail() {
+  const location = useLocation();
+  const history = useHistory();
+  const [messageApi, contextHolder] = message.useMessage();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [isShowJobDetailOperation, setIsShowJobDetailOperation] = useState(false);
+  const jobName = location.state.name;
+  const jobNameSpace = location.state.namespace;
+  const [jobDetailDelModalOpen, setJobDetailDelModalOpen] = useState(false);
+  const [isJobDetailDelCheck, setIsJobDetailDelCheck] = useState(false); // 是否选中
   const items = [
     {
       key: '1',
-      label: <div>终止</div>,
+      label: <div onClick={() => stopJobDetail()}>终止</div>,
     },
     {
       key: '2',
-      label: <div>删除</div>,
+      label: <div onClick={() => handleDeleteJobDetail()}>删除</div>,
     },
   ];
   const jobDetailTabItems = [
@@ -54,6 +61,48 @@ export default function RayJobDetail() {
     // 展示创建下拉菜单
     setIsShowJobDetailOperation(open);
   };
+  const stopJobDetail = async () => {
+    try {
+      const res = await stopJobList(jobNameSpace, jobName);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`${jobName}终止成功！`);
+        setTimeout(() => {
+          history.push('/RayJob');
+        }, 500);
+      }
+    } catch (error) {
+      messageApi.error(`${jobName}终止失败，原因：${error.response.data.msg}！`);
+    }
+  };
+
+  // 打开删除弹窗
+  const handleDeleteJobDetail = () => {
+    setJobDetailDelModalOpen(true);
+  };
+  // 取消删除
+  const handleDelJobDetailCancel = () => {
+    setJobDetailDelModalOpen(false);
+    setIsJobDetailDelCheck(false);
+  }
+  // 确认删除按钮删除
+  const handleJobDetailCheckFn = (e) => {
+    setIsJobDetailDelCheck(e.target.checked);
+  };
+  const deleteJobDetail = async () => {
+    try {
+      const res = await deleteJobList(jobNameSpace, jobName);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`${jobName}删除成功！`);
+        setTimeout(() => {
+          history.push('/RayJob');
+          setJobDetailDelModalOpen(false);
+        }, 500);
+        setIsJobDetailDelCheck(false);
+      }
+    } catch (error) {
+      messageApi.error(`${jobName}删除失败，原因：${error.response.data.msg}！`);
+    }
+  };
   useEffect(() => {
   }, [currentTheme]);
   return <div className="child_content service_detail">
@@ -62,10 +111,11 @@ export default function RayJobDetail() {
       { title: 'RayJob', path: `/RayJob` },
       { title: '详情', path: `/detail` },
     ]} />
+    {contextHolder}
     <div>
       <div className="service_detail_top">
         <div className="service_detail_top_title_btn">
-          <p className='service_detail_top_title'>test-rayservice</p>
+          <p className='service_detail_top_title'>{location.state.name}</p>
           <div>
             <Dropdown
               menu={{ items }}
@@ -80,5 +130,17 @@ export default function RayJobDetail() {
       </div>
       <Tabs defaultActiveKey="1" items={jobDetailTabItems} />
     </div>
+    <DeleteInfoModal
+      title="删除RayJob"
+      open={jobDetailDelModalOpen}
+      cancelFn={handleDelJobDetailCancel}
+      content={[
+        '删除RayJob后将无法恢复，请谨慎操作。',
+        `确定删除RayJob${jobName} 吗？`,
+      ]}
+      showCheck={true}
+      isCheck={isJobDetailDelCheck}
+      checkFn={handleJobDetailCheckFn}
+      confirmFn={deleteJobDetail} />
   </div>;
 }

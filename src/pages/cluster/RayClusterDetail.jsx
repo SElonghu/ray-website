@@ -11,27 +11,33 @@ import BreadCrumbCom from '@/components/BreadCrumbCom';
 import { containerRouterPrefix, ResponseCode } from '@/common/constants';
 import { useHistory, Link, useLocation } from 'inula-router';
 import { useCallback, useEffect, useState } from 'openinula';
-import { Input, Space, Button, Dropdown, Table, Popover, Tabs, ConfigProvider } from 'antd';
+import { Button, Dropdown, Tabs, message } from 'antd';
 import { DownOutlined, UpOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
-import Dayjs from 'dayjs';
-import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayServiceDetail.less';
 import Detail from '@/pages/cluster/detailComponent/Detail';
 import Yaml from '@/pages/cluster/detailComponent/Yaml';
 import Log from '@/pages/cluster/detailComponent/Log';
+import { deleteClusterList, stopClusterList } from '@/api/rayApi.js';
+import DeleteInfoModal from '@/components/DeleteInfoModal';
 export default function RayClusterDetail() {
   const location = useLocation();
+  const history = useHistory();
+  const [messageApi, contextHolder] = message.useMessage();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [isShowClusterDetailOperation, setIsShowClusterDetailOperation] = useState(false);
+  const clusterName = location.state.name;
+  const clusterNameSpace = location.state.namespace;
+  const [clusterDetailDelModalOpen, setClusterDetailDelModalOpen] = useState(false);
+  const [isClusterDetailDelCheck, setIsClusterDetailDelCheck] = useState(false); // 是否选中
   const items = [
     {
       key: '1',
-      label: <div>终止</div>,
+      label: <div onClick={() => stopClusterDetail()}>终止</div>,
     },
     {
       key: '2',
-      label: <div>删除</div>,
+      label: <div onClick={() => handleDeleteClusterDetail()}>删除</div>,
     },
   ];
   const clusterDetailTabItems = [
@@ -55,6 +61,48 @@ export default function RayClusterDetail() {
     // 展示创建下拉菜单
     setIsShowClusterDetailOperation(open);
   };
+  const stopClusterDetail = async () => {
+    try {
+      const res = await stopClusterList(clusterNameSpace, clusterName);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`${clusterName}终止成功！`);
+        setTimeout(() => {
+          history.push('/RayCluster');
+        }, 500);
+      }
+    } catch (error) {
+      messageApi.error(`${clusterName}终止失败，原因：${error.response.data.msg}！`);
+    }
+  };
+
+  // 打开删除弹窗
+  const handleDeleteClusterDetail = () => {
+    setClusterDetailDelModalOpen(true);
+  };
+  // 取消删除
+  const handleDelClusterDetailCancel = () => {
+    setClusterDetailDelModalOpen(false);
+    setIsClusterDetailDelCheck(false);
+  }
+  // 确认删除按钮删除
+  const handleClusterDetailCheckFn = (e) => {
+    setIsClusterDetailDelCheck(e.target.checked);
+  };
+  const deleteClusterDetail = async () => {
+    try {
+      const res = await deleteClusterList(clusterNameSpace, clusterName);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`${clusterName}删除成功！`);
+        setTimeout(() => {
+          history.push('/RayCluster');
+          setClusterDetailDelModalOpen(false);
+        }, 500);
+        setIsClusterDetailDelCheck(false);
+      }
+    } catch (error) {
+      messageApi.error(`${clusterName}删除失败，原因：${error.response.data.msg}！`);
+    }
+  };
   useEffect(() => {
   }, [currentTheme]);
   return <div className="child_content service_detail">
@@ -63,6 +111,7 @@ export default function RayClusterDetail() {
       { title: 'RayCluster', path: `/RayCluster` },
       { title: '详情', path: `/detail` },
     ]} />
+    {contextHolder}
     <div>
       <div className="service_detail_top">
         <div className="service_detail_top_title_btn">
@@ -81,5 +130,17 @@ export default function RayClusterDetail() {
       </div>
       <Tabs defaultActiveKey="1" items={clusterDetailTabItems} />
     </div>
+    <DeleteInfoModal
+      title="删除RayCluster"
+      open={clusterDetailDelModalOpen}
+      cancelFn={handleDelClusterDetailCancel}
+      content={[
+        '删除RayCluster后将无法恢复，请谨慎操作。',
+        `确定删除RayCluster${clusterName} 吗？`,
+      ]}
+      showCheck={true}
+      isCheck={isClusterDetailDelCheck}
+      checkFn={handleClusterDetailCheckFn}
+      confirmFn={deleteClusterDetail} />
   </div>;
 }

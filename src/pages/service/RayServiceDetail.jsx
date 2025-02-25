@@ -9,31 +9,38 @@ MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import BreadCrumbCom from '@/components/BreadCrumbCom';
 import { containerRouterPrefix, ResponseCode } from '@/common/constants';
-import { useHistory, Link } from 'inula-router';
+import { useHistory, Link, useLocation } from 'inula-router';
 import { useCallback, useEffect, useState } from 'openinula';
-import { Input, Space, Button, Dropdown, Table, Popover, Tabs, ConfigProvider } from 'antd';
+import { Button, Dropdown, Tabs, message } from 'antd';
 import { DownOutlined, UpOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
-import Dayjs from 'dayjs';
-import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayServiceDetail.less';
 import Detail from '@/pages/service/detailComponent/Detail';
 import Yaml from '@/pages/service/detailComponent/Yaml';
 import Log from '@/pages/service/detailComponent/Log';
+import { deleteServiceList, stopServiceList } from '@/api/rayApi.js';
+import DeleteInfoModal from '@/components/DeleteInfoModal';
 export default function RayServiceDetail() {
+  const location = useLocation();
+  const history = useHistory();
+  const [messageApi, contextHolder] = message.useMessage();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [isShowServiceDetailOperation, setIsShowServiceDetailOperation] = useState(false);
+  const serviceName = location.state.name;
+  const serviceNameSpace = location.state.namespace;
+  const [serviceDetailDelModalOpen, setServiceDetailDelModalOpen] = useState(false);
+  const [isServiceDetailDelCheck, setIsServiceDetailDelCheck] = useState(false); // 是否选中
   const items = [
     {
       key: '1',
-      label: <div>终止</div>,
+      label: <div onClick={() => stopServiceDetail()}>终止</div>,
     },
     {
       key: '2',
-      label: <div>删除</div>,
+      label: <div onClick={() => handleDeleteServiceDetail()}>删除</div>,
     },
   ];
-  const detailTabItems = [
+  const serviceDetailTabItems = [
     {
       key: '1',
       label: '详情',
@@ -54,6 +61,48 @@ export default function RayServiceDetail() {
     // 展示创建下拉菜单
     setIsShowServiceDetailOperation(open);
   };
+  const stopServiceDetail = async () => {
+    try {
+      const res = await stopServiceList(serviceNameSpace, serviceName);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`${serviceName}终止成功！`);
+        setTimeout(() => {
+          history.push('/RayService');
+        }, 500);
+      }
+    } catch (error) {
+      messageApi.error(`${serviceName}终止失败，原因：${error.response.data.msg}！`);
+    }
+  };
+
+  // 打开删除弹窗
+  const handleDeleteServiceDetail = () => {
+    setServiceDetailDelModalOpen(true);
+  };
+  // 取消删除
+  const handleDelServiceDetailCancel = () => {
+    setServiceDetailDelModalOpen(false);
+    setIsServiceDetailDelCheck(false);
+  }
+  // 确认删除按钮删除
+  const handleServiceDetailCheckFn = (e) => {
+    setIsServiceDetailDelCheck(e.target.checked);
+  };
+  const deleteServiceDetail = async () => {
+    try {
+      const res = await deleteServiceList(serviceNameSpace, serviceName);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`${serviceName}删除成功！`);
+        setTimeout(() => {
+          history.push('/RayService');
+          setServiceDetailDelModalOpen(false);
+        }, 500);
+        setIsServiceDetailDelCheck(false);
+      }
+    } catch (error) {
+      messageApi.error(`${serviceName}删除失败，原因：${error.response.data.msg}！`);
+    }
+  };
   useEffect(() => {
   }, [currentTheme]);
   return <div className="child_content service_detail">
@@ -62,10 +111,11 @@ export default function RayServiceDetail() {
       { title: 'RayService', path: `/RayService` },
       { title: '详情', path: `/detail` },
     ]} />
+    {contextHolder}
     <div>
       <div className="service_detail_top">
         <div className="service_detail_top_title_btn">
-          <p className='service_detail_top_title'>test-rayservice</p>
+          <p className='service_detail_top_title'>{location.state.name}</p>
           <div>
             <Dropdown
               menu={{ items }}
@@ -78,7 +128,19 @@ export default function RayServiceDetail() {
           </div>
         </div>
       </div>
-      <Tabs defaultActiveKey="1" items={detailTabItems} />
+      <Tabs defaultActiveKey="1" items={serviceDetailTabItems} />
     </div>
+    <DeleteInfoModal
+      title="删除RayService"
+      open={serviceDetailDelModalOpen}
+      cancelFn={handleDelServiceDetailCancel}
+      content={[
+        '删除RayService后将无法恢复，请谨慎操作。',
+        `确定删除RayService${serviceName} 吗？`,
+      ]}
+      showCheck={true}
+      isCheck={isServiceDetailDelCheck}
+      checkFn={handleServiceDetailCheckFn}
+      confirmFn={deleteServiceDetail} />
   </div>;
 }

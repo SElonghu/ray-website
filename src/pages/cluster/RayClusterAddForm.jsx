@@ -7,27 +7,31 @@ THIS SOFTWARE IS PROVIDED ON AN 'AS IS' BASIS, WITHOUT WARRANTIES OF ANY KIND,
 EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
-import { Space, Select, Checkbox, Table, Button, Form, message, Input, InputNumber, Popconfirm } from 'antd';
-import BreadCrumbCom from '@/components/BreadCrumbCom';
-import { containerRouterPrefix, ResponseCode } from '@/common/constants';
-import { useHistory, Link } from 'inula-router';
-import Inula, { useCallback, useEffect, useState, createRef, useContext, useRef } from 'openinula';
+import { Space, Select, Checkbox, Table, Button, Form, message, Input, Popconfirm } from 'antd';
+import { ResponseCode } from '@/common/constants';
+import { useHistory } from 'inula-router';
+import Inula, { useEffect, useState, useContext, useRef } from 'openinula';
 import { PlusCircleOutlined, DeleteOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import { workHeadConfigTh, jsonToYaml, yamlTojson } from '@/tools/utils';
 import { npuTypeOption, addFormDefault, addFormWorkGroupData } from '@/common/constants';
 import { addCluster } from '@/api/rayApi.js';
+import CodeMirror from '@uiw/react-codemirror';
+import { javascript } from '@codemirror/lang-javascript';
+import '@/styles/components/codeMirrorEditor.less';
 export default function RayClusterAddForm() {
   const history = useHistory();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const creator = JSON.parse(localStorage.getItem('user')).name;
   const [messageApi, contextHolder] = message.useMessage();
   const [addClusterForm] = Form.useForm();
-  const childCodeMirrorRef = createRef(null);
-  const [paramsYamlData, setParamsYamlData] = useState();
   const [isWorkCreate, setIsWorkCreate] = useState(false);
   const [isHeadCreate, setIsHeadCreate] = useState(false);
   const [isStart, setIsStart] = useState(false);
+  const [headVolumesYaml, setHeadVolumesYaml] = useState();// headVolumes配置
+  const [headVolumeMountsYaml, setHeadVolumeMountsYaml] = useState();// headVolumeMounts配置
+  const [workVolumesYaml, setWorkVolumesYaml] = useState();// workVolumes配置
+  const [workVolumeMountsYaml, setWorkVolumeMountsYaml] = useState();// workVolumeMounts配置
   // head节点规格配置操作
   const EditableContextHead = Inula.createContext(null);
   const EditableRowHead = ({ index, ...props }) => {
@@ -125,8 +129,8 @@ export default function RayClusterAddForm() {
       npu: '--',
       cpu: '--',
       memory: '--',
-      maxCopy: 8,
-      minCopy: 0,
+      maxCopy: '--',
+      minCopy: '--',
       npuType: '--',
     },
   ]);
@@ -139,7 +143,7 @@ export default function RayClusterAddForm() {
     {
       title: '节点配置名称',
       dataIndex: 'nodeConfigName',
-      editable: true,
+      editable: false,
       render: (_, record) => record.nodeConfigName || '--',
     },
     {
@@ -163,14 +167,14 @@ export default function RayClusterAddForm() {
     {
       title: '最大副本数',
       dataIndex: 'maxCopy',
-      editable: true,
-      render: (_, record) => record.maxCopy || 8,
+      editable: false,
+      render: (_, record) => record.maxCopy || '--',
     },
     {
       title: '最小副本数',
       dataIndex: 'minCopy',
-      editable: true,
-      render: (_, record) => record.minCopy || 0,
+      editable: false,
+      render: (_, record) => record.minCopy || '--',
     },
     {
       title: 'NPU类型',
@@ -437,7 +441,9 @@ export default function RayClusterAddForm() {
     clustetFormData.metadata.name = addClusterForm.getFieldsValue().clusterName;
     clustetFormData.spec.rayVersion = addClusterForm.getFieldsValue().rayVersion;
     if (addClusterForm.getFieldsValue().check) {
-      delete clustetFormData.spec.headGroupSpec.rayStartParams['num-cpus'];
+      if (Object.prototype.hasOwnProperty.call(clustetFormData.spec.headGroupSpec.rayStartParams, 'num-cpus')) {
+        delete clustetFormData.spec.headGroupSpec.rayStartParams['num-cpus'];
+      }
       if (clusterHeadTableData[0].npu !== '--') {
         clustetFormData.spec.headGroupSpec.rayStartParams.resources = `{"NPU":${clusterHeadTableData[0].npu}}`;
       }
@@ -449,13 +455,16 @@ export default function RayClusterAddForm() {
       delete clustetFormData.spec.headGroupSpec.rayStartParams.resources.NPU;
     }
     clustetFormData.spec.headGroupSpec.template.spec.containers[0].image = `${addClusterForm.getFieldsValue().clusterImagename}:${addClusterForm.getFieldsValue().clusterImageversion}`;
-    clustetFormData.spec.headGroupSpec.template.spec.containers[0].name = clusterHeadTableData[0].nodeConfigName;
     clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['limits']['cpu'] = clusterHeadTableData[0].cpu;
     clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['limits']['memory'] = `${clusterHeadTableData[0].memory}G`;
     clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['requests']['cpu'] = clusterHeadTableData[0].cpu;
     clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['requests']['memory'] = `${clusterHeadTableData[0].memory}G`;
-    clustetFormData.spec.headGroupSpec['maxReplicas'] = clusterHeadTableData[0].maxCopy;
-    clustetFormData.spec.headGroupSpec['minReplicas'] = clusterHeadTableData[0].minCopy;
+    if (addClusterForm.getFieldsValue().headVolumes) {
+      clustetFormData.spec.headGroupSpec.template.spec['volumes'] = yamlTojson(`\n` + addClusterForm.getFieldsValue().headVolumes);
+    }
+    if (addClusterForm.getFieldsValue().headVolumeMounts) {
+      clustetFormData.spec.headGroupSpec.template.spec.containers[0]['volumeMounts'] = yamlTojson(`\n` + addClusterForm.getFieldsValue().headVolumeMounts);
+    }
     if (clusterHeadTableData[0].npu !== '--') {
       clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['limits'][clusterHeadTableData[0].npuType] = clusterHeadTableData[0].npu;
       clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['requests'][clusterHeadTableData[0].npuType] = clusterHeadTableData[0].npu;
@@ -478,6 +487,13 @@ export default function RayClusterAddForm() {
         defaultWorkSingleData.template.spec.containers[0].resources['requests'][item.npuType] = item.npu;
       }
       defaultWorkSingleData.template.spec.containers[0].env = addClusterForm.getFieldsValue().workEnv;
+
+      if (addClusterForm.getFieldsValue().workVolumes) {
+        defaultWorkSingleData.template.spec['volumes'] = yamlTojson(`\n` + addClusterForm.getFieldsValue().workVolumes);
+      }
+      if (addClusterForm.getFieldsValue().workVolumeMounts) {
+        defaultWorkSingleData.template.spec.containers[0]['volumeMounts'] = yamlTojson(`\n` + addClusterForm.getFieldsValue().workVolumeMounts);
+      }
       workGroupSpecs.push(defaultWorkSingleData);
     });
     clustetFormData.spec.workerGroupSpecs = workGroupSpecs;
@@ -500,7 +516,7 @@ export default function RayClusterAddForm() {
   useEffect(() => {
     let checkWorkvalue = [];
     clusterWorkTableData.forEach(item => {
-      let value = item.cpu == '--' || item.memory == '--' || (item.npu !== '--' && item.npuType === '--') || (item.npuType !== '--' && item.npu === '--');
+      let value = item.nodeConfigName == '--' || item.cpu == '--' || item.memory == '--' || (item.npu !== '--' && item.npuType === '--') || (item.npuType !== '--' && item.npu === '--');
       if (value) {
         checkWorkvalue.push('false');
       } else {
@@ -579,7 +595,7 @@ export default function RayClusterAddForm() {
         </div>
         <div className='rayAddForm_info'>
           <p className='rayAddForm_head'>head节点规格配置</p>
-          <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：节点配置名称、CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'--'</p>
+          <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'--'</p>
           <Form.Item label="" >
             <Table
               components={headComponents}
@@ -593,6 +609,26 @@ export default function RayClusterAddForm() {
           <Form.Item label="" name="check" valuePropName="checked">
             <Checkbox >允许头节点处理换工作负载</Checkbox>
           </Form.Item>
+          <div className='volumesContent' style={{ marginTop: '32px' }}>
+            <p>volumes</p>
+            <p>volumeMounts</p>
+          </div>
+          <div className='rayAddForm_images'>
+            <Form.Item name="headVolumes" label="">
+              <CodeMirror
+                value={headVolumesYaml}
+                extensions={[javascript()]}
+                onChange={(value, viewUpdate) => setHeadVolumesYaml(value)}
+              />
+            </Form.Item>
+            <Form.Item name="headVolumeMounts" label="">
+              <CodeMirror
+                value={headVolumeMountsYaml}
+                extensions={[javascript()]}
+                onChange={(value, viewUpdate) => setHeadVolumeMountsYaml(value)}
+              />
+            </Form.Item>
+          </div>
           <p className='rayAddForm_head_environment_title'>环境变量</p>
           <Form.List name="headEnv">
             {(fields, { add, remove }) => (
@@ -659,6 +695,26 @@ export default function RayClusterAddForm() {
           >
             添加节点配置
           </Button>
+          <div className='volumesContent' style={{ marginTop: '32px' }}>
+            <p>volumes</p>
+            <p>volumeMounts</p>
+          </div>
+          <div className='rayAddForm_images'>
+            <Form.Item name="workVolumes" label="">
+              <CodeMirror
+                value={workVolumesYaml}
+                extensions={[javascript()]}
+                onChange={(value, viewUpdate) => setWorkVolumesYaml(value)}
+              />
+            </Form.Item>
+            <Form.Item name="workVolumeMounts" label="">
+              <CodeMirror
+                value={workVolumeMountsYaml}
+                extensions={[javascript()]}
+                onChange={(value, viewUpdate) => setWorkVolumeMountsYaml(value)}
+              />
+            </Form.Item>
+          </div>
           <p className='rayAddForm_head_environment_title'>环境变量</p>
           <Form.List name="workEnv">
             {(fields, { add, remove }) => (

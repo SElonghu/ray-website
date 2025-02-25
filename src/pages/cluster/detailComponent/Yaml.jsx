@@ -10,6 +10,7 @@ See the Mulan PSL v2 for more details. */
 import { ResponseCode } from '@/common/constants';
 import { useLocation } from 'inula-router';
 import { useEffect, useState } from 'openinula';
+import { message } from 'antd';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import '@/styles/rayServiceDetail.less';
 import AddYaml from '@/components/AddYaml';
@@ -17,6 +18,7 @@ import { getClusterDetail } from '@/api/rayApi.js';
 export default function Yaml() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const location = useLocation();
+  const [messageApi, contextHolder] = message.useMessage();
   const clusterName = location.state.name;
   const clusterNameSpace = location.state.namespace;
   const [yamlData, setYamlData] = useState();
@@ -39,12 +41,13 @@ export default function Yaml() {
   }, []);
   useEffect(() => {
   }, [currentTheme]);
-  return <div className="">
+  return <div>
+     {contextHolder}
     {yamlData ?
       <AddYaml
         isShowBtn={false}
         ifEditCode={false}
         parentYaml={yamlData}
-      /> : ''}
+      /> : '暂无数据'}
   </div>;
 }

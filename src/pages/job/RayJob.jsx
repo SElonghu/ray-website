@@ -8,25 +8,26 @@ EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import BreadCrumbCom from '@/components/BreadCrumbCom';
-import { containerRouterPrefix, ResponseCode } from '@/common/constants';
+import { containerRouterPrefix, ResponseCode, DEFAULT_CURRENT_PAGE, filterStatusList } from '@/common/constants';
 import { useHistory, Link } from 'inula-router';
 import { useCallback, useEffect, useState } from 'openinula';
-import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider } from 'antd';
+import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider, message, Form } from 'antd';
 import { DownOutlined, UpOutlined, MoreOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import UploadConfigInfoModal from '@/components/UploadConfig';
-import { sorterFirstAlphabet } from '@/tools/utils';
-import Dayjs from 'dayjs';
+import { sorterFirstAlphabet, filterStatusValue } from '@/tools/utils';
+import DeleteInfoModal from '@/components/DeleteInfoModal';
 import zhCN from 'antd/es/locale/zh_CN';
-import '@/styles/rayService.less';
-
+import '@/styles/rayJob.less';
+import { getJobList, deleteJobList, addJob, stopJobList, restartJobList } from '@/api/rayApi.js';
 export default function RayJob() {
-  const { Search } = Input;
   const history = useHistory();
+  const [jobForm] = Form.useForm();
+  const creator = JSON.parse(localStorage.getItem('user')).name;
+  const [messageApi, contextHolder] = message.useMessage();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
-  const onSearch = (value, _e, info) => console.log(info?.source, value);
-  const [isShowConfig, setIsShowConfig] = useState(false);
-  const [popOpen, setPopOpen] = useState(''); // 悬浮框是否展示
+  const [isShowJobConfig, setIsShowJobConfig] = useState(false);
+  const [popOpenJob, setPopOpenJob] = useState(''); // 悬浮框是否展示
   const items = [
     {
       key: '1',
@@ -37,58 +38,90 @@ export default function RayJob() {
       label: <div onClick={() => setIsJobUpload(true)}>上传配置</div>,
     },
   ];
+  const [rayJobPage, setRayJobPage] = useState(DEFAULT_CURRENT_PAGE);
   const [isJobUpload, setIsJobUpload] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
-  const onSelectChange = (newSelectedRowKeys) => {
-    setSelectedRowKeys(newSelectedRowKeys);
-  };
+  const [filterJobCreator, setFilterJobCreator] = useState();
+  const [filterCreatorJobList, setFilterCreatorJobList] = useState([]);
+  const [filterJobStatus, setFilterJobStatus] = useState();
+  const [originalJobList, setOriginalJobList] = useState([]); // 原始数据
+  const [rayJobTableData, setRayJobTableData] = useState([]);
+  const [isJobDelCheck, setIsJobDelCheck] = useState(false); // 是否选中
+  const [JobDelModalOpen, setJobDelModalOpen] = useState(false);
+  const [deleteJobNameList, setDeleteJobNameList] = useState([]);
+  const [deleteJobNamespaceList, setDeleteJobNamespaceList] = useState([]);
+  const [multipleJobDeleteList, setMultipleJobDeleteList] = useState([]);
+  const handleRayJobTableChange = useCallback(
+    (
+      _pagination,
+      filter,
+      _sorter,
+      extra
+    ) => {
+      if (extra.action === 'filter') {
+        setFilterJobCreator(filter.create_by);
+        setFilterJobStatus(filter.cluster_status_zhcn);
+      }
+    },
+    []
+  );
   const goAddConig = () => {
     history.push('/RayJob/addConfig');
   };
   const rayJobColumns = [
     {
-      title: 'Job ID',
-      dataIndex: 'jobId',
-      sorter: (a, b) => sorterFirstAlphabet(a.jobId, b.jobId),
+      title: '服务名称',
+      dataIndex: 'name',
+      sorter: (a, b) => sorterFirstAlphabet(a.name, b.name),
       render: (_, record) => (
         <Space size="middle" >
-          <Link to={{ pathname: `/RayJob/detail`, state: { name: record.jobId } }}>{record.jobId}</Link>
+          <Link to={{ pathname: `/RayJob/detail`, state: { name: record.name, namespace: record.namespace } }}>{record.name}</Link>
         </Space>
       ),
     },
     {
-      title: 'Job名称',
-      dataIndex: 'jobName',
-      sorter: (a, b) => sorterFirstAlphabet(a.jobName, b.jobName),
-    },
-    {
-      title: '集群名称',
-      dataIndex: 'clusterName',
-      sorter: (a, b) => sorterFirstAlphabet(a.clusterName, b.clusterName),
-    },
-    {
       title: '状态',
-      dataIndex: 'status',
-      sorter: (a, b) => sorterFirstAlphabet(a.status, b.status),
+      dataIndex: 'cluster_status_zhcn',
+      filters: filterStatusList,
+      filterMultiple: false,
+      filteredValue: filterJobStatus && filterJobStatus.length ? filterJobStatus : [],
+      sorter: (a, b) => sorterFirstAlphabet(a.cluster_status_zhcn, b.cluster_status_zhcn),
+      onFilter: (value, record) => record.cluster_status_zhcn.toLowerCase() === value.toLowerCase(),
+      render: (_, record) => (
+        <div className='status_content'>
+          <p className='status' style={{ background: filterStatusValue(record.cluster_status_zhcn) }} />
+          <p >{record.cluster_status_zhcn || '-'}</p>
+        </div>
+      ),
     },
     {
-      title: '集群IP',
-      dataIndex: 'clusterIp',
-      sorter: (a, b) => sorterFirstAlphabet(a.clusterIp, b.clusterIp),
+      title:  '集群IP',
+      dataIndex: 'cluster_ip',
+      sorter: (a, b) => sorterFirstAlphabet(a.cluster_ip, b.cluster_ip),
+      render: (_, record) => record.cluster_ip || '-',
     },
     {
-      title: '创建人       ',
-      dataIndex: 'creator',
+      title: '创建人',
+      dataIndex: 'create_by',
+      filters: filterCreatorJobList,
+      filterMultiple: false,
+      filterSearch: true,
+      filteredValue: filterJobCreator && filterJobCreator.length ? filterJobCreator : [],
+      sorter: (a, b) => sorterFirstAlphabet(a.create_by, b.create_by),
+      onFilter: (value, record) => record.create_by.toLowerCase() === value.toLowerCase(),
+      render: (_, record) => record.create_by || '-',
     },
     {
       title: '创建时间',
-      dataIndex: 'creatTime',
-      sorter: (a, b) => sorterFirstAlphabet(a.creatTime, b.creatTime),
+      dataIndex: 'create_time',
+      sorter: (a, b) => sorterFirstAlphabet(a.create_time, b.create_time),
+      render: (_, record) => record.create_time || '-',
     },
     {
       title: '更新时间',
-      dataIndex: 'updateTime',
-      sorter: (a, b) => sorterFirstAlphabet(a.updateTime, b.updateTime),
+      dataIndex: 'update_time',
+      sorter: (a, b) => sorterFirstAlphabet(a.update_time, b.update_time),
+      render: (_, record) => record.update_time || '-',
     },
     {
       title: '操作',
@@ -97,95 +130,293 @@ export default function RayJob() {
       fixed: 'right',
       render: (_, record) => (
         <Space>
-          <Popover placement="bottom" getPopupContainer={() => document.getElementById('rayServiceTable')}
+          <Popover placement="bottom" getPopupContainer={() => document.getElementById('rayJobTable')}
             content={
               <div className="pop_modal">
-                <Button type="link">终止</Button>
-                <Button type="link">删除</Button>
+                <Button type="link" onClick={() => handleStopJob([record])}>终止</Button>
+                <Button type="link" onClick={() => handleDeleteJob([record])}>删除</Button>
               </div>
             }
             trigger="click"
-            open={popOpen === record.jobId}
-            onOpenChange={newOpen => newOpen ? setPopOpen(record.jobId) : setPopOpen('')}>
+            open={popOpenJob === record.name}
+            onOpenChange={newOpen => newOpen ? setPopOpenJob(record.name) : setPopOpenJob('')}>
             <MoreOutlined className={`common_antd_icon`} />
           </Popover>
         </Space>
       ),
     },
   ];
-  const rayJobDataSource = [
-    {
-      jobId: '222',
-      jobName: '222',
-      clusterName:'222',
-      status: 'active',
-      clusterIp: '123.123.12',
-      creator: 'admin',
-      creatTime: '2024/01/02',
-      updateTime: '2024/01/02',
-    },
-    {
-      jobId: '2',
-      jobName: '2',
-      clusterName:'222',
-      status: 'active',
-      clusterIp: '123.123.12',
-      creator: 'admin',
-      creatTime: '2024/01/02',
-      updateTime: '2024/01/02',
-    },
-  ]
+
+  const getJobTable = async (isChange = true) => {
+    try {
+      const res = await getJobList();
+      if (res.status === ResponseCode.OK) {
+        let creatorArr = [];
+        let creatorOption = {};
+        let _data = res.data.data.items;
+        _data.map((item, index) => {
+          item.key = index;
+          if (!Object.keys(creatorOption).includes(item.create_by)) {
+            creatorOption[item.create_by] = item.create_by;
+          }
+        });
+        const creatorKey = Object.keys(creatorOption);
+        creatorKey.forEach(item => {
+          creatorArr.push({ text: item, value: creatorOption[item] });
+        });
+        setFilterCreatorJobList([...creatorArr]);
+        setOriginalJobList(_data);
+        handleSearchRayJob(_data, isChange); // 先搜索
+      }
+    } catch (e) {
+      if (e.response.data.code === ResponseCode.NotFound) {
+        setRayJobTableData([]); // 数组为空
+      }
+    }
+  };
+
+  // 检索
+  const handleSearchRayJob = (totalData = originalJobList, isChange = true) => {
+    let temporyList = totalData;
+    const jobFormName = jobForm.getFieldValue('job_name');
+    if (jobFormName) {
+      temporyList = totalData.filter(item => (item.name).toLowerCase().includes(jobFormName.toLowerCase()));
+    } else {
+      temporyList = totalData;
+    }
+    setRayJobTableData([...temporyList]);
+    if (isChange) {
+      setRayJobPage(DEFAULT_CURRENT_PAGE)
+    } else {
+      setRayJobPage(rayJobPage);
+    }
+  };
+  //终止、删除、启动后重置页面
+  const resetPage = () => {
+    setMultipleJobDeleteList([]);
+    getJobTable();
+    setSelectedRowKeys();
+    setRayJobPage(DEFAULT_CURRENT_PAGE);
+    jobForm.setFieldsValue('job_name', '');
+  };
+
+  //启动接口
+  const handleStartJob = (data) => {
+    let startNameList = [];
+    let startNamespaceList = [];
+    data.map(item => {
+      startNameList.push(item.name);
+      startNamespaceList.push(item.namespace);
+    });
+    setDeleteJobNameList(startNameList);
+    setDeleteJobNamespaceList(startNamespaceList);
+    const startList = [];
+    startNameList.forEach((item, index) => {
+      startList.push(restartJobList(deleteJobNamespaceList[index], item));
+      return item;
+    });
+    Promise.allSettled([startList]).then(res => {
+      res.forEach(res1 => {
+        res1.value.forEach((item, index) => {
+          item.then((data) => {
+            if (data.data.code == ResponseCode.OK) {
+              messageApi.success(`${startNameList[index]}启动成功！`);
+            }
+          }).catch((error) => {
+            messageApi.error(`${startNameList[index]}启动失败，原因：${error.response.data.msg}！`);
+          });
+        })
+      });
+      resetPage();
+    });
+  };
+
+  // 终止接口
+  const handleStopJob = (data) => {
+    if (data.length === 1) {
+      setSelectedRowKeys([]);
+    } else {
+      setSelectedRowKeys(selectedRowKeys);
+    }
+    let stopNameList = [];
+    let stopNamespaceList = [];
+    data.map(item => {
+      stopNameList.push(item.name);
+      stopNamespaceList.push(item.namespace);
+    })
+    setDeleteJobNameList(stopNameList);
+    setDeleteJobNamespaceList(stopNamespaceList);
+    const stopList = [];
+    stopNameList.forEach((item, index) => {
+      stopList.push(stopJobList(deleteJobNamespaceList[index], item));
+      return item;
+    });
+    Promise.allSettled([stopList]).then(res => {
+      res.forEach(res1 => {
+        res1.value.forEach((item, index) => {
+          item.then((data) => {
+            if (data.data.code == ResponseCode.OK) {
+              messageApi.success(`${stopNameList[index]}终止成功！`);
+            }
+          }).catch((error) => {
+            messageApi.error(`${stopNameList[index]}终止失败，原因：${error.response.data.msg}！`);
+          });
+        })
+      });
+      resetPage();
+    });
+  };
+  // 取消删除
+  const handleDelJobCancel = () => {
+    setJobDelModalOpen(false);
+    setIsJobDelCheck(false);
+  };
+  // 确认删除按钮删除
+  const handleJobCheckFn = (e) => {
+    setIsJobDelCheck(e.target.checked);
+  };
+  // 打开删除弹窗
+  const handleDeleteJob = (data) => {
+    if (data.length === 1) {
+      setSelectedRowKeys([]);
+    } else {
+      setSelectedRowKeys(selectedRowKeys);
+    }
+    let _deleteNameList = [];
+    let _deleteNamespaceList = [];
+    data.map(item => {
+      _deleteNameList.push(item.name);
+      _deleteNamespaceList.push(item.namespace);
+    })
+    setDeleteJobNameList(_deleteNameList);
+    setDeleteJobNamespaceList(_deleteNamespaceList);
+    setJobDelModalOpen(true);
+  };
+  // 删除接口
+  const deleteJob = async () => {
+    const deleterList = []
+    deleteJobNameList.map((item, index) => {
+      deleterList.push(deleteJobList(deleteJobNamespaceList[index], item));
+    });
+    Promise.allSettled([deleterList]).then(res => {
+      res.forEach(res1 => {
+        res1.value.forEach((item, index) => {
+          item.then((data) => {
+            if (data.data.code == ResponseCode.OK) {
+              messageApi.success(`${deleteJobNameList[index]}删除成功！`);
+            }
+          }).catch((error) => {
+            messageApi.error(`${deleteJobNameList[index]}删除失败，原因：${error.response.data.msg}！`);
+          });
+        })
+      });
+      resetPage();
+      setTimeout(() => {
+        setJobDelModalOpen(false);
+      }, 500);
+      setIsJobDelCheck(false);
+    });
+  };
+
   const rowSelection = {
     selectedRowKeys,
-    onChange: onSelectChange,
+    onChange: (selectedRowKeys, selectedRows) => {
+      setSelectedRowKeys(selectedRowKeys);
+      setMultipleJobDeleteList(selectedRows);
+    },
   };
   const handleChangeConfig = (open) => {
     // 展示创建下拉菜单
-    setIsShowConfig(open);
+    setIsShowJobConfig(open);
   };
   const cancelFnUpload = () => {
     // 关闭上传配置弹窗
     setIsJobUpload(false);
   };
-  const getJobUpload = (data) => {
+  const getJobUpload = async (data) => {
     // 获取上传配置文件
-    console.log(data)
+    const appFormData = new FormData();
+    appFormData.append("config", data);
+    appFormData.append("createBy", creator);
+    appFormData.append("isStart", true);
+    try {
+      const res = await addJob(appFormData);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`新建成功！`);
+        setTimeout(() => {
+          setIsJobUpload(false);
+        }, 500);
+        getJobTable();
+      }
+    } catch (error) {
+      messageApi.error(`新建失败，原因：${error.response.data.msg}！`);
+    }
   };
+  useEffect(() => {
+    getJobTable();
+  }, []);
   useEffect(() => {
   }, [currentTheme]);
   return <div className="child_content">
     <BreadCrumbCom className="create_bread" items={[
-      { title: 'Ray',  path: `/` },
+      { title: 'Ray', path: `/` },
       { title: 'RayJob', path: `/RayJob` },
     ]} />
+    {contextHolder}
     <div className="service_content">
       <div className="service_table">
         <div className="service_table_top">
-          <Search
-            placeholder="请输入名称"
-            allowClear
-            onSearch={onSearch}
-            style={{ width: 200 }}
-          />
+          <Form form={jobForm}>
+            <Form.Item name="job_name">
+              <Input.Search placeholder="请输入名称" onSearch={() => handleSearchRayJob()} autoComplete="off" style={{ width: 200 }} />
+            </Form.Item>
+          </Form>
           <div>
             <Dropdown
               menu={{ items }}
-              open={isShowConfig}
+              open={isShowJobConfig}
               onOpenChange={handleChangeConfig}
               placement="bottom"
             >
-              <Button className='primary_btn'>创建{isShowConfig ? <UpOutlined /> : <DownOutlined />} </Button>
+              <Button className='primary_btn'>创建{isShowJobConfig ? <UpOutlined /> : <DownOutlined />} </Button>
             </Dropdown>
-            <Button className='cancel_btn ml16'>启动</Button>
-            <Button className='cancel_btn ml16'>终止</Button>
-            <Button className='cancel_btn ml16'>删除</Button>
+            <Button className='cancel_btn ml16' disabled={!multipleJobDeleteList.length} onClick={() => handleStartJob(multipleJobDeleteList)}>启动</Button>
+            <Button className='cancel_btn ml16' disabled={!multipleJobDeleteList.length} onClick={() => handleStopJob(multipleJobDeleteList)}>终止</Button>
+            <Button className='cancel_btn ml16' disabled={!multipleJobDeleteList.length} onClick={() => handleDeleteJob(multipleJobDeleteList)}>删除</Button>
           </div>
         </div>
         <ConfigProvider locale={zhCN}>
-          <Table id='rayServiceTable' rowSelection={rowSelection} columns={rayJobColumns} dataSource={rayJobDataSource} />
+          <Table
+            id='rayJobTable'
+            rowSelection={rowSelection}
+            columns={rayJobColumns}
+            dataSource={rayJobTableData}
+            onChange={handleRayJobTableChange}
+            pagination={{
+              className: 'page',
+              current: rayJobPage,
+              showTotal: (total) => `共${total}条`,
+              showSizeChanger: true,
+              showQuickJumper: true,
+              pageSizeOptions: [10, 20, 50],
+              onChange: page => setRayJobPage(page),
+            }}
+          />
         </ConfigProvider>
       </div>
     </div>
+    <DeleteInfoModal
+      title="删除RayJob"
+      open={JobDelModalOpen}
+      cancelFn={handleDelJobCancel}
+      content={[
+        '删除RayJob后将无法恢复，请谨慎操作。',
+        `确定删除RayJob${deleteJobNameList[0]}${deleteJobNameList.length > 1 ? '等多条数据' : ''} 吗？`,
+      ]}
+      showCheck={true}
+      isCheck={isJobDelCheck}
+      checkFn={handleJobCheckFn}
+      confirmFn={deleteJob} />
     <UploadConfigInfoModal
       open={isJobUpload}
       title={'上传配置'}
@@ -197,7 +428,7 @@ export default function RayJob() {
       uploadtip={'文件最大限制1M，支持上传yaml格式。'}
       size={1}
       type={'yaml'}
-      propsServiceUpload={getJobUpload}
+      propsJobUpload={getJobUpload}
     />
   </div>;
 }
