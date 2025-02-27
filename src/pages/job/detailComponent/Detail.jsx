@@ -176,6 +176,7 @@ export default function Detail() {
               key: item,
               value: yamlTojson(res.data.data.entrypointResources)[item],
             })
+            return item;
           })
           setEntrypointResource(entrypointResourceArr);
         } else {
