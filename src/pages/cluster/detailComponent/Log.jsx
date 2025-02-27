@@ -7,21 +7,67 @@ THIS SOFTWARE IS PROVIDED ON AN 'AS IS' BASIS, WITHOUT WARRANTIES OF ANY KIND,
 EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
-import BreadCrumbCom from '@/components/BreadCrumbCom';
-import { containerRouterPrefix, ResponseCode } from '@/common/constants';
-import { useHistory, Link } from 'inula-router';
-import { useCallback, useEffect, useState } from 'openinula';
-import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider } from 'antd';
-import { DownOutlined, UpOutlined } from '@ant-design/icons';
+import { ResponseCode } from '@/common/constants';
+import { useLocation } from 'inula-router';
+import { useEffect, useState } from 'openinula';
+import { message } from 'antd';
+import { ExportOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
-import Dayjs from 'dayjs';
-import zhCN from 'antd/es/locale/zh_CN';
-import  '@/styles/rayServiceDetail.less';
+import '@/styles/rayLog.less';
+import { getClusterDetail } from '@/api/rayApi.js';
+import { exportYamlOutPut } from '@/tools/utils';
 export default function Log() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
+  const [messageApi, contextHolder] = message.useMessage();
+  const location = useLocation();
+  const clusterName = location.state.name;
+  const clusterNameSpace = location.state.namespace;
+  const [clusterDetailLogData, setClusterDetailLogData] = useState([]);
+  const [openClusterLog, setOpenClusterLog] = useState();
+  const [log, setLog] = useState();
+  const getClusterInfo = async () => {
+    try {
+      const res = await getClusterDetail(clusterNameSpace, clusterName);
+      if (res.status === ResponseCode.OK) {
+        const arr = res.data.data.ray_head_logs.split('\n');
+        setLog(res.data.data.ray_head_logs);
+        arr.pop();
+        setClusterDetailLogData(arr);
+      }
+    } catch (error) {
+      if (error.response.status === ResponseCode.Forbidden) {
+        messageApi.error('操作失败，当前用户没有操作权限，请联系管理员添加权限!');
+      } else {
+        messageApi.error(`获取${clusterName}详情失败！`);
+      }
+    }
+  };
+  const exportClusterYaml = () => {
+    exportYamlOutPut(`${clusterName}日志`, log);
+    messageApi.success('导出成功');
+  };
+  useEffect(() => {
+    getClusterInfo();
+  }, []);
   useEffect(() => {
   }, [currentTheme]);
-  return <div className="">
-    Log
+  return <div className="log">
+    {contextHolder}
+    <div className="log_top">
+      <p className="log_top_title">日志信息</p>
+      <p className="log_top_copy"><ExportOutlined style={{ color: '#346ac4', marginRight: '4px' }} onClick={exportClusterYaml} />导出</p>
+    </div>
+    <div className='log_contents'>
+      <div className='log_content'>
+        {(clusterDetailLogData && clusterDetailLogData.length > 0) ? clusterDetailLogData.map((item, index) => (
+          <div className='log_content_single'>
+            <p className='log_content_single_line'></p>
+            <RightOutlined className='log_content_single_arrow' style={{ display: openClusterLog === (index + 1) ? 'none' : 'block' }} onClick={() => openClusterLog ? setOpenClusterLog() : setOpenClusterLog(index + 1)} />
+            <DownOutlined className='log_content_single_arrow' style={{ display: openClusterLog === (index + 1) ? 'block' : 'none' }} onClick={() => openClusterLog ? setOpenClusterLog() : setOpenClusterLog(index + 1)} />
+            <p className={`log_content_single_log ${openClusterLog === (index + 1) ? 'log_content_single_log_select' : ''}`}>{item}</p>
+          </div>
+        )) : <p className='log_content_nolog'>暂无日志</p>}
+      </div>
+    </div>
   </div>;
 }

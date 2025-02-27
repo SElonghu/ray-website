@@ -59,16 +59,72 @@ export function yamlTojson(text) {
   return JSON.parse(JSON.stringify(jsYaml.load(text)));
 }
 
-export function filterStatusValue(data) {
+export function filterClusterStatusValue(data) {
   let background = '';
-  if (data === '运行中') {
-    background = '#09aa71';
+  switch (data) {
+    case '运行中':
+      background = '#09aa71';
+      break;
+    case '未运行':
+      background = '#fcd72e';
+      break;
+    case '失败':
+      background = '#e7434a';
+      break;
+    case '不健康':
+      background = '#f4840c';
+      break;
+    default: { }
   }
-  if (data === '未运行') {
-    background = '#fcd72e';
+  return background;
+}
+export function filterServiceStatusValue(data) {
+  let background = '';
+  switch (data) {
+    case '运行中':
+      background = '#09aa71';
+      break;
+    case '未运行':
+      background = '#fcd72e';
+      break;
+    case '失败':
+      background = '#e7434a';
+      break;
+    case '重启中':
+      background = '#346ac4';
+      break;
+    case '服务部署中':
+      background = '#715afb';
+      break;
+    default: { }
   }
-  if (data === '创建失败') {
-    background = '#e7434a';
+  return background;
+}
+export function filterJobStatusValue(data) {
+  let background = '';
+  switch (data) {
+    case '运行中':
+      background = '#09aa71';
+      break;
+    case '未运行':
+      background = '#fcd72e';
+      break;
+    case '失败':
+      background = '#e7434a';
+      break;
+    case '完成':
+      background = '#87c859';
+      break;
+    case '初始化':
+      background = '#77aef7';
+      break;
+    case '重试中':
+      background = '#346ac4';
+      break;
+    case '暂停中':
+      background = '#cccccc';
+      break;
+    default: { }
   }
   return background;
 }

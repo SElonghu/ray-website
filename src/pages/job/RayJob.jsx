@@ -8,14 +8,14 @@ EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import BreadCrumbCom from '@/components/BreadCrumbCom';
-import { containerRouterPrefix, ResponseCode, DEFAULT_CURRENT_PAGE, filterStatusList } from '@/common/constants';
+import { containerRouterPrefix, ResponseCode, DEFAULT_CURRENT_PAGE, filterJobStatusList } from '@/common/constants';
 import { useHistory, Link } from 'inula-router';
 import { useCallback, useEffect, useState } from 'openinula';
 import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider, message, Form } from 'antd';
 import { DownOutlined, UpOutlined, MoreOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import UploadConfigInfoModal from '@/components/UploadConfig';
-import { sorterFirstAlphabet, filterStatusValue } from '@/tools/utils';
+import { sorterFirstAlphabet, filterJobStatusValue } from '@/tools/utils';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayJob.less';
@@ -48,8 +48,8 @@ export default function RayJob() {
   const [rayJobTableData, setRayJobTableData] = useState([]);
   const [isJobDelCheck, setIsJobDelCheck] = useState(false); // 是否选中
   const [JobDelModalOpen, setJobDelModalOpen] = useState(false);
-  const [deleteJobNameList, setDeleteJobNameList] = useState([]);
-  const [deleteJobNamespaceList, setDeleteJobNamespaceList] = useState([]);
+  const [selectJobNameList, setSelectJobNameList] = useState([]);
+  const [selectJobNamespaceList, setSelectJobNamespaceList] = useState([]);
   const [multipleJobDeleteList, setMultipleJobDeleteList] = useState([]);
   const handleRayJobTableChange = useCallback(
     (
@@ -75,27 +75,27 @@ export default function RayJob() {
       sorter: (a, b) => sorterFirstAlphabet(a.name, b.name),
       render: (_, record) => (
         <Space size="middle" >
-          <Link to={{ pathname: `/RayJob/detail`, state: { name: record.name, namespace: record.namespace } }}>{record.name}</Link>
+          <Link to={{ pathname: `/RayJob/detail`, state: { name: record.name, namespace: record.namespace, status: record.cluster_status_zhcn } }}>{record.name}</Link>
         </Space>
       ),
     },
     {
       title: '状态',
       dataIndex: 'cluster_status_zhcn',
-      filters: filterStatusList,
+      filters: filterJobStatusList,
       filterMultiple: false,
       filteredValue: filterJobStatus && filterJobStatus.length ? filterJobStatus : [],
       sorter: (a, b) => sorterFirstAlphabet(a.cluster_status_zhcn, b.cluster_status_zhcn),
       onFilter: (value, record) => record.cluster_status_zhcn.toLowerCase() === value.toLowerCase(),
       render: (_, record) => (
         <div className='status_content'>
-          <p className='status' style={{ background: filterStatusValue(record.cluster_status_zhcn) }} />
+          <p className='status' style={{ background: filterJobStatusValue(record.cluster_status_zhcn) }} />
           <p >{record.cluster_status_zhcn || '-'}</p>
         </div>
       ),
     },
     {
-      title:  '集群IP',
+      title: '集群IP',
       dataIndex: 'cluster_ip',
       sorter: (a, b) => sorterFirstAlphabet(a.cluster_ip, b.cluster_ip),
       render: (_, record) => record.cluster_ip || '-',
@@ -133,14 +133,15 @@ export default function RayJob() {
           <Popover placement="bottom" getPopupContainer={() => document.getElementById('rayJobTable')}
             content={
               <div className="pop_modal">
-                <Button type="link" onClick={() => handleStopJob([record])}>终止</Button>
-                <Button type="link" onClick={() => handleDeleteJob([record])}>删除</Button>
+                <Button type="link" disabled={record.cluster_status_zhcn !== '失败' && record.cluster_status_zhcn !== '未运行'} onClick={() => handleStartJob([record])}>启动</Button>
+                <Button type="link" disabled={record.cluster_status_zhcn === '未运行'} onClick={() => handleStopJob([record])}>终止</Button>
+                <Button type="link" disabled={record.cluster_status_zhcn === '运行中'} onClick={() => handleDeleteJob([record])}>删除</Button>
               </div>
             }
             trigger="click"
-            open={popOpenJob === record.name}
-            onOpenChange={newOpen => newOpen ? setPopOpenJob(record.name) : setPopOpenJob('')}>
-            <MoreOutlined className={`common_antd_icon`} />
+            open={popOpenJob === record.key}
+            onOpenChange={newOpen => newOpen ? setPopOpenJob(record.key) : setPopOpenJob('')}>
+            <MoreOutlined style={{ color: '#346ac4' }}  className={`common_antd_icon`} />
           </Popover>
         </Space>
       ),
@@ -184,6 +185,9 @@ export default function RayJob() {
     } else {
       temporyList = totalData;
     }
+    temporyList.map((item, index) => {
+      item['key'] = index;
+    })
     setRayJobTableData([...temporyList]);
     if (isChange) {
       setRayJobPage(DEFAULT_CURRENT_PAGE)
@@ -202,17 +206,22 @@ export default function RayJob() {
 
   //启动接口
   const handleStartJob = (data) => {
+    if (data.length === 1) {
+      setSelectedRowKeys([]);
+    } else {
+      setSelectedRowKeys(selectedRowKeys);
+    }
     let startNameList = [];
     let startNamespaceList = [];
     data.map(item => {
       startNameList.push(item.name);
       startNamespaceList.push(item.namespace);
     });
-    setDeleteJobNameList(startNameList);
-    setDeleteJobNamespaceList(startNamespaceList);
+    setSelectJobNameList(startNameList);
+    setSelectJobNamespaceList(startNamespaceList);
     const startList = [];
     startNameList.forEach((item, index) => {
-      startList.push(restartJobList(deleteJobNamespaceList[index], item));
+      startList.push(restartJobList(selectJobNamespaceList[index], item));
       return item;
     });
     Promise.allSettled([startList]).then(res => {
@@ -244,11 +253,11 @@ export default function RayJob() {
       stopNameList.push(item.name);
       stopNamespaceList.push(item.namespace);
     })
-    setDeleteJobNameList(stopNameList);
-    setDeleteJobNamespaceList(stopNamespaceList);
+    setSelectJobNameList(stopNameList);
+    setSelectJobNamespaceList(stopNamespaceList);
     const stopList = [];
     stopNameList.forEach((item, index) => {
-      stopList.push(stopJobList(deleteJobNamespaceList[index], item));
+      stopList.push(stopJobList(selectJobNamespaceList[index], item));
       return item;
     });
     Promise.allSettled([stopList]).then(res => {
@@ -288,25 +297,25 @@ export default function RayJob() {
       _deleteNameList.push(item.name);
       _deleteNamespaceList.push(item.namespace);
     })
-    setDeleteJobNameList(_deleteNameList);
-    setDeleteJobNamespaceList(_deleteNamespaceList);
+    setSelectJobNameList(_deleteNameList);
+    setSelectJobNamespaceList(_deleteNamespaceList);
     setJobDelModalOpen(true);
   };
   // 删除接口
   const deleteJob = async () => {
     const deleterList = []
-    deleteJobNameList.map((item, index) => {
-      deleterList.push(deleteJobList(deleteJobNamespaceList[index], item));
+    selectJobNameList.map((item, index) => {
+      deleterList.push(deleteJobList(selectJobNamespaceList[index], item));
     });
     Promise.allSettled([deleterList]).then(res => {
       res.forEach(res1 => {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${deleteJobNameList[index]}删除成功！`);
+              messageApi.success(`${selectJobNameList[index]}删除成功！`);
             }
           }).catch((error) => {
-            messageApi.error(`${deleteJobNameList[index]}删除失败，原因：${error.response.data.msg}！`);
+            messageApi.error(`${selectJobNameList[index]}删除失败，原因：${error.response.data.msg}！`);
           });
         })
       });
@@ -411,7 +420,7 @@ export default function RayJob() {
       cancelFn={handleDelJobCancel}
       content={[
         '删除RayJob后将无法恢复，请谨慎操作。',
-        `确定删除RayJob${deleteJobNameList[0]}${deleteJobNameList.length > 1 ? '等多条数据' : ''} 吗？`,
+        `确定删除RayJob${selectJobNameList[0]}${selectJobNameList.length > 1 ? '等多条数据' : ''} 吗？`,
       ]}
       showCheck={true}
       isCheck={isJobDelCheck}
@@ -419,6 +428,7 @@ export default function RayJob() {
       confirmFn={deleteJob} />
     <UploadConfigInfoModal
       open={isJobUpload}
+      downloadType={'rayjob'}
       title={'上传配置'}
       cancelText={'取消'}
       cancelFn={cancelFnUpload}
@@ -428,7 +438,7 @@ export default function RayJob() {
       uploadtip={'文件最大限制1M，支持上传yaml格式。'}
       size={1}
       type={'yaml'}
-      propsJobUpload={getJobUpload}
+      propsServiceUpload={getJobUpload}
     />
   </div>;
 }

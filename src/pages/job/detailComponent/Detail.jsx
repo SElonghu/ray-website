@@ -15,13 +15,13 @@ import { InfoCircleOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import '@/styles/rayServiceDetail.less';
 import { getJobDetail } from '@/api/rayApi.js';
-import { yamlTojson, filterStatusValue, filterRepeatVolume, jsonToYaml } from '@/tools/utils';
+import { yamlTojson, filterJobStatusValue, filterRepeatVolume, jsonToYaml } from '@/tools/utils';
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import '@/styles/components/codeMirrorEditor.less';
 export default function Detail() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
-  const [detailInfo, setDetailInfo] = useState([]);
+  const [jobDetailInfo, setJobDetailInfo] = useState([]);
   const location = useLocation();
   const [messageApi, contextHolder] = message.useMessage();
   const jobName = location.state.name;
@@ -40,7 +40,7 @@ export default function Detail() {
   const [jobWorkVolumesData, setJobWorkVolumesData] = useState();
   const [jobWorkVolumeMountsData, setJobWorkVolumeMountsData] = useState();
   const [isGetJobDetail, setIsGetJobDetail] = useState(false);
-
+  const [entrypointResource, setEntrypointResource] = useState([]);
   const detailHeadConfigColumns = [
     {
       title: '节点类型',
@@ -90,7 +90,7 @@ export default function Detail() {
     },
   ];
   const getJobInfo = async () => {
-    let detailInfo = [
+    let jobDetailInfo = [
       {
         label: 'Job ID：',
         value: '',
@@ -150,18 +150,39 @@ export default function Detail() {
     try {
       const res = await getJobDetail(jobNameSpace, jobName);
       if (res.status === ResponseCode.OK) {
-        detailInfo[0].value = res.data.data.job_id;
-        detailInfo[1].value = res.data.data.name;
-        detailInfo[2].value = res.data.data.raycluster_name;
-        detailInfo[3].value = res.data.data.dashboard_address;
-        detailInfo[4].value = res.data.data.cluster_status_zhcn;
-        detailInfo[5].value = res.data.data.create_by;
-        detailInfo[6].value = res.data.data.update_time;
-        detailInfo[7].value = res.data.data.create_time;
-        detailInfo[8].value = res.data.data.update_time;
-        detailInfo[9].value = res.data.data.update_time;
-        detailInfo[10].value = res.data.data.update_time;
-        setDetailInfo(detailInfo);
+        jobDetailInfo[0].value = res.data.data.job_id;
+        jobDetailInfo[1].value = res.data.data.name;
+        jobDetailInfo[2].value = res.data.data.raycluster_name;
+        jobDetailInfo[3].value = res.data.data.dashboard_address;
+        jobDetailInfo[4].value = res.data.data.cluster_status_zhcn;
+        jobDetailInfo[5].value = res.data.data.create_by;
+        jobDetailInfo[6].value = res.data.data.update_time;
+        jobDetailInfo[7].value = res.data.data.create_time;
+        if (Object.prototype.hasOwnProperty.call(res.data.data, 'submissionMode') && res.data.data.submissionMode) {
+          jobDetailInfo[8].value = res.data.data.submissionMode;
+        } else {
+          jobDetailInfo[8].value = 'k8sJobMode';
+        }
+        jobDetailInfo[9].value = res.data.data.entrypoint;
+        if (Object.prototype.hasOwnProperty.call(res.data.data, 'entrypointNumCpus') && res.data.data.entrypointNumCpus) {
+          jobDetailInfo[10].value = res.data.data.submissionMode;
+        } else {
+          jobDetailInfo[10].value = '--';
+        }
+        if (Object.prototype.hasOwnProperty.call(res.data.data, 'entrypointResources') && res.data.data.entrypointResources) {
+          let entrypointResourceArr = [];
+          Object.keys(yamlTojson(res.data.data.entrypointResources)).forEach(item => {
+            entrypointResourceArr.push({
+              key: item,
+              value: yamlTojson(res.data.data.entrypointResources)[item],
+            })
+            return item;
+          })
+          setEntrypointResource(entrypointResourceArr);
+        } else {
+          jobDetailInfo[10].value = '--';
+        }
+        setJobDetailInfo(jobDetailInfo);
         let configData = yamlTojson(res.data.data.config_detail);
         const headGroupSpec = configData.spec.rayClusterSpec.headGroupSpec;
         const workerGroupSpecs = configData.spec.rayClusterSpec.workerGroupSpecs;
@@ -255,28 +276,24 @@ export default function Detail() {
     <div className='detail_info detail_common_content'>
       <p className='detail_common_title'>基本信息</p>
       <div className='detail_info_row'>
-        {detailInfo.map(item => (
+        {jobDetailInfo.map(item => (
           <div className='detail_info_row_single'>
             <p className={`detail_info_row_single_label ${item.type.includes('job') ? 'job_label' : ''}`}>{item.label}</p>
-            <p className='detail_info_row_single_value'><span className='detail_info_row_single_status' style={{ display: item.label.includes('状态') ? 'flex' : 'none', background: filterStatusValue(item.value) }}></span>{item.value}</p>
+            <p className='detail_info_row_single_value'><span className='detail_info_row_single_status' style={{ display: item.label.includes('状态') ? 'flex' : 'none', background: filterJobStatusValue(item.value) }}></span>{item.value}</p>
           </div>
         ))}
       </div>
-      <p className='detail_common_title3' style={{ fontSize: '14px' }}>程序入口资源</p>
+      <p className='detail_common_title3' style={{ fontSize: '14px' }}>程序入口资源:</p>
       <div className='detail_work_environment'>
-        <div className='detail_work_environment_single'>
-          <p>cuda</p>
-          <p className='detail_work_environment_single_equal'>=</p>
-          <p>123</p>
-        </div>
-      </div>
-      <p className='detail_common_title3' style={{ fontSize: '14px' }}>其他RayJob配置</p>
-      <div className='detail_work_environment'>
-        <div className='detail_work_environment_single'>
-          <p>cuda</p>
-          <p className='detail_work_environment_single_equal'>=</p>
-          <p>123</p>
-        </div>
+        {entrypointResource.length > 0 ?
+          entrypointResource.map(item => (
+            <div className='detail_work_environment_single'>
+              <p>{item.key}</p>
+              <p className='detail_work_environment_single_equal'>=</p>
+              <p>{item.value}</p>
+            </div>
+          ))
+          : '--'}
       </div>
     </div>
     <div className='detail_cluster detail_common_content'>

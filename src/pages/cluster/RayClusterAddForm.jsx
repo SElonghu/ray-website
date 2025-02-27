@@ -7,7 +7,8 @@ THIS SOFTWARE IS PROVIDED ON AN 'AS IS' BASIS, WITHOUT WARRANTIES OF ANY KIND,
 EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
-import { Space, Select, Checkbox, Table, Button, Form, message, Input, Popconfirm } from 'antd';
+import { Space, Select, Checkbox, Table, Button, Form, message, Input, Popconfirm, ConfigProvider } from 'antd';
+import zhCN from 'antd/es/locale/zh_CN';
 import { ResponseCode } from '@/common/constants';
 import { useHistory } from 'inula-router';
 import Inula, { useEffect, useState, useContext, useRef } from 'openinula';
@@ -374,9 +375,11 @@ export default function RayClusterAddForm() {
       dataIndex: 'operation',
       render: (_, record) =>
         clusterWorkTableData.length > 1 ? (
-          <Popconfirm title="确认删除?" onConfirm={() => handleDeleteWorkTable(record.key)}>
-            <DeleteOutlined style={{ color: '#346ac4' }} />
-          </Popconfirm>
+          <ConfigProvider locale={zhCN}>
+            <Popconfirm title="确认删除?" onConfirm={() => handleDeleteWorkTable(record.key)}>
+              <DeleteOutlined style={{ color: '#346ac4' }} />
+            </Popconfirm>
+          </ConfigProvider>
         ) : <DeleteOutlined style={{ color: '#89939b' }} />,
     },
   ];
@@ -446,13 +449,15 @@ export default function RayClusterAddForm() {
       }
       if (clusterHeadTableData[0].npu !== '--') {
         clustetFormData.spec.headGroupSpec.rayStartParams.resources = `{"NPU":${clusterHeadTableData[0].npu}}`;
+      } else {
+        clustetFormData.spec.headGroupSpec.rayStartParams.resources = {};
       }
       if (clusterHeadTableData[0].npuType !== '--') {
         clustetFormData.spec.headGroupSpec.template.spec.containers[0]['schedulerName'] = 'volcano';
       }
     } else {
       clustetFormData.spec.headGroupSpec.rayStartParams['num-cpus'] = '0';
-      delete clustetFormData.spec.headGroupSpec.rayStartParams.resources.NPU;
+      clustetFormData.spec.headGroupSpec.rayStartParams.resources = {};
     }
     clustetFormData.spec.headGroupSpec.template.spec.containers[0].image = `${addClusterForm.getFieldsValue().clusterImagename}:${addClusterForm.getFieldsValue().clusterImageversion}`;
     clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['limits']['cpu'] = clusterHeadTableData[0].cpu;
@@ -460,10 +465,10 @@ export default function RayClusterAddForm() {
     clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['requests']['cpu'] = clusterHeadTableData[0].cpu;
     clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['requests']['memory'] = `${clusterHeadTableData[0].memory}G`;
     if (addClusterForm.getFieldsValue().headVolumes) {
-      clustetFormData.spec.headGroupSpec.template.spec['volumes'] = yamlTojson(`\n` + addClusterForm.getFieldsValue().headVolumes);
+      clustetFormData.spec.headGroupSpec.template.spec['volumes'] = [yamlTojson(addClusterForm.getFieldsValue().headVolumes)];
     }
     if (addClusterForm.getFieldsValue().headVolumeMounts) {
-      clustetFormData.spec.headGroupSpec.template.spec.containers[0]['volumeMounts'] = yamlTojson(`\n` + addClusterForm.getFieldsValue().headVolumeMounts);
+      clustetFormData.spec.headGroupSpec.template.spec.containers[0]['volumeMounts'] = [yamlTojson(addClusterForm.getFieldsValue().headVolumeMounts)];
     }
     if (clusterHeadTableData[0].npu !== '--') {
       clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['limits'][clusterHeadTableData[0].npuType] = clusterHeadTableData[0].npu;
@@ -489,10 +494,10 @@ export default function RayClusterAddForm() {
       defaultWorkSingleData.template.spec.containers[0].env = addClusterForm.getFieldsValue().workEnv;
 
       if (addClusterForm.getFieldsValue().workVolumes) {
-        defaultWorkSingleData.template.spec['volumes'] = yamlTojson(`\n` + addClusterForm.getFieldsValue().workVolumes);
+        defaultWorkSingleData.template.spec['volumes'] = [yamlTojson(addClusterForm.getFieldsValue().workVolumes)];
       }
       if (addClusterForm.getFieldsValue().workVolumeMounts) {
-        defaultWorkSingleData.template.spec.containers[0]['volumeMounts'] = yamlTojson(`\n` + addClusterForm.getFieldsValue().workVolumeMounts);
+        defaultWorkSingleData.template.spec.containers[0]['volumeMounts'] = [yamlTojson(addClusterForm.getFieldsValue().workVolumeMounts)];
       }
       workGroupSpecs.push(defaultWorkSingleData);
     });
@@ -594,7 +599,7 @@ export default function RayClusterAddForm() {
           </div>
         </div>
         <div className='rayAddForm_info'>
-          <p className='rayAddForm_head'>head节点规格配置</p>
+          <p className='rayAddForm_head rayAddForm_head_bold'>head节点规格配置</p>
           <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'--'</p>
           <Form.Item label="" >
             <Table
@@ -677,7 +682,7 @@ export default function RayClusterAddForm() {
           </Form.List>
         </div>
         <div className='rayAddForm_info'>
-          <p className='rayAddForm_head'>worker节点规格配置</p>
+          <p className='rayAddForm_head rayAddForm_head_bold'>worker节点规格配置</p>
           <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：节点配置名称、CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'--'</p>
           <Table
             components={workComponents}

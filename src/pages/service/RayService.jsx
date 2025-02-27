@@ -8,14 +8,14 @@ EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import BreadCrumbCom from '@/components/BreadCrumbCom';
-import { containerRouterPrefix, ResponseCode, DEFAULT_CURRENT_PAGE, filterStatusList } from '@/common/constants';
+import { containerRouterPrefix, ResponseCode, DEFAULT_CURRENT_PAGE, filterServiceStatusList } from '@/common/constants';
 import { useHistory, Link } from 'inula-router';
 import { useCallback, useEffect, useState } from 'openinula';
 import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider, message, Form } from 'antd';
 import { DownOutlined, UpOutlined, MoreOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import UploadConfigInfoModal from '@/components/UploadConfig';
-import { sorterFirstAlphabet, filterStatusValue } from '@/tools/utils';
+import { sorterFirstAlphabet, filterServiceStatusValue } from '@/tools/utils';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayService.less';
@@ -48,8 +48,8 @@ export default function RayService() {
   const [rayServiceTableData, setRayServiceTableData] = useState([]);
   const [isServiceDelCheck, setIsServiceDelCheck] = useState(false); // 是否选中
   const [ServiceDelModalOpen, setServiceDelModalOpen] = useState(false);
-  const [deleteServiceNameList, setDeleteServiceNameList] = useState([]);
-  const [deleteServiceNamespaceList, setDeleteServiceNamespaceList] = useState([]);
+  const [selectServiceNameList, setSelectServiceNameList] = useState([]);
+  const [selectServiceNamespaceList, setSelectServiceNamespaceList] = useState([]);
   const [multipleServiceDeleteList, setMultipleServiceDeleteList] = useState([]);
   const handleRayServiceTableChange = useCallback(
     (
@@ -75,21 +75,21 @@ export default function RayService() {
       sorter: (a, b) => sorterFirstAlphabet(a.name, b.name),
       render: (_, record) => (
         <Space size="middle" >
-          <Link to={{ pathname: `/RayService/detail`, state: { name: record.name, namespace: record.namespace } }}>{record.name}</Link>
+          <Link to={{ pathname: `/RayService/detail`, state: { name: record.name, namespace: record.namespace, status: record.cluster_status_zhcn } }}>{record.name}</Link>
         </Space>
       ),
     },
     {
       title: '状态',
       dataIndex: 'cluster_status_zhcn',
-      filters: filterStatusList,
+      filters: filterServiceStatusList,
       filterMultiple: false,
       filteredValue: filterServiceStatus && filterServiceStatus.length ? filterServiceStatus : [],
       sorter: (a, b) => sorterFirstAlphabet(a.cluster_status_zhcn, b.cluster_status_zhcn),
       onFilter: (value, record) => record.cluster_status_zhcn.toLowerCase() === value.toLowerCase(),
       render: (_, record) => (
         <div className='status_content'>
-          <p className='status' style={{ background: filterStatusValue(record.cluster_status_zhcn) }} />
+          <p className='status' style={{ background: filterServiceStatusValue(record.cluster_status_zhcn) }} />
           <p >{record.cluster_status_zhcn || '-'}</p>
         </div>
       ),
@@ -133,14 +133,15 @@ export default function RayService() {
           <Popover placement="bottom" getPopupContainer={() => document.getElementById('rayServiceTable')}
             content={
               <div className="pop_modal">
-                <Button type="link" onClick={() => handleStopService([record])}>终止</Button>
-                <Button type="link" onClick={() => handleDeleteService([record])}>删除</Button>
+                <Button type="link" disabled={record.cluster_status_zhcn !== '失败' && record.cluster_status_zhcn !== '未运行'} onClick={() => handleStartService([record])}>启动</Button>
+                <Button type="link" disabled={record.cluster_status_zhcn === '未运行'} onClick={() => handleStopService([record])}>终止</Button>
+                <Button type="link" disabled={record.cluster_status_zhcn === '运行中'} onClick={() => handleDeleteService([record])}>删除</Button>
               </div>
             }
             trigger="click"
-            open={popOpenService === record.name}
-            onOpenChange={newOpen => newOpen ? setPopOpenService(record.name) : setPopOpenService('')}>
-            <MoreOutlined className={`common_antd_icon`} />
+            open={popOpenService === record.key}
+            onOpenChange={newOpen => newOpen ? setPopOpenService(record.key) : setPopOpenService('')}>
+            <MoreOutlined style={{ color: '#346ac4' }}  className={`common_antd_icon`} />
           </Popover>
         </Space>
       ),
@@ -184,6 +185,9 @@ export default function RayService() {
     } else {
       temporyList = totalData;
     }
+    temporyList.map((item, index) => {
+      item['key'] = index;
+    })
     setRayServiceTableData([...temporyList]);
     if (isChange) {
       setRayServicePage(DEFAULT_CURRENT_PAGE)
@@ -202,17 +206,22 @@ export default function RayService() {
 
   //启动接口
   const handleStartService = (data) => {
+    if (data.length === 1) {
+      setSelectedRowKeys([]);
+    } else {
+      setSelectedRowKeys(selectedRowKeys);
+    }
     let startNameList = [];
     let startNamespaceList = [];
     data.map(item => {
       startNameList.push(item.name);
       startNamespaceList.push(item.namespace);
     });
-    setDeleteServiceNameList(startNameList);
-    setDeleteServiceNamespaceList(startNamespaceList);
+    setSelectServiceNameList(startNameList);
+    setSelectServiceNamespaceList(startNamespaceList);
     const startList = [];
     startNameList.forEach((item, index) => {
-      startList.push(restartServiceList(deleteServiceNamespaceList[index], item));
+      startList.push(restartServiceList(selectServiceNamespaceList[index], item));
       return item;
     });
     Promise.allSettled([startList]).then(res => {
@@ -244,11 +253,11 @@ export default function RayService() {
       stopNameList.push(item.name);
       stopNamespaceList.push(item.namespace);
     })
-    setDeleteServiceNameList(stopNameList);
-    setDeleteServiceNamespaceList(stopNamespaceList);
+    setSelectServiceNameList(stopNameList);
+    setSelectServiceNamespaceList(stopNamespaceList);
     const stopList = [];
     stopNameList.forEach((item, index) => {
-      stopList.push(stopServiceList(deleteServiceNamespaceList[index], item));
+      stopList.push(stopServiceList(selectServiceNamespaceList[index], item));
       return item;
     });
     Promise.allSettled([stopList]).then(res => {
@@ -288,25 +297,25 @@ export default function RayService() {
       _deleteNameList.push(item.name);
       _deleteNamespaceList.push(item.namespace);
     })
-    setDeleteServiceNameList(_deleteNameList);
-    setDeleteServiceNamespaceList(_deleteNamespaceList);
+    setSelectServiceNameList(_deleteNameList);
+    setSelectServiceNamespaceList(_deleteNamespaceList);
     setServiceDelModalOpen(true);
   };
   // 删除接口
   const deleteService = async () => {
     const deleterList = []
-    deleteServiceNameList.map((item, index) => {
-      deleterList.push(deleteServiceList(deleteServiceNamespaceList[index], item));
+    selectServiceNameList.map((item, index) => {
+      deleterList.push(deleteServiceList(selectServiceNamespaceList[index], item));
     });
     Promise.allSettled([deleterList]).then(res => {
       res.forEach(res1 => {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${deleteServiceNameList[index]}删除成功！`);
+              messageApi.success(`${selectServiceNameList[index]}删除成功！`);
             }
           }).catch((error) => {
-            messageApi.error(`${deleteServiceNameList[index]}删除失败，原因：${error.response.data.msg}！`);
+            messageApi.error(`${selectServiceNameList[index]}删除失败，原因：${error.response.data.msg}！`);
           });
         })
       });
@@ -411,7 +420,7 @@ export default function RayService() {
       cancelFn={handleDelServiceCancel}
       content={[
         '删除RayService后将无法恢复，请谨慎操作。',
-        `确定删除RayService${deleteServiceNameList[0]}${deleteServiceNameList.length > 1 ? '等多条数据' : ''} 吗？`,
+        `确定删除RayService${selectServiceNameList[0]}${selectServiceNameList.length > 1 ? '等多条数据' : ''} 吗？`,
       ]}
       showCheck={true}
       isCheck={isServiceDelCheck}
@@ -419,6 +428,7 @@ export default function RayService() {
       confirmFn={deleteService} />
     <UploadConfigInfoModal
       open={isServiceUpload}
+      downloadType={'rayservice'}
       title={'上传配置'}
       cancelText={'取消'}
       cancelFn={cancelFnUpload}

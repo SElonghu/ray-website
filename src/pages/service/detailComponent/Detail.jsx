@@ -15,7 +15,7 @@ import { InfoCircleOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import '@/styles/rayServiceDetail.less';
 import { getServiceDetail } from '@/api/rayApi.js';
-import { yamlTojson, jsonToYaml, filterStatusValue, filterRepeatVolume } from '@/tools/utils';
+import { yamlTojson, jsonToYaml, filterServiceStatusValue, filterRepeatVolume } from '@/tools/utils';
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import '@/styles/components/codeMirrorEditor.less';
@@ -229,7 +229,7 @@ export default function Detail() {
         {detailInfo.map(item => (
           <div className='detail_info_row_single'>
             <p className={`detail_info_row_single_label ${item.type.includes('cluster') ? 'cluster_label' : ''}`}>{item.label}</p>
-            <p className='detail_info_row_single_value'><span className='detail_info_row_single_status' style={{ display: item.label.includes('状态') ? 'flex' : 'none', background: filterStatusValue(item.value) }}></span>{item.value}</p>
+            <p className='detail_info_row_single_value'><span className='detail_info_row_single_status' style={{ display: item.label.includes('状态') ? 'flex' : 'none', background: filterServiceStatusValue(item.value) }}></span>{item.value}</p>
           </div>
         ))}
       </div>

@@ -18,7 +18,7 @@ import '@/styles/rayServiceDetail.less';
 import Detail from '@/pages/cluster/detailComponent/Detail';
 import Yaml from '@/pages/cluster/detailComponent/Yaml';
 import Log from '@/pages/cluster/detailComponent/Log';
-import { deleteClusterList, stopClusterList } from '@/api/rayApi.js';
+import { deleteClusterList, stopClusterList, restartClusterList } from '@/api/rayApi.js';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 export default function RayClusterDetail() {
   const location = useLocation();
@@ -28,16 +28,22 @@ export default function RayClusterDetail() {
   const [isShowClusterDetailOperation, setIsShowClusterDetailOperation] = useState(false);
   const clusterName = location.state.name;
   const clusterNameSpace = location.state.namespace;
+  const clusterStatus = location.state.status;
   const [clusterDetailDelModalOpen, setClusterDetailDelModalOpen] = useState(false);
   const [isClusterDetailDelCheck, setIsClusterDetailDelCheck] = useState(false); // 是否选中
+
   const items = [
     {
       key: '1',
-      label: <div onClick={() => stopClusterDetail()}>终止</div>,
+      label: <Button type="link" disabled={clusterStatus !== '失败' && clusterStatus !== '未运行'} onClick={() => handleRestartClusterDetail()}>启动</Button>,
     },
     {
       key: '2',
-      label: <div onClick={() => handleDeleteClusterDetail()}>删除</div>,
+      label: <Button type="link" disabled={clusterStatus === '未运行'} onClick={() => handleStopClusterDetail()}>终止</Button>,
+    },
+    {
+      key: '3',
+      label: <Button type="link" disabled={clusterStatus === '运行中'} onClick={() => handleDeleteClusterDetail()}>删除</Button>,
     },
   ];
   const clusterDetailTabItems = [
@@ -61,7 +67,20 @@ export default function RayClusterDetail() {
     // 展示创建下拉菜单
     setIsShowClusterDetailOperation(open);
   };
-  const stopClusterDetail = async () => {
+  const handleRestartClusterDetail = async () => {
+    try {
+      const res = await restartClusterList(clusterNameSpace, clusterName);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`${clusterName}启动成功！`);
+        setTimeout(() => {
+          history.push('/RayCluster');
+        }, 500);
+      }
+    } catch (error) {
+      messageApi.error(`${clusterName}启动失败，原因：${error.response.data.msg}！`);
+    }
+  };
+  const handleStopClusterDetail = async () => {
     try {
       const res = await stopClusterList(clusterNameSpace, clusterName);
       if (res.status === ResponseCode.OK) {

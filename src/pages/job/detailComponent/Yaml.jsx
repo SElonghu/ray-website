@@ -22,11 +22,11 @@ export default function Yaml() {
   const jobName = location.state.name;
   const jobNameSpace = location.state.namespace;
   const [yamlData, setYamlData] = useState();
-  const getClusterInfo = async () => {
+  const getJobInfo = async () => {
     try {
       const res = await getJobDetail(jobNameSpace, jobName);
       if (res.status === ResponseCode.OK) {
-        setYamlData(res.data.data.config_detail)
+        setYamlData(res.data.data.config_detail);
       }
     } catch (error) {
       if (error.response.status === ResponseCode.Forbidden) {
@@ -37,12 +37,12 @@ export default function Yaml() {
     }
   };
   useEffect(() => {
-    getClusterInfo();
+    getJobInfo();
   }, []);
   useEffect(() => {
   }, [currentTheme]);
   return <div>
-     {contextHolder}
+    {contextHolder}
     {yamlData ?
       <AddYaml
         isShowBtn={false}

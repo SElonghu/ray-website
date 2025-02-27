@@ -18,7 +18,7 @@ import '@/styles/rayServiceDetail.less';
 import Detail from '@/pages/service/detailComponent/Detail';
 import Yaml from '@/pages/service/detailComponent/Yaml';
 import Log from '@/pages/service/detailComponent/Log';
-import { deleteServiceList, stopServiceList } from '@/api/rayApi.js';
+import { deleteServiceList, stopServiceList, restartServiceList } from '@/api/rayApi.js';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 export default function RayServiceDetail() {
   const location = useLocation();
@@ -28,18 +28,24 @@ export default function RayServiceDetail() {
   const [isShowServiceDetailOperation, setIsShowServiceDetailOperation] = useState(false);
   const serviceName = location.state.name;
   const serviceNameSpace = location.state.namespace;
+  const serviceStatus = location.state.status;
   const [serviceDetailDelModalOpen, setServiceDetailDelModalOpen] = useState(false);
   const [isServiceDetailDelCheck, setIsServiceDetailDelCheck] = useState(false); // 是否选中
   const items = [
     {
       key: '1',
-      label: <div onClick={() => stopServiceDetail()}>终止</div>,
+      label: <Button type="link" disabled={serviceStatus !== '失败' && serviceStatus !== '未运行'} onClick={() => handlRestartServiceDetail()}>启动</Button>,
     },
     {
       key: '2',
-      label: <div onClick={() => handleDeleteServiceDetail()}>删除</div>,
+      label: <Button type="link" disabled={serviceStatus === '未运行'} onClick={() => handleStopServiceDetail()}>终止</Button>,
+    },
+    {
+      key: '3',
+      label: <Button type="link" disabled={serviceStatus === '运行中'} onClick={() => handleDeleteServiceDetail()}>删除</Button>,
     },
   ];
+
   const serviceDetailTabItems = [
     {
       key: '1',
@@ -61,7 +67,21 @@ export default function RayServiceDetail() {
     // 展示创建下拉菜单
     setIsShowServiceDetailOperation(open);
   };
-  const stopServiceDetail = async () => {
+
+  const handlRestartServiceDetail = async () => {
+    try {
+      const res = await restartServiceList(serviceNameSpace, serviceName);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`${serviceName}启动成功！`);
+        setTimeout(() => {
+          history.push('/RayService');
+        }, 500);
+      }
+    } catch (error) {
+      messageApi.error(`${serviceName}启动失败，原因：${error.response.data.msg}！`);
+    }
+  };
+  const handleStopServiceDetail = async () => {
     try {
       const res = await stopServiceList(serviceNameSpace, serviceName);
       if (res.status === ResponseCode.OK) {
@@ -128,7 +148,7 @@ export default function RayServiceDetail() {
           </div>
         </div>
       </div>
-      <Tabs defaultActiveKey="1" items={serviceDetailTabItems} />
+      <Tabs defaultActiveKey="3" items={serviceDetailTabItems} />
     </div>
     <DeleteInfoModal
       title="删除RayService"
