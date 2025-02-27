@@ -428,6 +428,7 @@ export default function RayService() {
       confirmFn={deleteService} />
     <UploadConfigInfoModal
       open={isServiceUpload}
+      downloadType={'rayservice'}
       title={'上传配置'}
       cancelText={'取消'}
       cancelFn={cancelFnUpload}

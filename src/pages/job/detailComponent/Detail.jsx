@@ -171,7 +171,7 @@ export default function Detail() {
         }
         if (Object.prototype.hasOwnProperty.call(res.data.data, 'entrypointResources') && res.data.data.entrypointResources) {
           let entrypointResourceArr = [];
-          Object.keys(yamlTojson(res.data.data.entrypointResources)).map(item => {
+          Object.keys(yamlTojson(res.data.data.entrypointResources)).forEach(item => {
             entrypointResourceArr.push({
               key: item,
               value: yamlTojson(res.data.data.entrypointResources)[item],

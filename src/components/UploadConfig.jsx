@@ -29,12 +29,14 @@ import { jsonToYaml, yamlTojson } from '@/tools/utils';
  * @param checkFn 选中回调(默认不展示)
  * @param size 上传文件大小(必传)
  * @param type 上传文件类型(必传)
+ * @param downloadType 下载文件类型(必传)
  * @returns 
  */
 export default function UploadConfig({
   open,
   title,
   cancelText,
+  downloadType,
   downloadText,
   confirmText,
   cancelFn,
@@ -108,7 +110,14 @@ export default function UploadConfig({
     };
     reader.readAsText(file.originFileObj);
   };
-
+  const downloadSample = () => {
+    let link = document.createElement('a');
+    link.style.display = 'none';
+    link.href = `/assets/yaml/${downloadType}-sample.yaml`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
   return <Modal width={800} getContainer={false} className={`modal_flex_uploadConfig ${currentTheme === 'dark' ? 'dark_box' : ''}`} open={open} title={title} onCancel={cancelFn} destroyOnClose
     footer={[
       <Fragment>
@@ -119,7 +128,7 @@ export default function UploadConfig({
     {contextHolder}
     <div className='downloadContent'>
       <DownloadOutlined className='textColor' />
-      <p className='textColor downloadText'>{downloadText}</p>
+      <a className='textColor downloadText' href={`/${downloadType}-sample.yaml`} download={`${downloadType}-sample.yaml`}>{downloadText}</a>
     </div>
     <div className='uploadContent'>
       <img src={fileimg} alt="" className='uploadContentImg' />

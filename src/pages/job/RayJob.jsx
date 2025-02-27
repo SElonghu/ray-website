@@ -428,6 +428,7 @@ export default function RayJob() {
       confirmFn={deleteJob} />
     <UploadConfigInfoModal
       open={isJobUpload}
+      downloadType={'rayjob'}
       title={'上传配置'}
       cancelText={'取消'}
       cancelFn={cancelFnUpload}

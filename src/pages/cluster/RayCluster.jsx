@@ -464,6 +464,7 @@ export default function RayCluster() {
       confirmFn={deleteCluster} />
     <UploadConfigInfoModal
       open={isClusterUpload}
+      downloadType={'raycluster'}
       title={'上传配置'}
       cancelText={'取消'}
       cancelFn={cancelFnUpload}
