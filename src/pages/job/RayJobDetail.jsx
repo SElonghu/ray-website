@@ -18,7 +18,7 @@ import '@/styles/rayServiceDetail.less';
 import Detail from '@/pages/job/detailComponent/Detail';
 import Yaml from '@/pages/job/detailComponent/Yaml';
 import Log from '@/pages/job/detailComponent/Log';
-import { deleteJobList, stopJobList } from '@/api/rayApi.js';
+import { deleteJobList, stopJobList, restartJobList } from '@/api/rayApi.js';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 export default function RayJobDetail() {
   const location = useLocation();
@@ -28,16 +28,22 @@ export default function RayJobDetail() {
   const [isShowJobDetailOperation, setIsShowJobDetailOperation] = useState(false);
   const jobName = location.state.name;
   const jobNameSpace = location.state.namespace;
+  const jobStatus = location.state.status;
   const [jobDetailDelModalOpen, setJobDetailDelModalOpen] = useState(false);
   const [isJobDetailDelCheck, setIsJobDetailDelCheck] = useState(false); // 是否选中
+
   const items = [
     {
       key: '1',
-      label: <div onClick={() => stopJobDetail()}>终止</div>,
+      label: <Button type="link" disabled={jobStatus !== '失败' && jobStatus !== '未运行'} onClick={() => handleRestartJobDetail()}>启动</Button>,
     },
     {
       key: '2',
-      label: <div onClick={() => handleDeleteJobDetail()}>删除</div>,
+      label: <Button type="link" disabled={jobStatus === '未运行'} onClick={() => handleStopJobDetail()}>终止</Button>,
+    },
+    {
+      key: '3',
+      label: <Button type="link" disabled={jobStatus === '运行中'} onClick={() => handleDeleteJobDetail()}>删除</Button>,
     },
   ];
   const jobDetailTabItems = [
@@ -61,7 +67,20 @@ export default function RayJobDetail() {
     // 展示创建下拉菜单
     setIsShowJobDetailOperation(open);
   };
-  const stopJobDetail = async () => {
+  const handleRestartJobDetail = async () => {
+    try {
+      const res = await restartJobList(jobNameSpace, jobName);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`${jobName}启动成功！`);
+        setTimeout(() => {
+          history.push('/RayJob');
+        }, 500);
+      }
+    } catch (error) {
+      messageApi.error(`${jobName}启动失败，原因：${error.response.data.msg}！`);
+    }
+  };
+  const handleStopJobDetail = async () => {
     try {
       const res = await stopJobList(jobNameSpace, jobName);
       if (res.status === ResponseCode.OK) {

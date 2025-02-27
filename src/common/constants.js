@@ -65,7 +65,7 @@ export const timePeriodOptions = [
     value: '14d',
   },
 ];
-export const filterStatusList = [
+export const filterClusterStatusList = [
   {
     text: '运行中',
     value: '运行中',
@@ -75,8 +75,64 @@ export const filterStatusList = [
     value: '未运行',
   },
   {
-    text: '创建失败',
-    value: '创建失败',
+    text: '失败',
+    value: '失败',
+  },
+  {
+    text: '不健康',
+    value: '不健康',
+  },
+]
+export const filterServiceStatusList = [
+  {
+    text: '运行中',
+    value: '运行中',
+  },
+  {
+    text: '未运行',
+    value: '未运行',
+  },
+  {
+    text: '重启中',
+    value: '重启中',
+  },
+  {
+    text: '失败',
+    value: '失败',
+  },
+  {
+    text: '服务部署中',
+    value: '服务部署中',
+  },
+]
+export const filterJobStatusList = [
+  {
+    text: '初始化',
+    value: '初始化',
+  },
+  {
+    text: '运行中',
+    value: '运行中',
+  },
+  {
+    text: '未运行',
+    value: '未运行',
+  },
+  {
+    text: '暂停中',
+    value: '暂停中',
+  },
+  {
+    text: '重试中',
+    value: '重试中',
+  },
+  {
+    text: '失败',
+    value: '失败',
+  },
+  {
+    text: '完成',
+    value: '完成',
   },
 ]
 // nputype
@@ -325,4 +381,81 @@ export const serviceAddFormWorkGroupData = {
     }
   }
 };
+
+export const jobAddFormDefault = {
+  apiVersion: "ray.io/v1",
+  kind: "RayJob",
+  metadata: {
+    name: ""
+  },
+  spec: {
+    submissionMode: "",
+    entrypoint: "",
+    rayClusterSpec: {
+      rayVersion: "",
+      headGroupSpec: {
+        rayStartParams: {},
+        template: {
+          spec: {
+            containers: [
+              {
+                name: "",
+                image: "",
+                ports: [
+                  {
+                    "containerPort": 6379,
+                    "name": "gcs-server"
+                  },
+                  {
+                    "containerPort": 8265,
+                    "name": "dashboard"
+                  },
+                  {
+                    "containerPort": 10001,
+                    "name": "client"
+                  }
+                ],
+                resources: {
+                  limits: {
+                    cpu: ""
+                  },
+                  requests: {
+                    cpu: ""
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      workerGroupSpecs: []
+    }
+  }
+}
+
+export const jobAddFormWorkGroupData = {
+  replicas: 0,
+  minReplicas: 0,
+  maxReplicas: 0,
+  groupName: "small-group",
+  rayStartParams: {},
+  template: {
+    spec: {
+      containers: [
+        {
+          name: "",
+          image: "",
+          resources: {
+            limits: {
+              cpu: ""
+            },
+            requests: {
+              cpu: ""
+            }
+          }
+        }
+      ]
+    }
+  }
+}
 

@@ -8,14 +8,14 @@ EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import BreadCrumbCom from '@/components/BreadCrumbCom';
-import { containerRouterPrefix, ResponseCode, DEFAULT_CURRENT_PAGE, filterStatusList } from '@/common/constants';
+import { containerRouterPrefix, ResponseCode, DEFAULT_CURRENT_PAGE, filterClusterStatusList } from '@/common/constants';
 import { useHistory, Link } from 'inula-router';
 import { useCallback, useEffect, useState } from 'openinula';
 import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider, message, Form } from 'antd';
 import { DownOutlined, UpOutlined, MoreOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import UploadConfigInfoModal from '@/components/UploadConfig';
-import { sorterFirstAlphabet, filterStatusValue } from '@/tools/utils';
+import { sorterFirstAlphabet, filterClusterStatusValue } from '@/tools/utils';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 import Dayjs from 'dayjs';
 import zhCN from 'antd/es/locale/zh_CN';
@@ -51,8 +51,8 @@ export default function RayCluster() {
   const [rayClusterTableData, setRayClusterTableData] = useState([]);
   const [isClusterDelCheck, setIsClusterDelCheck] = useState(false); // 是否选中
   const [clusterDelModalOpen, setClusterDelModalOpen] = useState(false);
-  const [deleteClusterNameList, setDeleteClusterNameList] = useState([]);
-  const [deleteClusterNamespaceList, setDeleteClusterNamespaceList] = useState([]);
+  const [selectClusterNameList, setSelectClusterNameList] = useState([]);
+  const [selectClusterNamespaceList, setSelectClusterNamespaceList] = useState([]);
   const [multipleDeleteList, setMultipleDeleteList] = useState([]);
   const handleRayClusterTableChange = useCallback(
     (
@@ -79,7 +79,7 @@ export default function RayCluster() {
       sorter: (a, b) => sorterFirstAlphabet(a.name, b.name),
       render: (_, record) => (
         <Space size="middle" >
-          <Link to={{ pathname: `/RayCluster/detail`, state: { name: record.name, namespace: record.namespace } }}>{record.name}</Link>
+          <Link to={{ pathname: `/RayCluster/detail`, state: { name: record.name, namespace: record.namespace, status: record.cluster_status_zhcn } }}>{record.name}</Link>
         </Space>
       ),
     },
@@ -96,14 +96,14 @@ export default function RayCluster() {
     {
       title: '状态',
       dataIndex: 'cluster_status_zhcn',
-      filters: filterStatusList,
+      filters: filterClusterStatusList,
       filterMultiple: false,
       filteredValue: filterStatus && filterStatus.length ? filterStatus : [],
       sorter: (a, b) => sorterFirstAlphabet(a.cluster_status_zhcn, b.cluster_status_zhcn),
       onFilter: (value, record) => record.cluster_status_zhcn.toLowerCase() === value.toLowerCase(),
       render: (_, record) => (
         <div className='status_content'>
-          <p className='status' style={{ background: filterStatusValue(record.cluster_status_zhcn) }} />
+          <p className='status' style={{ background: filterClusterStatusValue(record.cluster_status_zhcn) }} />
           <p >{record.cluster_status_zhcn || '-'}</p>
         </div>
       ),
@@ -159,14 +159,15 @@ export default function RayCluster() {
           <Popover placement="bottom" getPopupContainer={() => document.getElementById('rayServiceTable')}
             content={
               <div className="pop_modal">
-                <Button type="link" onClick={() => handleStopCluster([record])}>终止</Button>
-                <Button type="link" onClick={() => handleDeleteCluster([record])}>删除</Button>
+                <Button type="link" disabled={record.cluster_status_zhcn !== '失败' && record.cluster_status_zhcn !== '未运行'} onClick={() => handleStartCluster([record])}>启动</Button>
+                <Button type="link" disabled={record.cluster_status_zhcn === '未运行'} onClick={() => handleStopCluster([record])}>终止</Button>
+                <Button type="link" disabled={record.cluster_status_zhcn === '运行中'} onClick={() => handleDeleteCluster([record])}>删除</Button>
               </div>
             }
             trigger="click"
             open={popOpen === record.name}
             onOpenChange={newOpen => newOpen ? setPopOpen(record.name) : setPopOpen('')}>
-            <MoreOutlined className={`common_antd_icon`} />
+            <MoreOutlined style={{ color: '#346ac4' }} className={`common_antd_icon`} />
           </Popover>
         </Space>
       ),
@@ -220,6 +221,9 @@ export default function RayCluster() {
     } else {
       temporyList = totalData;
     }
+    temporyList.map((item, index) => {
+      item['key'] = index;
+    })
     setRayClusterTableData([...temporyList]);
     if (isChange) {
       setRayClusterPage(DEFAULT_CURRENT_PAGE)
@@ -238,17 +242,22 @@ export default function RayCluster() {
 
   //启动接口
   const handleStartCluster = (data) => {
+    if (data.length === 1) {
+      setSelectedRowKeys([]);
+    } else {
+      setSelectedRowKeys(selectedRowKeys);
+    }
     let startNameList = [];
     let startNamespaceList = [];
     data.map(item => {
       startNameList.push(item.name);
       startNamespaceList.push(item.namespace);
     })
-    setDeleteClusterNameList(startNameList);
-    setDeleteClusterNamespaceList(startNamespaceList);
+    setSelectClusterNameList(startNameList);
+    setSelectClusterNamespaceList(startNamespaceList);
     const startList = []
     startNameList.forEach((item, index) => {
-      startList.push(restartClusterList(deleteClusterNamespaceList[index], item));
+      startList.push(restartClusterList(selectClusterNamespaceList[index], item));
       return item;
     });
     Promise.allSettled([startList]).then(res => {
@@ -280,11 +289,11 @@ export default function RayCluster() {
       stopNameList.push(item.name);
       stopNamespaceList.push(item.namespace);
     })
-    setDeleteClusterNameList(stopNameList);
-    setDeleteClusterNamespaceList(stopNamespaceList);
+    setSelectClusterNameList(stopNameList);
+    setSelectClusterNamespaceList(stopNamespaceList);
     const stopList = []
     stopNameList.forEach((item, index) => {
-      stopList.push(stopClusterList(deleteClusterNamespaceList[index], item));
+      stopList.push(stopClusterList(selectClusterNamespaceList[index], item));
       return item;
     });
     Promise.allSettled([stopList]).then(res => {
@@ -324,25 +333,25 @@ export default function RayCluster() {
       _deleteNameList.push(item.name);
       _deleteNamespaceList.push(item.namespace);
     })
-    setDeleteClusterNameList(_deleteNameList);
-    setDeleteClusterNamespaceList(_deleteNamespaceList);
+    setSelectClusterNameList(_deleteNameList);
+    setSelectClusterNamespaceList(_deleteNamespaceList);
     setClusterDelModalOpen(true);
   };
   // 删除接口
   const deleteCluster = async () => {
     const deleterList = []
-    deleteClusterNameList.map((item, index) => {
-      deleterList.push(deleteClusterList(deleteClusterNamespaceList[index], item));
+    selectClusterNameList.map((item, index) => {
+      deleterList.push(deleteClusterList(selectClusterNamespaceList[index], item));
     });
     Promise.allSettled([deleterList]).then(res => {
       res.forEach(res1 => {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${deleteClusterNameList[index]}删除成功！`);
+              messageApi.success(`${selectClusterNameList[index]}删除成功！`);
             }
           }).catch((error) => {
-            messageApi.error(`${deleteClusterNameList[index]}删除失败，原因：${error.response.data.msg}！`);
+            messageApi.error(`${selectClusterNameList[index]}删除失败，原因：${error.response.data.msg}！`);
           });
         })
       });
@@ -447,7 +456,7 @@ export default function RayCluster() {
       cancelFn={handleDelClusterCancel}
       content={[
         '删除RayCluster后将无法恢复，请谨慎操作。',
-        `确定删除RayCluster${deleteClusterNameList[0]}${deleteClusterNameList.length > 1 ? '等多条数据' : ''} 吗？`,
+        `确定删除RayCluster${selectClusterNameList[0]}${selectClusterNameList.length > 1 ? '等多条数据' : ''} 吗？`,
       ]}
       showCheck={true}
       isCheck={isClusterDelCheck}

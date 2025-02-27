@@ -7,7 +7,8 @@ THIS SOFTWARE IS PROVIDED ON AN 'AS IS' BASIS, WITHOUT WARRANTIES OF ANY KIND,
 EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
-import { Space, Select, Checkbox, Table, Button, Form, Input, message, Popconfirm } from 'antd';
+import { Space, Select, Checkbox, Table, Button, Form, Input, message, Popconfirm, ConfigProvider } from 'antd';
+import zhCN from 'antd/es/locale/zh_CN';
 import { ResponseCode } from '@/common/constants';
 import { useHistory } from 'inula-router';
 import Inula, { useEffect, useState, createRef, useContext, useRef } from 'openinula';
@@ -374,9 +375,11 @@ export default function RayAddForm() {
       dataIndex: 'operation',
       render: (_, record) =>
         serviceWorkTableData.length > 1 ? (
-          <Popconfirm title="确认删除?" onConfirm={() => handleDeleteWorkTableService(record.key)}>
-            <DeleteOutlined style={{ color: '#346ac4' }} />
-          </Popconfirm>
+          <ConfigProvider locale={zhCN}>
+            <Popconfirm title="确认删除?" onConfirm={() => handleDeleteWorkTableService(record.key)}>
+              <DeleteOutlined style={{ color: '#346ac4' }} />
+            </Popconfirm>
+          </ConfigProvider>
         ) : <DeleteOutlined style={{ color: '#89939b' }} />,
     },
   ];
@@ -448,13 +451,15 @@ export default function RayAddForm() {
       }
       if (serviceHeadTableData[0].npu !== '--') {
         serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams.resources = `{"NPU":${serviceHeadTableData[0].npu}}`;
+      } else {
+        serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams.resources = {};
       }
       if (serviceHeadTableData[0].npuType !== '--') {
         serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0]['schedulerName'] = 'volcano';
       }
     } else {
       serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams['num-cpus'] = '0';
-      delete serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams.resources.NPU;
+      serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams.resources = {};
     }
     serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].image = `${addServiceForm.getFieldsValue().serviceImagename}:${addServiceForm.getFieldsValue().serviceImageversion}`;
     serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].resources['limits']['cpu'] = serviceHeadTableData[0].cpu;
@@ -462,10 +467,10 @@ export default function RayAddForm() {
     serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].resources['requests']['cpu'] = serviceHeadTableData[0].cpu;
     serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].resources['requests']['memory'] = `${serviceHeadTableData[0].memory}G`;
     if (addServiceForm.getFieldsValue().headVolumes) {
-      serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec['volumes'] = yamlTojson(`\n` + addServiceForm.getFieldsValue().headVolumes);
+      serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec['volumes'] = [yamlTojson(addServiceForm.getFieldsValue().headVolumes)];
     }
     if (addServiceForm.getFieldsValue().headVolumeMounts) {
-      serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0]['volumeMounts'] = yamlTojson(`\n` + addServiceForm.getFieldsValue().headVolumeMounts);
+      serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0]['volumeMounts'] = [yamlTojson(addServiceForm.getFieldsValue().headVolumeMounts)];
     }
     if (serviceHeadTableData[0].npu !== '--') {
       serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].resources['limits'][serviceHeadTableData[0].npuType] = serviceHeadTableData[0].npu;
@@ -490,10 +495,10 @@ export default function RayAddForm() {
       }
       serviceDefaultWorkSingleData.template.spec.containers[0].env = addServiceForm.getFieldsValue().workEnvService;
       if (addServiceForm.getFieldsValue().workVolumes) {
-        serviceDefaultWorkSingleData.template.spec['volumes'] = yamlTojson(`\n` + addServiceForm.getFieldsValue().workVolumes);
+        serviceDefaultWorkSingleData.template.spec['volumes'] = [yamlTojson(addServiceForm.getFieldsValue().workVolumes)];
       }
       if (addServiceForm.getFieldsValue().workVolumeMounts) {
-        serviceDefaultWorkSingleData.template.spec.containers[0]['volumeMounts'] = yamlTojson(`\n` + addServiceForm.getFieldsValue().workVolumeMounts);
+        serviceDefaultWorkSingleData.template.spec.containers[0]['volumeMounts'] = [yamlTojson(addServiceForm.getFieldsValue().workVolumeMounts)];
       }
       workGroupSpecs.push(serviceDefaultWorkSingleData);
     });

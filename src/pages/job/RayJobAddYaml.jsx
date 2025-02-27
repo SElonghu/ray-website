@@ -7,30 +7,45 @@ THIS SOFTWARE IS PROVIDED ON AN 'AS IS' BASIS, WITHOUT WARRANTIES OF ANY KIND,
 EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
-import BreadCrumbCom from '@/components/BreadCrumbCom';
 import { containerRouterPrefix, ResponseCode } from '@/common/constants';
-import { useHistory, Link } from 'inula-router';
-import { useCallback, useEffect, useState } from 'openinula';
-import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider } from 'antd';
-import { DownOutlined, UpOutlined, MoreOutlined } from '@ant-design/icons';
+import { useHistory } from 'inula-router';
+import { useEffect } from 'openinula';
+import { message, } from 'antd';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import AddYaml from '@/components/AddYaml';
+import { addJob } from '@/api/rayApi.js';
 export default function RayJobAddYaml() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
-  const oncancel = () => {
-
-  };
-  const getChildYaml = () => {
-
+  const [messageApi, contextHolder] = message.useMessage();
+  const creator = JSON.parse(localStorage.getItem('user')).name;
+  const history = useHistory();
+  const getJobChildYaml = async (isStart, yaml) => {
+    const appFormData = new FormData();
+    appFormData.append("config", yaml);
+    appFormData.append("createBy", creator);
+    appFormData.append("isStart", isStart);
+    try {
+      const res = await addJob(appFormData);
+      if (res.status === ResponseCode.OK) {
+        messageApi.success(`新建成功！`);
+        setTimeout(() => {
+          history.push('/RayJob');
+        }, 500);
+      }
+    } catch (e) {
+      messageApi.error(`新建失败！`);
+    }
   };
   useEffect(() => {
   }, [currentTheme]);
   return <div>
+    {contextHolder}
     <AddYaml
+      path={'/RayJob'}
       isShowBtn={true}
       ifEditCode={true}
       parentYaml={''}
-      getYaml={getChildYaml}
+      getYaml={getJobChildYaml}
       cancelFn={oncancel}
     />
   </div>;
