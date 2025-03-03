@@ -22,6 +22,8 @@ import raycluster from '@/assets/images/raycluster.png';
 import rayjob from '@/assets/images/rayjob.png';
 import rayservice from '@/assets/images/rayservice.png';
 import { getOverviewNum } from '@/api/rayApi.js';
+import { filterTimeValue } from '@/tools/utils';
+import dayjs from 'dayjs';
 export default function RayOverview() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const resourceColor = ['#43CBB8', '#4B8BEA', '#F9A975', '#B4A2FF', '#EB96F5'];
@@ -109,6 +111,8 @@ export default function RayOverview() {
       },
     ]
   );
+  const [startTime, setStartTime] = useState(dayjs());
+  const [endTime, setEndTime] = useState(dayjs().add(10, 'minute'));
   const getOverviewData = async () => {
     const res = await getOverviewNum();
     if (res.status === ResponseCode.OK) {
@@ -140,6 +144,10 @@ export default function RayOverview() {
       ])
     }
   };
+  const handleChangeTime = (e) => {
+    setStartTime(filterTimeValue(e)[0]);
+    setEndTime(filterTimeValue(e)[1]);
+  };
   useEffect(() => {
     getOverviewData();
   }, []);
@@ -150,7 +158,6 @@ export default function RayOverview() {
       { title: 'openFuyao Ray', path: `/RayOverview` },
       { title: '概览', path: `/` },
     ]} />
-    {/* <iframe src="https://www.google.cn/" width="1680" height="400"></iframe> */}
     <div className="overview_content">
       <div className="overview_top">
         <p className='overview_top_begin' onClick={() => setIsQuickstart(true)}>快速开始</p>
@@ -175,7 +182,7 @@ export default function RayOverview() {
         <div className="overview_echarts_top">
           <p className="overview_echarts_top_title">集群监控</p>
           <div>
-            <Select options={timePeriodOptions} style={{ minWidth: '144px', marginRight: '16px' }} />
+            <Select options={timePeriodOptions} onChange={handleChangeTime} defaultValue={'近十分钟'} style={{ minWidth: '144px', marginRight: '16px' }} />
             <a className="overview_echarts_top_link" href="" target='_blank' >View in Grafana</a>
           </div>
 
@@ -184,94 +191,68 @@ export default function RayOverview() {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>托管CPU</p>
-              <div className='overview_echart2_one_legend' onClick={() => setIsCpu1Legend(!isCpu1Legend)}>
-                <StockOutlined style={{ color: '#356ac4', fontSize: '18px' }} />
-                <span style={{ color: '#356ac4', fontSize: '14px' }} >图例</span>
-              </div>
-              <div className="overview_echart2_one_legend_Lists" style={{ display: isCpu1Legend ? 'block' : 'none' }}>
-                {cpuData1.map((item, index) => {
-                  return <div className='overview_echart2_one_legend_List'>
-                    <span className='legend_color' style={{ background: `${resourceColor[index]}` }}></span>
-                    <span className='legend_text'>{item}</span>
-                  </div>;
-                })}
-              </div>
             </div>
-            <OverviewEcharts overOption={cpu1Option} echartHeight={'314px'} style={{ width: '100%' }} />
+            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=45&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
-              <p>托管CPU</p>
-              <div className='overview_echart2_one_legend' onClick={() => setIsCpu1Legend(!isCpu1Legend)}>
-                <StockOutlined style={{ color: '#356ac4', fontSize: '18px' }} />
-                <span style={{ color: '#356ac4', fontSize: '14px' }} >图例</span>
-              </div>
-              <div className="overview_echart2_one_legend_Lists" style={{ display: isCpu1Legend ? 'block' : 'none' }}>
-                {cpuData1.map((item, index) => {
-                  return <div className='overview_echart2_one_legend_List'>
-                    <span className='legend_color' style={{ background: `${resourceColor[index]}` }}></span>
-                    <span className='legend_text'>{item}</span>
-                  </div>;
-                })}
-              </div>
+              <p>CPU使用率</p>
             </div>
-            <OverviewEcharts overOption={cpu1Option} echartHeight={'314px'} style={{ width: '100%' }} />
+            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=2&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+          </div>
+        </div>
+        <div className='overview_echart2'>
+          <div className='overview_echart2_one'>
+            <div className='overview_echart2_one_top'>
+              <p>托管内存</p>
+            </div>
+            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=46&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+          </div>
+          <div className='overview_echart2_one'>
+            <div className='overview_echart2_one_top'>
+              <p>内存使用率</p>
+            </div>
+            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=4&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
           </div>
         </div>
         <div className='overview_echart2 overview_echart3'>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
-              <p>托管CPU</p>
-              <div className='overview_echart2_one_legend' onClick={() => setIsCpu1Legend(!isCpu1Legend)}>
-                <StockOutlined style={{ color: '#356ac4', fontSize: '18px' }} />
-                <span style={{ color: '#356ac4', fontSize: '14px' }} >图例</span>
-              </div>
-              <div className="overview_echart2_one_legend_Lists" style={{ display: isCpu1Legend ? 'block' : 'none' }}>
-                {cpuData1.map((item, index) => {
-                  return <div className='overview_echart2_one_legend_List'>
-                    <span className='legend_color' style={{ background: `${resourceColor[index]}` }}></span>
-                    <span className='legend_text'>{item}</span>
-                  </div>;
-                })}
-              </div>
+              <p>托管GPU</p>
             </div>
-            <OverviewEcharts overOption={cpu1Option} echartHeight={'314px'} style={{ width: '100%' }} />
+            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=47&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
-              <p>托管CPU</p>
-              <div className='overview_echart2_one_legend' onClick={() => setIsCpu1Legend(!isCpu1Legend)}>
-                <StockOutlined style={{ color: '#356ac4', fontSize: '18px' }} />
-                <span style={{ color: '#356ac4', fontSize: '14px' }} >图例</span>
-              </div>
-              <div className="overview_echart2_one_legend_Lists" style={{ display: isCpu1Legend ? 'block' : 'none' }}>
-                {cpuData1.map((item, index) => {
-                  return <div className='overview_echart2_one_legend_List'>
-                    <span className='legend_color' style={{ background: `${resourceColor[index]}` }}></span>
-                    <span className='legend_text'>{item}</span>
-                  </div>;
-                })}
-              </div>
+              <p>GPU使用率</p>
             </div>
-            <OverviewEcharts overOption={cpu1Option} echartHeight={'314px'} style={{ width: '100%' }} />
+            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=8&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
-              <p>托管CPU</p>
-              <div className='overview_echart2_one_legend' onClick={() => setIsCpu1Legend(!isCpu1Legend)}>
-                <StockOutlined style={{ color: '#356ac4', fontSize: '18px' }} />
-                <span style={{ color: '#356ac4', fontSize: '14px' }} >图例</span>
-              </div>
-              <div className="overview_echart2_one_legend_Lists" style={{ display: isCpu1Legend ? 'block' : 'none' }}>
-                {cpuData1.map((item, index) => {
-                  return <div className='overview_echart2_one_legend_List'>
-                    <span className='legend_color' style={{ background: `${resourceColor[index]}` }}></span>
-                    <span className='legend_text'>{item}</span>
-                  </div>;
-                })}
-              </div>
+              <p>GRAM使用率</p>
             </div>
-            <OverviewEcharts overOption={cpu1Option} echartHeight={'314px'} style={{ width: '100%' }} />
+            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=18&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+          </div>
+        </div>
+        <div className='overview_echart2 overview_echart3'>
+          <div className='overview_echart2_one'>
+            <div className='overview_echart2_one_top'>
+              <p>托管NPU</p>
+            </div>
+            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=48&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+          </div>
+          <div className='overview_echart2_one'>
+            <div className='overview_echart2_one_top'>
+              <p>NPU使用率</p>
+            </div>
+            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=49&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+          </div>
+          <div className='overview_echart2_one'>
+            <div className='overview_echart2_one_top'>
+              <p>HBM使用率</p>
+            </div>
+            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=52&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
           </div>
         </div>
       </div>

@@ -24,7 +24,7 @@ import '@/styles/components/codeMirrorEditor.less';
 export default function RayAddForm() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const history = useHistory();
-  const creator = JSON.parse(localStorage.getItem('user')).name;
+  const creator = JSON.parse(localStorage.getItem('user')).name || '';
   const [messageApi, contextHolder] = message.useMessage();
   const [addServiceForm] = Form.useForm();
   const [isWorkCreate, setIsWorkCreate] = useState(false);

@@ -12,7 +12,7 @@
  *   See the Mulan PSL v2 for more details.
  */
 import jsYaml from 'js-yaml';
-
+import dayjs from 'dayjs';
 
 // 去重过滤value
 export function filterRepeatVolume(arr) {
@@ -153,4 +153,39 @@ export function workHeadConfigTh(data) {
     default: { }
   }
   return th;
+}
+
+export function filterTimeValue(data) {
+  let timeArr = [dayjs(), dayjs()];
+  switch (data) {
+    case '10m':
+      timeArr[1] = timeArr[1].add(10, 'm');
+      break;
+    case '30m':
+      timeArr[1] = timeArr[1].add(30, 'm');
+      break;
+    case '1h':
+      timeArr[1] = timeArr[1].add(1, 'h');
+      break;
+    case '3h':
+      timeArr[1] = timeArr[1].add(3, 'h');
+      break;
+    case '6h':
+      timeArr[1] = timeArr[1].add(6, 'h');
+      break;
+    case '1d':
+      timeArr[1] = timeArr[1].add(1, 'd');
+      break;
+    case '3d':
+      timeArr[1] = timeArr[1].add(3, 'd');
+      break;
+    case '7d':
+      timeArr[1] = timeArr[1].add(7, 'd');
+      break;
+    case '14d':
+      timeArr[1] = timeArr[1].add(14, 'd');
+      break;
+    default: { }
+  }
+  return timeArr;
 }

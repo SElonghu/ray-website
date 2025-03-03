@@ -17,7 +17,7 @@ import { addService } from '@/api/rayApi.js';
 export default function RayAddYaml() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [messageApi, contextHolder] = message.useMessage();
-  const creator = JSON.parse(localStorage.getItem('user')).name;
+  const creator = JSON.parse(localStorage.getItem('user')).name || '';
   const history = useHistory();
   const getServiceChildYaml = async (isStart, yaml) => {
     const appFormData = new FormData();

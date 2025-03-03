@@ -23,7 +23,7 @@ import { getJobList, deleteJobList, addJob, stopJobList, restartJobList } from '
 export default function RayJob() {
   const history = useHistory();
   const [jobForm] = Form.useForm();
-  const creator = JSON.parse(localStorage.getItem('user')).name;
+  const creator = JSON.parse(localStorage.getItem('user')).name || '';
   const [messageApi, contextHolder] = message.useMessage();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [isShowJobConfig, setIsShowJobConfig] = useState(false);
@@ -70,14 +70,26 @@ export default function RayJob() {
   };
   const rayJobColumns = [
     {
-      title: '服务名称',
+      title: 'Job名称',
       dataIndex: 'name',
       sorter: (a, b) => sorterFirstAlphabet(a.name, b.name),
       render: (_, record) => (
         <Space size="middle" >
-          <Link to={{ pathname: `/RayJob/detail`, state: { name: record.name, namespace: record.namespace, status: record.cluster_status_zhcn } }}>{record.name}</Link>
+          <Link to={{ pathname: `/RayJob/detail`, state: { name: record.name, namespace: record.namespace, status: record.cluster_status_zhcn } }}>{record.name || '-'}</Link>
         </Space>
       ),
+    },
+    {
+      title: 'Job ID',
+      dataIndex: 'job_id',
+      sorter: (a, b) => sorterFirstAlphabet(a.job_id, b.job_id),
+      render: (_, record) => record.job_id || '-',
+    },
+    {
+      title: '集群名称',
+      dataIndex: 'raycluster_name',
+      sorter: (a, b) => sorterFirstAlphabet(a.raycluster_name, b.name),
+      render: (_, record) => record.raycluster_name || '-',
     },
     {
       title: '状态',
@@ -141,7 +153,7 @@ export default function RayJob() {
             trigger="click"
             open={popOpenJob === record.key}
             onOpenChange={newOpen => newOpen ? setPopOpenJob(record.key) : setPopOpenJob('')}>
-            <MoreOutlined style={{ color: '#346ac4' }}  className={`common_antd_icon`} />
+            <MoreOutlined style={{ color: '#346ac4' }} className={`common_antd_icon`} />
           </Popover>
         </Space>
       ),
