@@ -1,0 +1,40 @@
+images:
+  core:
+    repository: harbor.openfuyao.com/openfuyao/ray-website
+    pullPolicy: Always
+  oauthProxy:
+    repository: harbor.openfuyao.com/openfuyao/oauth-proxy
+    tag: latest
+    pullPolicy: Always
+
+replicaCount: 1
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+namespace: vcjob
+
+service:
+  type: ClusterIP
+  port: 8080
+  nodePort: 30002
+  containerPort: 8080
+
+enableOAuth: true
+
+oauthProxy:
+  containerPort: 9093
+  client:
+    id: "oauth-proxy"
+    secret: "SECRETTS"
+  urls:
+    host: "/"
+    loginURI: "/oauth2/oauth/authorize"
+    redeemURI: "/oauth2/oauth/token"
+    rootPrefix: "/ray"
+
+backend:
+  ray: "http://openfuyao-rayservice-svc.vcjob.svc:12345"
+
+openFuyao: true
