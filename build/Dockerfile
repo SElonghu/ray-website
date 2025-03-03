@@ -19,6 +19,7 @@ FROM --platform=${BUILDPLATFORM} ${NODE_IMAGE} AS build
 
 WORKDIR /app
 
+RUN apk add --no-cache git
 COPY --link package.json ./
 RUN npm install
 
