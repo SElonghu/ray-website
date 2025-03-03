@@ -1,0 +1,16 @@
+apiVersion: v2
+name: ray-package
+description: >
+  A Helm chart that packages Ray Service and Ray Website as dependencies, providing a complete solution 
+  for managing and visualizing Ray workloads.
+dependencies:
+  - name: ray-service
+    version: 0.0.0-latest
+    repository: https://harbor.openfuyao.com/chartrepo/openfuyao
+  - name: ray-website
+    version: 0.0.0-latest
+    repository: https://harbor.openfuyao.com/chartrepo/openfuyao
+type: application
+version: 0.0.0-latest
+appVersion: latest
+keywords: ["openfuyao-extension"]
