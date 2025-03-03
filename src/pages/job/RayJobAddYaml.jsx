@@ -17,7 +17,7 @@ import { addJob } from '@/api/rayApi.js';
 export default function RayJobAddYaml() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [messageApi, contextHolder] = message.useMessage();
-  const creator = JSON.parse(localStorage.getItem('user')).name;
+  const creator = JSON.parse(localStorage.getItem('user')).name || '';
   const history = useHistory();
   const getJobChildYaml = async (isStart, yaml) => {
     const appFormData = new FormData();

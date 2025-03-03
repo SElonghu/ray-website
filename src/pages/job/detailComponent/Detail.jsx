@@ -150,10 +150,10 @@ export default function Detail() {
     try {
       const res = await getJobDetail(jobNameSpace, jobName);
       if (res.status === ResponseCode.OK) {
-        jobDetailInfo[0].value = res.data.data.job_id;
+        jobDetailInfo[0].value = res.data.data.job_id || '--';
         jobDetailInfo[1].value = res.data.data.name;
-        jobDetailInfo[2].value = res.data.data.raycluster_name;
-        jobDetailInfo[3].value = res.data.data.dashboard_address;
+        jobDetailInfo[2].value = res.data.data.raycluster_name || '--';
+        jobDetailInfo[3].value = res.data.data.dashboard_address || '--';
         jobDetailInfo[4].value = res.data.data.cluster_status_zhcn;
         jobDetailInfo[5].value = res.data.data.create_by;
         jobDetailInfo[6].value = res.data.data.update_time;
@@ -163,7 +163,7 @@ export default function Detail() {
         } else {
           jobDetailInfo[8].value = 'k8sJobMode';
         }
-        jobDetailInfo[9].value = res.data.data.entrypoint;
+        jobDetailInfo[9].value = res.data.data.entrypoint || '--';
         if (Object.prototype.hasOwnProperty.call(res.data.data, 'entrypointNumCpus') && res.data.data.entrypointNumCpus) {
           jobDetailInfo[10].value = res.data.data.submissionMode;
         } else {
@@ -283,7 +283,7 @@ export default function Detail() {
           </div>
         ))}
       </div>
-      <p className='detail_common_title3' style={{ fontSize: '14px' }}>程序入口资源:</p>
+      <p className='detail_common_title3' style={{ fontSize: '14px', display: entrypointResource.length > 0 ? 'block' : 'flex', }}>程序入口资源： <span style={{ display: entrypointResource.length > 0 ? 'none' : 'block', marginLeft: '52px' }}>--</span></p>
       <div className='detail_work_environment'>
         {entrypointResource.length > 0 ?
           entrypointResource.map(item => (
@@ -293,7 +293,7 @@ export default function Detail() {
               <p>{item.value}</p>
             </div>
           ))
-          : '--'}
+          : ''}
       </div>
     </div>
     <div className='detail_cluster detail_common_content'>

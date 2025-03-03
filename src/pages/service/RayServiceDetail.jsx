@@ -148,7 +148,7 @@ export default function RayServiceDetail() {
           </div>
         </div>
       </div>
-      <Tabs defaultActiveKey="3" items={serviceDetailTabItems} />
+      <Tabs defaultActiveKey="1" items={serviceDetailTabItems} />
     </div>
     <DeleteInfoModal
       title="删除RayService"

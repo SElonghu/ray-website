@@ -24,7 +24,7 @@ import '@/styles/components/codeMirrorEditor.less';
 export default function RayJobAddForm() {
   const history = useHistory();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
-  const creator = JSON.parse(localStorage.getItem('user')).name;
+  const creator = JSON.parse(localStorage.getItem('user')).name || '';
   const [messageApi, contextHolder] = message.useMessage();
   const [addJobForm] = Form.useForm();
   const [isJobWorkCreate, setIsJobWorkCreate] = useState(false);
