@@ -15,7 +15,7 @@ function commonApiPrefix() {
   const clusterStore = sessionStorage?.cluster;
   const clusterPrefix = clusterStore ? `/clusters/${clusterStore}` : '';
   let paramObj = {
-    commonUrl: `${clusterPrefix}/rest/v1`,
+    commonUrl: `${clusterPrefix}/rest/ray/rest/v1`,
   };
   return paramObj;
 }

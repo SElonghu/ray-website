@@ -75,10 +75,11 @@ export default {
     host: '0.0.0.0',
     port: 7777,
     proxy: {
-      '/rest': {
+      '/rest/ray/rest/v1': {
         target: 'http://192.168.100.144:30001',
         changeOrigin: true,
         secure: false,
+        rewrite: queryPath => queryPath.replace(/^\/rest\/ray\/rest\/v1/, '/rest/v1/'),
         configure: (proxy, options) => {
           proxy.on('proxyRes', (proxyRes, req, res) => {
             delete proxyRes.headers['Content-Security-Policy'];
