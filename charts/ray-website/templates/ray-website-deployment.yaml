@@ -14,20 +14,20 @@ spec:
       labels:
         app: ray-website
     spec:
-      {{ - if .Values.enableOAuth }}
+      {{- if .Values.enableOAuth }}
       serviceAccountName: ray-website
-      {{ - end }}
+      {{- end }}
       tolerations:
         - key: "node.openfuyao.com/ray"
           operator: "Exists"
           effect: "NoExecute"
       containers:
-        {{ - if .Values.enableOAuth }}
+        {{- if .Values.enableOAuth }}
         - name: oauth-proxy
           image: '{{ list . "oauthProxy" | include "helpers.image.name" }}'
-          imagePullPolicy: {{.Values.images.oauthProxy.pullPolicy}}
+          imagePullPolicy: {{ .Values.images.oauthProxy.pullPolicy }}
           ports:
-            - containerPort: {{.Values.oauthProxy.containerPort}}
+            - containerPort: {{ .Values.oauthProxy.containerPort }}
               name: proxy
           args:
             - --https-address=
@@ -43,7 +43,7 @@ spec:
             - --redeem-url={{ .Values.oauthProxy.urls.redeemURI }}
             - --root-prefix={{ .Values.oauthProxy.urls.rootPrefix }}
             - --cookie-httponly
-        {{ - end }}
+        {{- end }}
         - name: ray-website
           image: '{{ list . "core" | include "helpers.image.name" }}'
           imagePullPolicy: {{ .Values.images.core.pullPolicy }}
