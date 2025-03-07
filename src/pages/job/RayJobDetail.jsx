@@ -50,17 +50,17 @@ export default function RayJobDetail() {
     {
       key: '1',
       label: '详情',
-      children: <Detail />,
+      children: <Detail className='defaultRayJobDetail' />,
     },
     {
       key: '2',
       label: 'YAML',
-      children: <Yaml />,
+      children: <Yaml className='defaultRayJobDetail' />,
     },
     {
       key: '3',
       label: '日志',
-      children: <Log />,
+      children: <Log className='defaultRayJobDetail' />,
     },
   ];
   const handleJobDetailOperation = (open) => {
@@ -70,27 +70,39 @@ export default function RayJobDetail() {
   const handleRestartJobDetail = async () => {
     try {
       const res = await restartJobList(jobNameSpace, jobName);
-      if (res.status === ResponseCode.OK) {
+      if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${jobName}启动成功！`);
         setTimeout(() => {
           history.push('/RayJob');
         }, 500);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(`${jobName}启动失败,${msg}`);
       }
     } catch (error) {
-      messageApi.error(`${jobName}启动失败，原因：${error.response.data.msg}！`);
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`${jobName}启动失败,${msg}`);
     }
   };
   const handleStopJobDetail = async () => {
     try {
       const res = await stopJobList(jobNameSpace, jobName);
-      if (res.status === ResponseCode.OK) {
+      if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${jobName}终止成功！`);
         setTimeout(() => {
           history.push('/RayJob');
         }, 500);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(`${jobName}终止失败,${msg}`);
       }
     } catch (error) {
-      messageApi.error(`${jobName}终止失败，原因：${error.response.data.msg}！`);
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`${jobName}终止失败,${msg}`);
     }
   };
 
@@ -110,16 +122,22 @@ export default function RayJobDetail() {
   const deleteJobDetail = async () => {
     try {
       const res = await deleteJobList(jobNameSpace, jobName);
-      if (res.status === ResponseCode.OK) {
+      if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${jobName}删除成功！`);
         setTimeout(() => {
           history.push('/RayJob');
           setJobDetailDelModalOpen(false);
         }, 500);
         setIsJobDetailDelCheck(false);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(`${jobName}删除失败,${msg}`);
       }
     } catch (error) {
-      messageApi.error(`${jobName}删除失败，原因：${error.response.data.msg}！`);
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`${jobName}删除失败,${msg}`);
     }
   };
   useEffect(() => {
@@ -132,13 +150,14 @@ export default function RayJobDetail() {
     ]} />
     {contextHolder}
     <div>
-      <div className="service_detail_top">
+      <div className="service_detail_top defaultRayJobDetail">
         <div className="service_detail_top_title_btn">
-          <p className='service_detail_top_title'>{location.state.name}</p>
+          <p className='service_detail_top_title defaultRayJobDetail'>{location.state.name}</p>
           <div>
             <Dropdown
               menu={{ items }}
               open={isShowJobDetailOperation}
+              className='defaultRayJobDetail'
               onOpenChange={handleJobDetailOperation}
               placement="bottom"
             >
@@ -155,7 +174,7 @@ export default function RayJobDetail() {
       cancelFn={handleDelJobDetailCancel}
       content={[
         '删除RayJob后将无法恢复，请谨慎操作。',
-        `确定删除RayJob${jobName} 吗？`,
+        `确定删除RayJob下${jobName} 吗？`,
       ]}
       showCheck={true}
       isCheck={isJobDetailDelCheck}

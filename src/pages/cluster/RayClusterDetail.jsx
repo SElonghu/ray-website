@@ -50,17 +50,17 @@ export default function RayClusterDetail() {
     {
       key: '1',
       label: '详情',
-      children: <Detail />,
+      children: <Detail className='defaultRayClusterDetail' />,
     },
     {
       key: '2',
       label: 'YAML',
-      children: <Yaml />,
+      children: <Yaml className='defaultRayClusterDetail' />,
     },
     {
       key: '3',
       label: '日志',
-      children: <Log />,
+      children: <Log className='defaultRayClusterDetail' />,
     },
   ];
   const handleClusterDetailOperation = (open) => {
@@ -70,27 +70,39 @@ export default function RayClusterDetail() {
   const handleRestartClusterDetail = async () => {
     try {
       const res = await restartClusterList(clusterNameSpace, clusterName);
-      if (res.status === ResponseCode.OK) {
+      if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${clusterName}启动成功！`);
         setTimeout(() => {
           history.push('/RayCluster');
         }, 500);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
+        messageApi.error(`${clusterName}启动失败,${msg}`);
       }
     } catch (error) {
-      messageApi.error(`${clusterName}启动失败，原因：${error.response.data.msg}！`);
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`${clusterName}启动失败,${msg}`);
     }
   };
   const handleStopClusterDetail = async () => {
     try {
       const res = await stopClusterList(clusterNameSpace, clusterName);
-      if (res.status === ResponseCode.OK) {
+      if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${clusterName}终止成功！`);
         setTimeout(() => {
           history.push('/RayCluster');
         }, 500);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
+        messageApi.error(`${clusterName}终止失败,${msg}`);
       }
     } catch (error) {
-      messageApi.error(`${clusterName}终止失败，原因：${error.response.data.msg}！`);
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`${clusterName}终止失败,${msg}`);
     }
   };
 
@@ -110,16 +122,22 @@ export default function RayClusterDetail() {
   const deleteClusterDetail = async () => {
     try {
       const res = await deleteClusterList(clusterNameSpace, clusterName);
-      if (res.status === ResponseCode.OK) {
+      if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${clusterName}删除成功！`);
         setTimeout(() => {
           history.push('/RayCluster');
           setClusterDetailDelModalOpen(false);
         }, 500);
         setIsClusterDetailDelCheck(false);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
+        messageApi.error(`${clusterName}删除失败,${msg}`);
       }
     } catch (error) {
-      messageApi.error(`${clusterName}删除失败，原因：${error.response.data.msg}！`);
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`${clusterName}删除失败,${msg}`);
     }
   };
   useEffect(() => {
@@ -132,13 +150,14 @@ export default function RayClusterDetail() {
     ]} />
     {contextHolder}
     <div>
-      <div className="service_detail_top">
+      <div className="service_detail_top defaultRayClusterDetail">
         <div className="service_detail_top_title_btn">
-          <p className='service_detail_top_title'>{location.state.name}</p>
+          <p className='service_detail_top_title defaultRayClusterDetail'>{location.state.name}</p>
           <div>
             <Dropdown
               menu={{ items }}
               open={isShowClusterDetailOperation}
+              className='defaultRayClusterDetail'
               onOpenChange={handleClusterDetailOperation}
               placement="bottom"
             >
@@ -155,7 +174,7 @@ export default function RayClusterDetail() {
       cancelFn={handleDelClusterDetailCancel}
       content={[
         '删除RayCluster后将无法恢复，请谨慎操作。',
-        `确定删除RayCluster${clusterName} 吗？`,
+        `确定删除RayCluster下${clusterName} 吗？`,
       ]}
       showCheck={true}
       isCheck={isClusterDetailDelCheck}

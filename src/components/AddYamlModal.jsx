@@ -39,37 +39,37 @@ export default function AddYamlModal({
   const [messageApi, contextHolder] = message.useMessage();
   const [paramsYamlData, setParamsYamlData] = useState(parentYaml);
   const childCodeMirrorRef = createRef(null);
-  const handleChangeYaml = (yaml) => {
+  const handleChangeAddModalYaml = (yaml) => {
     setParamsYamlData(yaml);
   };
-  const exportYaml = () => {
+  const exportAddModalYaml = () => {
     exportYamlOutPut('Values', paramsYamlData);
     messageApi.success('导出成功');
   };
-  const handleCopyYaml = () => {
+  const handleCopyAddModalYaml = () => {
     copy(paramsYamlData);
     messageApi.success('复制成功！');
   };
-  const submitYaml = () => {
+  const submitAddModalYaml = () => {
     getYaml(paramsYamlData);
   };
   return <Modal getContainer={false} width={1200} height={720} closable={false} className={`modal_flex_addyaml ${currentTheme === 'dark' ? 'dark_box' : ''}`} open={open} title={''} onCancel={cancelFn} destroyOnClose
     footer={[
       <Fragment>
         <Button onClick={cancelFn} className='cancel_btn'>取消</Button>
-        <Button className='primary_btn' onClick={submitYaml}>确定</Button>
+        <Button className='primary_btn' onClick={submitAddModalYaml}>确定</Button>
       </Fragment>,
     ]}>
       {contextHolder}
     <div className='addYamlContent'>
       <p className='addYamlContentTitle'>YAML</p>
-      <div className='yaml_tools'>
-        <div className='tool_word_group deployExport' onClick={exportYaml}>
-          <ExportOutlined className='common_antd_icon primary_color' />
+      <div className='yaml_tools defaultAdd'>
+        <div className='tool_word_group deployExport' onClick={exportAddModalYaml}>
+          <ExportOutlined className='common_antd_icon primary_color defaultAdd' />
           <span>导出</span>
         </div>
-        <div className='tool_word_group deployCopy' onClick={handleCopyYaml}>
-          <CopyOutlined className='common_antd_icon primary_color' />
+        <div className='tool_word_group deployCopy' onClick={handleCopyAddModalYaml}>
+          <CopyOutlined className='common_antd_icon primary_color defaultAdd' />
           <span>复制</span>
         </div>
       </div>
@@ -77,7 +77,7 @@ export default function AddYamlModal({
     <CodeMirrorEditor
       className='addYamlCode'
       yamlData={paramsYamlData}
-      changeYaml={handleChangeYaml}
+      changeYaml={handleChangeAddModalYaml}
       ref={childCodeMirrorRef}
     />
   </Modal>;

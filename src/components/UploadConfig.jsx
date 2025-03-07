@@ -16,6 +16,7 @@ import CodeMirrorEditor from '@/components/CodeMirrorEditor';
 import { useState, createRef } from 'openinula';
 import fileimg from '@/assets/images/file.png';
 import { jsonToYaml, yamlTojson } from '@/tools/utils';
+import { useEffect } from 'react';
 /**
  * 
  * @param title 对话框标题
@@ -105,19 +106,17 @@ export default function UploadConfig({
         setIsShowCode(true);
         messageApi.success('YAML文件解析成功！');
       } catch (error) {
-        messageApi.error('解析YAML文件失败，请检查YAML格式！');
+        messageApi.error('解析YAML文件失败,请检查YAML格式！');
       }
     };
     reader.readAsText(file.originFileObj);
   };
-  const downloadSample = () => {
-    let link = document.createElement('a');
-    link.style.display = 'none';
-    link.href = `/assets/yaml/${downloadType}-sample.yaml`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  }
+  useEffect(() => {
+    if (!open) {
+      setParamsYamlData('');
+      setIsShowCode(false);
+    }
+  }, [open]);
   return <Modal width={800} getContainer={false} className={`modal_flex_uploadConfig ${currentTheme === 'dark' ? 'dark_box' : ''}`} open={open} title={title} onCancel={cancelFn} destroyOnClose
     footer={[
       <Fragment>

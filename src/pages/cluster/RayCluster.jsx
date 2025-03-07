@@ -32,7 +32,7 @@ export default function RayCluster() {
   const items = [
     {
       key: '1',
-      label: <div onClick={() => goAddConig()}>新建配置</div>,
+      label: <div onClick={() => goAddConig()}>创建配置</div>,
     },
     {
       key: '2',
@@ -104,14 +104,14 @@ export default function RayCluster() {
       render: (_, record) => (
         <div className='status_content'>
           <p className='status' style={{ background: filterClusterStatusValue(record.cluster_status_zhcn) }} />
-          <p >{record.cluster_status_zhcn || '-'}</p>
+          <p className='defaultRayCluster'>{record.cluster_status_zhcn || '-'}</p>
         </div>
       ),
     },
     {
       title: '集群IP',
-      dataIndex: 'cluster_ip',
       sorter: (a, b) => sorterFirstAlphabet(a.cluster_ip, b.cluster_ip),
+      dataIndex: 'cluster_ip',
       render: (_, record) => record.cluster_ip || '-',
     },
     {
@@ -136,27 +136,30 @@ export default function RayCluster() {
       sorter: (a, b) => sorterFirstAlphabet(a.create_by, b.create_by),
       onFilter: (value, record) => record.create_by.toLowerCase() === value.toLowerCase(),
       render: (_, record) => record.create_by || '-',
+      key: 'defaultRayCluster',
     },
     {
       title: '创建时间',
       dataIndex: 'create_time',
+      key: 'defaultRayCluster',
       sorter: (a, b) => sorterFirstAlphabet(a.create_time, b.create_time),
       render: (_, record) => record.create_time || '-',
     },
     {
       title: '更新时间',
+      key: 'defaultRayCluster',
       dataIndex: 'update_time',
       sorter: (a, b) => sorterFirstAlphabet(a.update_time, b.update_time),
       render: (_, record) => record.update_time || '-',
     },
     {
       title: '操作',
-      width: 120,
       key: 'handle',
       fixed: 'right',
+      width: 120,
       render: (_, record) => (
         <Space>
-          <Popover placement="bottom" getPopupContainer={() => document.getElementById('rayServiceTable')}
+          <Popover className="defaultRayCluster" placement="bottom" getPopupContainer={() => document.getElementById('rayServiceTable')}
             content={
               <div className="pop_modal">
                 <Button type="link" disabled={record.cluster_status_zhcn !== '失败' && record.cluster_status_zhcn !== '未运行'} onClick={() => handleStartCluster([record])}>启动</Button>
@@ -177,38 +180,47 @@ export default function RayCluster() {
   const getClusterTable = async (isChange = true) => {
     try {
       const res = await getClusterList();
-      if (res.status === ResponseCode.OK) {
-        let versionArr = [];
-        let versionOption = {};
-        let creatorArr = [];
-        let creatorOption = {};
-        let _data = res.data.data.items;
-        _data.map((item, index) => {
-          item.key = index;
-          if (!Object.keys(versionOption).includes(item.ray_version)) {
-            versionOption[item.ray_version] = item.ray_version;
-          }
-          if (!Object.keys(creatorOption).includes(item.create_by)) {
-            creatorOption[item.create_by] = item.create_by;
-          }
-        });
-        const versionKey = Object.keys(versionOption);
-        versionKey.forEach(item => {
-          versionArr.push({ text: item, value: versionOption[item] });
-        });
-        setFilterVersionList([...versionArr]);
-        const creatorKey = Object.keys(creatorOption);
-        creatorKey.forEach(item => {
-          creatorArr.push({ text: item, value: creatorOption[item] });
-        });
-        setFilterCreatorList([...creatorArr]);
-        setOriginalList(_data);
-        handleSearchRayCluster(_data, isChange); // 先搜索
+      if (res.data.code === ResponseCode.OK) {
+        if (res.data.data.items) {
+          let versionArr = [];
+          let versionOption = {};
+          let creatorArr = [];
+          let creatorOption = {};
+          let _data = res.data.data.items;
+          _data.map((item, index) => {
+            item.key = index;
+            if (!Object.keys(versionOption).includes(item.ray_version)) {
+              versionOption[item.ray_version] = item.ray_version;
+            }
+            if (!Object.keys(creatorOption).includes(item.create_by)) {
+              creatorOption[item.create_by] = item.create_by;
+            }
+          });
+          const versionKey = Object.keys(versionOption);
+          versionKey.forEach(item => {
+            versionArr.push({ text: item, value: versionOption[item] });
+          });
+          setFilterVersionList([...versionArr]);
+          const creatorKey = Object.keys(creatorOption);
+          creatorKey.forEach(item => {
+            creatorArr.push({ text: item, value: creatorOption[item] });
+          });
+          setFilterCreatorList([...creatorArr]);
+          setOriginalList(_data);
+          handleSearchRayCluster(_data, isChange); // 先搜索
+        }else{
+          setRayClusterTableData([]); // 数组为空
+        }
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(msg);
       }
-    } catch (e) {
-      if (e.response.data.code === ResponseCode.NotFound) {
-        setRayClusterTableData([]); // 数组为空
-      }
+    } catch (error) {
+      setRayClusterTableData([]); // 数组为空
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}:${error.response.data.data}` : `${error.response.data.msg}`;
+      messageApi.error(msg);
     }
   };
 
@@ -232,7 +244,7 @@ export default function RayCluster() {
     }
   };
   //终止、删除、启动后重置页面
-  const resetPage = () => {
+  const resetClusterPage = () => {
     setMultipleDeleteList([]);
     getClusterTable();
     setSelectedRowKeys();
@@ -241,74 +253,77 @@ export default function RayCluster() {
   };
 
   //启动接口
-  const handleStartCluster = (data) => {
-    if (data.length === 1) {
-      setSelectedRowKeys([]);
-    } else {
-      setSelectedRowKeys(selectedRowKeys);
-    }
-    let startNameList = [];
-    let startNamespaceList = [];
-    data.map(item => {
-      startNameList.push(item.name);
-      startNamespaceList.push(item.namespace);
+  const handleStartCluster = (clusterData) => {
+    let startClusterNameList = [];
+    let startClusterNamespaceList = [];
+    clusterData.map(item => {
+      startClusterNameList.push(item.name);
+      startClusterNamespaceList.push(item.namespace);
     })
-    setSelectClusterNameList(startNameList);
-    setSelectClusterNamespaceList(startNamespaceList);
-    const startList = []
-    startNameList.forEach((item, index) => {
-      startList.push(restartClusterList(selectClusterNamespaceList[index], item));
+    setSelectClusterNameList(startClusterNameList);
+    setSelectClusterNamespaceList(startClusterNamespaceList);
+    const jobStartList = []
+    startClusterNameList.forEach((item, index) => {
+      jobStartList.push(restartClusterList(startClusterNamespaceList[index], item));
       return item;
     });
-    Promise.allSettled([startList]).then(res => {
+    Promise.allSettled([jobStartList]).then(res => {
       res.forEach(res1 => {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${startNameList[index]}启动成功！`);
+              messageApi.success(`${startClusterNameList[index]}启动成功！`);
+            } else {
+              let msg = '';
+              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              messageApi.error(`${startClusterNameList[index]}启动失败，${msg}`);
             }
           }).catch((error) => {
-            messageApi.error(`${startNameList[index]}启动失败，原因：${error.response.data.msg}！`);
+            let msg = '';
+            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            messageApi.error(`${startClusterNameList[index]}启动失败，${msg}`);
           });
         })
       });
-      resetPage();
+      resetClusterPage();
     });
   };
 
   // 终止接口
-  const handleStopCluster = (data) => {
-    if (data.length === 1) {
-      setSelectedRowKeys([]);
-    } else {
-      setSelectedRowKeys(selectedRowKeys);
-    }
-    let stopNameList = [];
-    let stopNamespaceList = [];
-    data.map(item => {
-      stopNameList.push(item.name);
-      stopNamespaceList.push(item.namespace);
+  const handleStopCluster = (clusterData) => {
+    console.log(clusterData)
+    let stopClusterNameList = [];
+    let stopClusterNamespaceList = [];
+    clusterData.map(item => {
+      stopClusterNameList.push(item.name);
+      stopClusterNamespaceList.push(item.namespace);
     })
-    setSelectClusterNameList(stopNameList);
-    setSelectClusterNamespaceList(stopNamespaceList);
-    const stopList = []
-    stopNameList.forEach((item, index) => {
-      stopList.push(stopClusterList(selectClusterNamespaceList[index], item));
+    setSelectClusterNameList(stopClusterNameList);
+    setSelectClusterNamespaceList(stopClusterNamespaceList);
+    const clusterStopList = []
+    stopClusterNameList.forEach((item, index) => {
+      clusterStopList.push(stopClusterList(stopClusterNamespaceList[index], item));
       return item;
     });
-    Promise.allSettled([stopList]).then(res => {
+    Promise.allSettled([clusterStopList]).then(res => {
       res.forEach(res1 => {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${stopNameList[index]}终止成功！`);
+              messageApi.success(`${stopClusterNameList[index]}终止成功！`);
+            } else {
+              let msg = '';
+              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              messageApi.error(`${stopClusterNameList[index]}终止失败，${msg}`);
             }
           }).catch((error) => {
-            messageApi.error(`${stopNameList[index]}终止失败，原因：${error.response.data.msg}！`);
+            let msg = '';
+            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            messageApi.error(`${stopClusterNameList[index]}终止失败，${msg}`);
           });
         })
       });
-      resetPage();
+      resetClusterPage();
     });
   };
   // 取消删除
@@ -321,15 +336,10 @@ export default function RayCluster() {
     setIsClusterDelCheck(e.target.checked);
   };
   // 打开删除弹窗
-  const handleDeleteCluster = (data) => {
-    if (data.length === 1) {
-      setSelectedRowKeys([]);
-    } else {
-      setSelectedRowKeys(selectedRowKeys);
-    }
+  const handleDeleteCluster = (clusterData) => {
     let _deleteNameList = [];
     let _deleteNamespaceList = [];
-    data.map(item => {
+    clusterData.map(item => {
       _deleteNameList.push(item.name);
       _deleteNamespaceList.push(item.namespace);
     })
@@ -349,13 +359,19 @@ export default function RayCluster() {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
               messageApi.success(`${selectClusterNameList[index]}删除成功！`);
+            } else {
+              let msg = '';
+              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              messageApi.error(`${selectClusterNameList[index]}删除失败,${msg}`);
             }
           }).catch((error) => {
-            messageApi.error(`${selectClusterNameList[index]}删除失败，原因：${error.response.data.msg}！`);
+            let msg = '';
+            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            messageApi.error(`${selectClusterNameList[index]}删除失败，${msg}`);
           });
         })
       });
-      resetPage();
+      resetClusterPage();
       setTimeout(() => {
         setClusterDelModalOpen(false);
       }, 500);
@@ -386,15 +402,21 @@ export default function RayCluster() {
     appFormData.append("isStart", true);
     try {
       const res = await addCluster(appFormData);
-      if (res.status === ResponseCode.OK) {
-        messageApi.success(`新建成功！`);
+      if (res.data.code === ResponseCode.OK) {
+        messageApi.success(`创建成功！`);
         setTimeout(() => {
           setIsClusterUpload(false);
         }, 500);
         getClusterTable();
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(msg);
       }
     } catch (error) {
-      messageApi.error(`新建失败，原因：${error.response.data.msg}！`);
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`创建失败，${msg}`);
     }
   };
   useEffect(() => {
@@ -456,7 +478,7 @@ export default function RayCluster() {
       cancelFn={handleDelClusterCancel}
       content={[
         '删除RayCluster后将无法恢复，请谨慎操作。',
-        `确定删除RayCluster${selectClusterNameList[0]}${selectClusterNameList.length > 1 ? '等多条数据' : ''} 吗？`,
+        `确定删除RayCluster下${selectClusterNameList[0]}${selectClusterNameList.length > 1 ? '等多条数据' : ''} 吗？`,
       ]}
       showCheck={true}
       isCheck={isClusterDelCheck}

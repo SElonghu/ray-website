@@ -67,6 +67,10 @@ export const timePeriodOptions = [
 ];
 export const filterClusterStatusList = [
   {
+    text: '未知',
+    value: '未知',
+  },
+  {
     text: '运行中',
     value: '运行中',
   },
@@ -84,6 +88,10 @@ export const filterClusterStatusList = [
   },
 ]
 export const filterServiceStatusList = [
+  {
+    text: '未知',
+    value: '未知',
+  },
   {
     text: '运行中',
     value: '运行中',
@@ -106,6 +114,10 @@ export const filterServiceStatusList = [
   },
 ]
 export const filterJobStatusList = [
+  {
+    text: '未知',
+    value: '未知',
+  },
   {
     text: '初始化',
     value: '初始化',

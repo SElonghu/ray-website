@@ -54,18 +54,18 @@ export default function RayClusterAddForm() {
     handleSaveHeadTable,
     ...restProps
   }) => {
-    const [editing, setEditing] = useState(false);
-    const inputRef = useRef(null);
-    const selectRef = useRef(null);
+    const [clusterHeadEditing, setClusterHeadEditing] = useState(false);
+    const clusterHeadInputRef = useRef(null);
+    const clusterHeadSelectRef = useRef(null);
     const form = useContext(EditableContextHead);
     useEffect(() => {
-      if (editing) {
-        inputRef.current?.focus();
-        selectRef.current?.focus();
+      if (clusterHeadEditing) {
+        clusterHeadInputRef.current?.focus();
+        clusterHeadSelectRef.current?.focus();
       }
-    }, [editing]);
-    const toggleEdit = () => {
-      setEditing(!editing);
+    }, [clusterHeadEditing]);
+    const toggleEditClusterHead = () => {
+      setClusterHeadEditing(!clusterHeadEditing);
       form.setFieldsValue({
         [dataIndex]: record[dataIndex],
       });
@@ -73,7 +73,7 @@ export default function RayClusterAddForm() {
     const save = async () => {
       try {
         const values = await form.validateFields();
-        toggleEdit();
+        toggleEditClusterHead();
         handleSaveHeadTable({
           ...record,
           ...values,
@@ -84,15 +84,15 @@ export default function RayClusterAddForm() {
 
     let childNode = children;
     if (editable) {
-      childNode = editing ? (
+      childNode = clusterHeadEditing ? (
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
           rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : validateHead }]}
         >
-          {title !== 'NPU类型' ? <Input ref={inputRef} onBlur={save} /> :
+          {title !== 'NPU类型' ? <Input ref={clusterHeadInputRef} onBlur={save} /> :
             <Select
-              ref={selectRef}
+              ref={clusterHeadSelectRef}
               onBlur={save}
               style={{ width: 120 }}
               options={npuTypeOption}
@@ -101,11 +101,11 @@ export default function RayClusterAddForm() {
         </Form.Item>
       ) : (
         <div
-          className="editable-cell-value-wrap"
+          className="editable-cell-value-wrap defaultClusterHead"
           style={{
             paddingInlineEnd: 24,
           }}
-          onClick={toggleEdit}
+          onClick={toggleEditClusterHead}
         >
           {children}
         </div>
@@ -126,59 +126,67 @@ export default function RayClusterAddForm() {
     {
       key: '0',
       nodeType: 'head',
-      nodeConfigName: '--',
-      npu: '--',
       cpu: '--',
       memory: '--',
       maxCopy: '--',
       minCopy: '--',
+      nodeConfigName: '--',
+      npu: '--',
       npuType: '--',
     },
   ]);
   const defaultClusterHeadlTable = [
     {
       title: '节点类型',
+      key:'clusterHeadType',
       dataIndex: 'nodeType',
       render: (_, record) => record.nodeType || '--',
     },
     {
       title: '节点配置名称',
+      key:'clusterHeadName',
       dataIndex: 'nodeConfigName',
       editable: false,
       render: (_, record) => record.nodeConfigName || '--',
     },
     {
       title: 'NPU （卡）',
+      key:'clusterHeadNpu',
       dataIndex: 'npu',
       editable: true,
       render: (_, record) => record.npu || '--',
     },
     {
       title: 'CPU (Core)',
+      key:'clusterHeadCpu',
       dataIndex: 'cpu',
       editable: true,
       render: (_, record) => record.cpu || '--',
     },
     {
       title: '内存 (G)',
+      key:'clusterHeadMemory',
       dataIndex: 'memory',
       editable: true,
       render: (_, record) => record.memory || '--',
     },
     {
       title: '最大副本数',
+      key:'clusterHeadMaxCopy',
       dataIndex: 'maxCopy',
       editable: false,
       render: (_, record) => record.maxCopy || '--',
     },
     {
       title: '最小副本数',
+      key:'clusterHeadMinCopy',
       dataIndex: 'minCopy',
       editable: false,
       render: (_, record) => record.minCopy || '--',
     },
     {
       title: 'NPU类型',
+      key:'clusterHeadType',
       dataIndex: 'npuType',
       editable: true,
       render: (_, record) => record.npuType || '--',
@@ -237,17 +245,18 @@ export default function RayClusterAddForm() {
     handleSaveWorkTable,
     ...restProps
   }) => {
-    const [editing, setEditing] = useState(false);
-    const inputRef = useRef(null);
-    const selectRef = useRef(null);
+    const [clusterWorkEditing, setClusterWorkEditing] = useState(false);
+    const clusterWorkInputRef = useRef(null);
+    const clusterWorkSelectRef = useRef(null);
     const form = useContext(EditableContext);
     useEffect(() => {
-      if (editing) {
-        inputRef.current?.focus();
+      if (clusterWorkEditing) {
+        clusterWorkInputRef.current?.focus();
+        clusterWorkSelectRef.current?.focus();
       }
-    }, [editing]);
-    const toggleEdit = () => {
-      setEditing(!editing);
+    }, [clusterWorkEditing]);
+    const toggleEditClusterWork = () => {
+      setClusterWorkEditing(!clusterWorkEditing);
       form.setFieldsValue({
         [dataIndex]: record[dataIndex],
       });
@@ -255,7 +264,7 @@ export default function RayClusterAddForm() {
     const save = async () => {
       try {
         const values = await form.validateFields();
-        toggleEdit();
+        toggleEditClusterWork();
         handleSaveWorkTable({
           ...record,
           ...values,
@@ -266,15 +275,15 @@ export default function RayClusterAddForm() {
 
     let childNode = children;
     if (editable) {
-      childNode = editing ? (
+      childNode = clusterWorkEditing ? (
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
           rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : validateWork }]}
         >
-          {title !== 'NPU类型' ? <Input ref={inputRef} onPressEnter={save} onBlur={save} /> :
+          {title !== 'NPU类型' ? <Input ref={clusterWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
-              ref={selectRef}
+              ref={clusterWorkSelectRef}
               onBlur={save}
               style={{ width: 120 }}
               options={npuTypeOption}
@@ -283,11 +292,11 @@ export default function RayClusterAddForm() {
         </Form.Item>
       ) : (
         <div
-          className="editable-cell-value-wrap"
+          className="editable-cell-value-wrap defaultClusterWork"
           style={{
             paddingInlineEnd: 24,
           }}
-          onClick={toggleEdit}
+          onClick={toggleEditClusterWork}
         >
           {children}
         </div>
@@ -309,10 +318,10 @@ export default function RayClusterAddForm() {
       key: '0',
       nodeType: 'worker',
       nodeConfigName: '--',
-      npu: '--',
       cpu: '--',
       memory: '--',
       maxCopy: 8,
+      npu: '--',
       minCopy: 0,
       npuType: '--',
     },
@@ -325,47 +334,55 @@ export default function RayClusterAddForm() {
   const defaultClusterWorklTable = [
     {
       title: '节点类型',
+      key:'clusterWorkType',
       dataIndex: 'nodeType',
       render: (_, record) => record.nodeType || '--',
     },
     {
       title: '节点配置名称',
+      key:'clusterWorkName',
       dataIndex: 'nodeConfigName',
       editable: true,
       render: (_, record) => record.nodeConfigName || '--',
     },
     {
       title: 'NPU （卡）',
+      key:'clusterWorkNpu',
       dataIndex: 'npu',
       editable: true,
       render: (_, record) => record.npu || '--',
     },
     {
       title: 'CPU (Core)',
+      key:'clusterWorkCpu',
       dataIndex: 'cpu',
       editable: true,
       render: (_, record) => record.cpu || '--',
     },
     {
       title: '内存 (G)',
+      key:'clusterWorkMemory',
       dataIndex: 'memory',
       editable: true,
       render: (_, record) => record.memory || '--',
     },
     {
       title: '最大副本数',
+      key:'clusterWorkMaxCopy',
       dataIndex: 'maxCopy',
       editable: true,
       render: (_, record) => record.maxCopy || 8,
     },
     {
       title: '最小副本数',
+      key:'clusterWorkMinCopy',
       dataIndex: 'minCopy',
       editable: true,
       render: (_, record) => record.minCopy || 0,
     },
     {
       title: 'NPU类型',
+      key:'clusterWorkType',
       dataIndex: 'npuType',
       editable: true,
       render: (_, record) => record.npuType || '--',
@@ -386,11 +403,11 @@ export default function RayClusterAddForm() {
   const handleAddWorkTable = () => {
     const newData = {
       key: count,
+      memory: '--',
       nodeType: 'worker',
       nodeConfigName: '--',
       npu: '--',
       cpu: '--',
-      memory: '--',
       maxCopy: 8,
       minCopy: 0,
       npuType: '--',
@@ -422,9 +439,9 @@ export default function RayClusterAddForm() {
       ...col,
       onCell: (record) => ({
         record,
-        editable: col.editable,
         dataIndex: col.dataIndex,
         title: col.title,
+        editable: col.editable,
         handleSaveWorkTable,
       }),
     };
@@ -508,14 +525,20 @@ export default function RayClusterAddForm() {
     appFormData.append("isStart", data);
     try {
       const res = await addCluster(appFormData);
-      if (res.status === ResponseCode.OK) {
-        messageApi.success(`新建成功！`);
+      if (res.data.code === ResponseCode.OK) {
+        messageApi.success(`创建成功！`);
         setTimeout(() => {
           history.push('/RayCluster');
         }, 500);
+      }else{
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
+        messageApi.error(`创建失败,${msg}`);
       }
-    } catch (e) {
-      messageApi.error(`新建失败！原因：${e.response.data.msg}`);
+    } catch (error) {
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`创建失败,${msg}`);
     }
   };
   useEffect(() => {
@@ -607,40 +630,44 @@ export default function RayClusterAddForm() {
               rowClassName={() => 'editable-row'}
               bordered
               dataSource={clusterHeadTableData}
+              className='defaultClusterAddForm'
               columns={headColumns}
               pagination={false}
             />
           </Form.Item>
-          <Form.Item label="" name="check" valuePropName="checked">
+          <Form.Item className='defaultClusterAddForm' label="" name="check" valuePropName="checked">
             <Checkbox >允许头节点处理换工作负载</Checkbox>
           </Form.Item>
-          <div className='volumesContent' style={{ marginTop: '32px' }}>
+          <div className='volumesContent defaultClusterAddForm' style={{ marginTop: '32px' }}>
             <p>volumes</p>
             <p>volumeMounts</p>
           </div>
           <div className='rayAddForm_images'>
-            <Form.Item name="headVolumes" label="">
+            <Form.Item name="headVolumes defaultClusterAddForm" label="">
               <CodeMirror
                 value={headVolumesYaml}
                 extensions={[javascript()]}
+                className='defaultClusterAddForm'
                 onChange={(value, viewUpdate) => setHeadVolumesYaml(value)}
               />
             </Form.Item>
-            <Form.Item name="headVolumeMounts" label="">
+            <Form.Item name="headVolumeMounts defaultClusterAddForm" label="">
               <CodeMirror
                 value={headVolumeMountsYaml}
                 extensions={[javascript()]}
+                className='defaultClusterAddForm'
                 onChange={(value, viewUpdate) => setHeadVolumeMountsYaml(value)}
               />
             </Form.Item>
           </div>
-          <p className='rayAddForm_head_environment_title'>环境变量</p>
+          <p className='rayAddForm_head_environment_title defaultClusterAddForm'>环境变量</p>
           <Form.List name="headEnv">
             {(fields, { add, remove }) => (
               <>
                 {fields.map(({ key, name, ...restField }) => (
                   <Space
                     key={key}
+                    className='defaultClusterAddForm'
                     style={{
                       display: 'flex',
                     }}
@@ -649,6 +676,7 @@ export default function RayClusterAddForm() {
                     <Form.Item
                       {...restField}
                       name={[name, 'name']}
+                      className='defaultClusterAddForm'
                       rules={[
                         {
                           required: true,
@@ -662,6 +690,7 @@ export default function RayClusterAddForm() {
                     <Form.Item
                       {...restField}
                       name={[name, 'value']}
+                      className='defaultClusterAddForm'
                       rules={[
                         {
                           required: true,
@@ -669,13 +698,13 @@ export default function RayClusterAddForm() {
                         },
                       ]}
                     >
-                      <Input style={{ width: '320px' }} placeholder="请输入值" />
+                      <Input className='defaultClusterAddForm' style={{ width: '320px' }} placeholder="请输入值" />
                     </Form.Item>
-                    <DeleteOutlined style={{ color: '#346ac4' }} onClick={() => remove(name)} />
+                    <DeleteOutlined className='defaultClusterAddForm' style={{ color: '#346ac4' }} onClick={() => remove(name)} />
                   </Space>
                 ))}
                 <Form.Item>
-                  <p className='rayAddForm_head_environment' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
+                  <p className='rayAddForm_head_environment defaultClusterAddForm' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
                 </Form.Item>
               </>
             )}
@@ -693,18 +722,18 @@ export default function RayClusterAddForm() {
             pagination={true}
           />
           <Button
-            className='rayAddForm_work_add_button'
+            className='rayAddForm_work_add_button defaultClusterAddForm'
             onClick={handleAddWorkTable}
             type="dashed"
             icon={<PlusCircleOutlined />}
           >
             添加节点配置
           </Button>
-          <div className='volumesContent' style={{ marginTop: '32px' }}>
+          <div className='volumesContent defaultClusterAddForm' style={{ marginTop: '32px' }}>
             <p>volumes</p>
             <p>volumeMounts</p>
           </div>
-          <div className='rayAddForm_images'>
+          <div className='rayAddForm_images defaultClusterAddForm'>
             <Form.Item name="workVolumes" label="">
               <CodeMirror
                 value={workVolumesYaml}
@@ -712,7 +741,7 @@ export default function RayClusterAddForm() {
                 onChange={(value, viewUpdate) => setWorkVolumesYaml(value)}
               />
             </Form.Item>
-            <Form.Item name="workVolumeMounts" label="">
+            <Form.Item name="workVolumeMounts defaultClusterAddForm" label="">
               <CodeMirror
                 value={workVolumeMountsYaml}
                 extensions={[javascript()]}
@@ -720,13 +749,14 @@ export default function RayClusterAddForm() {
               />
             </Form.Item>
           </div>
-          <p className='rayAddForm_head_environment_title'>环境变量</p>
+          <p className='rayAddForm_head_environment_title defaultClusterAddForm'>环境变量</p>
           <Form.List name="workEnv">
             {(fields, { add, remove }) => (
               <>
                 {fields.map(({ key, name, ...restField }) => (
                   <Space
                     key={key}
+                    className='defaultClusterAddForm2'
                     style={{
                       display: 'flex',
                     }}
@@ -734,6 +764,7 @@ export default function RayClusterAddForm() {
                   >
                     <Form.Item
                       {...restField}
+                      className='defaultClusterAddForm2'
                       name={[name, 'name']}
                       rules={[
                         {
@@ -742,11 +773,12 @@ export default function RayClusterAddForm() {
                         },
                       ]}
                     >
-                      <Input style={{ width: '320px' }} placeholder="请输入名称" />
+                      <Input className='defaultClusterAddForm2' style={{ width: '320px' }} placeholder="请输入名称" />
                     </Form.Item>
                     <p className='list_equal'>=</p>
                     <Form.Item
                       {...restField}
+                      className='defaultClusterAddForm2'
                       name={[name, 'value']}
                       rules={[
                         {
@@ -755,13 +787,13 @@ export default function RayClusterAddForm() {
                         },
                       ]}
                     >
-                      <Input style={{ width: '320px' }} placeholder="请输入值" />
+                      <Input className='defaultClusterAddForm2' style={{ width: '320px' }} placeholder="请输入值" />
                     </Form.Item>
-                    <DeleteOutlined style={{ color: '#346ac4' }} onClick={() => remove(name)} />
+                    <DeleteOutlined className='defaultClusterAddForm2' style={{ color: '#346ac4' }} onClick={() => remove(name)} />
                   </Space>
                 ))}
                 <Form.Item>
-                  <p className='rayAddForm_head_environment' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
+                  <p className='rayAddForm_head_environment defaultClusterAddForm2' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
                 </Form.Item>
               </>
             )}
