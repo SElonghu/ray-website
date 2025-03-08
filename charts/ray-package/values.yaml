@@ -1,0 +1,5 @@
+ray-service:
+  grafana:
+    grafana.ini:
+      server:
+        domain: 192.168.100.47
