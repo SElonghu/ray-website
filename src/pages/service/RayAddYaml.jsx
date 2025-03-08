@@ -26,14 +26,20 @@ export default function RayAddYaml() {
     appFormData.append("isStart", isStart);
     try {
       const res = await addService(appFormData);
-      if (res.status === ResponseCode.OK) {
-        messageApi.success(`新建成功！`);
+      if (res.data.code === ResponseCode.OK) {
+        messageApi.success(`Service表单创建成功！`);
         setTimeout(() => {
           history.push('/RayService');
         }, 500);
+      }else{
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(`Service表单创建失败,${msg}`);
       }
-    } catch (e) {
-      messageApi.error(`新建失败！`);
+    } catch (error) {
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`Service表单创建失败,${msg}`);
     }
   };
   useEffect(() => {
@@ -45,6 +51,7 @@ export default function RayAddYaml() {
       isShowBtn={true}
       ifEditCode={true}
       parentYaml={''}
+      yamlName={'RayService'}
       getYaml={getServiceChildYaml}
       cancelFn={oncancel}
     />

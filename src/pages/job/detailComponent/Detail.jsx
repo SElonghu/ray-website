@@ -44,46 +44,54 @@ export default function Detail() {
   const detailHeadConfigColumns = [
     {
       title: '节点类型',
+      name: 'jobDetailType',
       dataIndex: 'type',
       key: 'type',
     },
     {
       title: '节点配置名称',
+      name: 'jobDetailName',
       dataIndex: 'name',
       key: 'name',
     },
     {
       title: 'NPU (卡)',
+      name: 'jobDetailNpu',
       dataIndex: 'npu',
       key: 'npu',
       render: (_, record) => record.npu !== '' ? record.npu : '--',
     },
     {
       title: 'CPU (Core)',
+      name: 'jobDetailCpu',
       dataIndex: 'cpu',
       key: 'cpu',
       render: (_, record) => record.cpu || '--',
     },
     {
       title: '内存 (G)',
+      name: 'jobDetailMemory',
       dataIndex: 'memory',
       key: 'memory',
       render: (_, record) => record.memory || '--',
     },
     {
       title: '最大副本数',
+      name: 'jobDetailMaxCopy',
       dataIndex: 'maxCopy',
       key: 'maxCopy',
       render: (_, record) => record.maxCopy || '--',
     },
     {
       title: '最小副本数',
+      name: 'jobDetailMinCopy',
       dataIndex: 'minCopy',
       key: 'minCopy',
       render: (_, record) => record.minCopy || '--',
     },
     {
       title: 'NPU类型',
+      name: 'jobDetailType',
       dataIndex: 'npuType',
       key: 'npuType',
       render: (_, record) => record.npuType || '--',
@@ -149,7 +157,7 @@ export default function Detail() {
     ];
     try {
       const res = await getJobDetail(jobNameSpace, jobName);
-      if (res.status === ResponseCode.OK) {
+      if (res.data.code === ResponseCode.OK) {
         jobDetailInfo[0].value = res.data.data.job_id || '--';
         jobDetailInfo[1].value = res.data.data.name;
         jobDetailInfo[2].value = res.data.data.raycluster_name || '--';
@@ -200,19 +208,19 @@ export default function Detail() {
           setIsHasJobHeadEnv(true);
         }
         setJobHeadEnv(isHasHeadenv ? headGroupSpec.template.spec.containers[0].resources.env : []);
-        let headTableSourece = [];
+        let jobHeadTableSource = [];
         const headLimitsKeys = Object.keys(headGroupSpec.template.spec.containers[0].resources.limits);
         const headNpuKeyArr = headLimitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
-        headTableSourece.push(
+        jobHeadTableSource.push(
           {
             type: 'head',
             name: headGroupSpec.template.spec.containers[0].name,
             npu: Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0].resources.limits, 'npu') ? headGroupSpec.template.spec.containers[0].resources.limits.npu : '',
-            cpu: headGroupSpec.template.spec.containers[0].resources.limits.cpu,
-            memory: headGroupSpec.template.spec.containers[0].resources.limits.memory,
             maxCopy: headGroupSpec.maxReplicas,
             minCopy: headGroupSpec.minReplicas,
             npuType: headNpuKeyArr.length ? headGroupSpec.template.spec.containers[0].resources.limits[headNpuKeyArr[0]] : '',
+            cpu: headGroupSpec.template.spec.containers[0].resources.limits.cpu,
+            memory: headGroupSpec.template.spec.containers[0].resources.limits.memory,
           }
         )
         let workEnvData = [];
@@ -247,17 +255,19 @@ export default function Detail() {
         if (workEnvData.length > 0) {
           setIsHasJobWorkEnv(true);
         }
-        setJobHeadTableData(headTableSourece);
+        setJobHeadTableData(jobHeadTableSource);
         setJobWorkTableData(workTableSourece);
         setJobWorkEnv(filterRepeatVolume(workEnvData));
         setIsGetJobDetail(true);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
+        messageApi.error(`获取${jobName}详情失败,${msg}`);
       }
     } catch (error) {
-      if (error.response.status === ResponseCode.Forbidden) {
-        messageApi.error('操作失败，当前用户没有操作权限，请联系管理员添加权限!');
-      } else {
-        messageApi.error(`获取${clusterName}详情失败！`);
-      }
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`获取${jobName}详情失败,${msg}`);
     }
   };
   useEffect(() => {

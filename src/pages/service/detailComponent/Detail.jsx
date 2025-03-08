@@ -44,47 +44,55 @@ export default function Detail() {
   const detailHeadConfigColumns = [
     {
       title: '节点类型',
+      name: 'serviceDetailType',
       dataIndex: 'type',
       key: 'type',
     },
     {
       title: '节点配置名称',
+      name: 'serviceDetailName',
       dataIndex: 'name',
       key: 'name',
       render: (_, record) => record.name !== '' ? record.name : '--',
     },
     {
       title: 'NPU (卡)',
+      name: 'serviceDetailNpu',
       dataIndex: 'npu',
       key: 'npu',
       render: (_, record) => record.npu !== '' ? record.npu : '--',
     },
     {
       title: 'CPU (Core)',
+      name: 'serviceDetailCpu',
       dataIndex: 'cpu',
       key: 'cpu',
       render: (_, record) => record.cpu || '--',
     },
     {
       title: '内存 (G)',
+      name: 'serviceDetailMemory',
       dataIndex: 'memory',
       key: 'memory',
       render: (_, record) => record.memory || '--',
     },
     {
       title: '最大副本数',
+      name: 'serviceDetailMaxCopy',
       dataIndex: 'maxCopy',
       key: 'maxCopy',
       render: (_, record) => record.maxCopy || '--',
     },
     {
       title: '最小副本数',
+      name: 'serviceDetailMinCopy',
       dataIndex: 'minCopy',
       key: 'minCopy',
       render: (_, record) => record.minCopy || '--',
     },
     {
       title: 'NPU类型',
+      name: 'serviceDetailType',
       dataIndex: 'npuType',
       key: 'npuType',
       render: (_, record) => record.npuType || '--',
@@ -125,7 +133,7 @@ export default function Detail() {
     ];
     try {
       const res = await getServiceDetail(serviceNameSpace, serviceName);
-      if (res.status === ResponseCode.OK) {
+      if (res.data.code === ResponseCode.OK) {
         detailInfo[0].value = res.data.data.name;
         detailInfo[1].value = res.data.data.cluster_status_zhcn;
         detailInfo[2].value = res.data.data.dashboard_address;
@@ -181,11 +189,11 @@ export default function Detail() {
             {
               type: 'worker',
               name: item.template.spec.containers[0].name,
-              npu: Object.prototype.hasOwnProperty.call(item.template.spec.containers[0].resources.limits, 'npu') ? item.template.spec.containers[0].resources.limits.npu : '',
               cpu: item.template.spec.containers[0].resources.limits.cpu,
               memory: item.template.spec.containers[0].resources.limits.memory,
               maxCopy: item.maxReplicas,
               minCopy: item.minReplicas,
+              npu: Object.prototype.hasOwnProperty.call(item.template.spec.containers[0].resources.limits, 'npu') ? item.template.spec.containers[0].resources.limits.npu : '',
               npuType: npuKeyArr.length ? item.template.spec.containers[0].resources.limits[npuKeyArr[0]] : '',
             }
           )
@@ -201,13 +209,15 @@ export default function Detail() {
         setServiceWorkEnv(filterRepeatVolume(serviceWorkEnvData));
         setServiceHeadTableData(serviceHeadTableSource);
         setIsGetDetail(true);
+      }else{
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(`${serviceName}获取失败,${msg}`);
       }
     } catch (error) {
-      if (error.response.status === ResponseCode.Forbidden) {
-        messageApi.error('操作失败，当前用户没有操作权限，请联系管理员添加权限!');
-      } else {
-        messageApi.error(`获取${clusterName}详情失败！`);
-      }
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`${serviceName}获取失败,${msg}`);
     }
   }
   useEffect(() => {

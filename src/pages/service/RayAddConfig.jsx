@@ -26,12 +26,12 @@ export default function RayAddConfig() {
     <BreadCrumbCom className="create_bread" items={[
       { title: 'Ray', path: `/` },
       { title: 'RayService', path: `/RayService` },
-      { title: '新建配置', path: `/addConfig` },
+      { title: '创建配置', path: `/addConfig` },
     ]} />
     <div className='rayServiceAdd'>
       <Radio.Group onChange={handleModeChange} value={mode} >
-        <Radio.Button value="form">表单新建</Radio.Button>
-        <Radio.Button value="yaml">YAML新建</Radio.Button>
+        <Radio.Button value="form">表单创建</Radio.Button>
+        <Radio.Button value="yaml">YAML创建</Radio.Button>
       </Radio.Group>
       {mode === 'form' ? <RayAddForm /> : <RayAddYaml />}
     </div>

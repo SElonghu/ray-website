@@ -31,7 +31,7 @@ export default function RayService() {
   const items = [
     {
       key: '1',
-      label: <div onClick={() => goAddConig()}>新建配置</div>,
+      label: <div onClick={() => goAddConig()}>创建配置</div>,
     },
     {
       key: '2',
@@ -90,13 +90,13 @@ export default function RayService() {
       render: (_, record) => (
         <div className='status_content'>
           <p className='status' style={{ background: filterServiceStatusValue(record.cluster_status_zhcn) }} />
-          <p >{record.cluster_status_zhcn || '-'}</p>
+          <p className='defaultRayService'>{record.cluster_status_zhcn || '-'}</p>
         </div>
       ),
     },
     {
-      title: '集群IP',
       dataIndex: 'cluster_ip',
+      title: '集群IP',
       sorter: (a, b) => sorterFirstAlphabet(a.cluster_ip, b.cluster_ip),
       render: (_, record) => record.cluster_ip || '-',
     },
@@ -110,27 +110,30 @@ export default function RayService() {
       sorter: (a, b) => sorterFirstAlphabet(a.create_by, b.create_by),
       onFilter: (value, record) => record.create_by.toLowerCase() === value.toLowerCase(),
       render: (_, record) => record.create_by || '-',
+      key: 'defaultRayService',
     },
     {
       title: '创建时间',
       dataIndex: 'create_time',
       sorter: (a, b) => sorterFirstAlphabet(a.create_time, b.create_time),
       render: (_, record) => record.create_time || '-',
+      key: 'defaultRayService',
     },
     {
       title: '更新时间',
       dataIndex: 'update_time',
       sorter: (a, b) => sorterFirstAlphabet(a.update_time, b.update_time),
       render: (_, record) => record.update_time || '-',
+      key: 'defaultRayService',
     },
     {
-      title: '操作',
       width: 120,
       key: 'handle',
+      title: '操作',
       fixed: 'right',
       render: (_, record) => (
         <Space>
-          <Popover placement="bottom" getPopupContainer={() => document.getElementById('rayServiceTable')}
+          <Popover className='defaultRayService' placement="bottom" getPopupContainer={() => document.getElementById('rayServiceTable')}
             content={
               <div className="pop_modal">
                 <Button type="link" disabled={record.cluster_status_zhcn !== '失败' && record.cluster_status_zhcn !== '未运行'} onClick={() => handleStartService([record])}>启动</Button>
@@ -141,7 +144,7 @@ export default function RayService() {
             trigger="click"
             open={popOpenService === record.key}
             onOpenChange={newOpen => newOpen ? setPopOpenService(record.key) : setPopOpenService('')}>
-            <MoreOutlined style={{ color: '#346ac4' }}  className={`common_antd_icon`} />
+            <MoreOutlined style={{ color: '#346ac4' }} className={`common_antd_icon`} />
           </Popover>
         </Space>
       ),
@@ -151,28 +154,37 @@ export default function RayService() {
   const getServiceTable = async (isChange = true) => {
     try {
       const res = await getServiceList();
-      if (res.status === ResponseCode.OK && res.data.data.items) {
-        let creatorArr = [];
-        let creatorOption = {};
-        let _data = res.data.data.items;
-        _data.map((item, index) => {
-          item.key = index;
-          if (!Object.keys(creatorOption).includes(item.create_by)) {
-            creatorOption[item.create_by] = item.create_by;
-          }
-        });
-        const creatorKey = Object.keys(creatorOption);
-        creatorKey.forEach(item => {
-          creatorArr.push({ text: item, value: creatorOption[item] });
-        });
-        setFilterCreatorServiceList([...creatorArr]);
-        setOriginalServiceList(_data);
-        handleSearchRayService(_data, isChange); // 先搜索
+      if (res.data.code === ResponseCode.OK) {
+        if (res.data.data.items) {
+          let creatorArr = [];
+          let creatorOption = {};
+          let _data = res.data.data.items;
+          _data.map((item, index) => {
+            item.key = index;
+            if (!Object.keys(creatorOption).includes(item.create_by)) {
+              creatorOption[item.create_by] = item.create_by;
+            }
+          });
+          const creatorKey = Object.keys(creatorOption);
+          creatorKey.forEach(item => {
+            creatorArr.push({ text: item, value: creatorOption[item] });
+          });
+          setFilterCreatorServiceList([...creatorArr]);
+          setOriginalServiceList(_data);
+          handleSearchRayService(_data, isChange); // 先搜索
+        }else{
+          setRayServiceTableData([]); // 数组为空
+        }
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(`获取RayService列表失败,${msg}`);
       }
-    } catch (e) {
-      if (e.response.data.code === ResponseCode.NotFound) {
-        setRayServiceTableData([]); // 数组为空
-      }
+    } catch (error) {
+      setRayServiceTableData([]); // 数组为空
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`获取RayService列表失败,${msg}`);
     }
   };
 
@@ -196,7 +208,7 @@ export default function RayService() {
     }
   };
   //终止、删除、启动后重置页面
-  const resetPage = () => {
+  const resetServicePage = () => {
     setMultipleServiceDeleteList([]);
     getServiceTable();
     setSelectedRowKeys();
@@ -205,74 +217,76 @@ export default function RayService() {
   };
 
   //启动接口
-  const handleStartService = (data) => {
-    if (data.length === 1) {
-      setSelectedRowKeys([]);
-    } else {
-      setSelectedRowKeys(selectedRowKeys);
-    }
-    let startNameList = [];
-    let startNamespaceList = [];
-    data.map(item => {
-      startNameList.push(item.name);
-      startNamespaceList.push(item.namespace);
+  const handleStartService = (serviceData) => {
+    let startServiceNameList = [];
+    let startServiceNamespaceList = [];
+    serviceData.map(item => {
+      startServiceNameList.push(item.name);
+      startServiceNamespaceList.push(item.namespace);
     });
-    setSelectServiceNameList(startNameList);
-    setSelectServiceNamespaceList(startNamespaceList);
-    const startList = [];
-    startNameList.forEach((item, index) => {
-      startList.push(restartServiceList(selectServiceNamespaceList[index], item));
+    setSelectServiceNameList(startServiceNameList);
+    setSelectServiceNamespaceList(startServiceNamespaceList);
+    const serviceStartList = [];
+    startServiceNameList.forEach((item, index) => {
+      serviceStartList.push(restartServiceList(startServiceNamespaceList[index], item));
       return item;
     });
-    Promise.allSettled([startList]).then(res => {
+    Promise.allSettled([serviceStartList]).then(res => {
       res.forEach(res1 => {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${startNameList[index]}启动成功！`);
+              messageApi.success(`${startServiceNameList[index]}启动成功！`);
+            } else {
+              let msg = '';
+              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              messageApi.error(`${startServiceNameList[index]}启动失败,${msg}`);
             }
           }).catch((error) => {
-            messageApi.error(`${startNameList[index]}启动失败，原因：${error.response.data.msg}！`);
+            let msg = '';
+            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            messageApi.error(`${startServiceNameList[index]}启动失败,${msg}`);
           });
         })
       });
-      resetPage();
+      resetServicePage();
     });
   };
 
   // 终止接口
-  const handleStopService = (data) => {
-    if (data.length === 1) {
-      setSelectedRowKeys([]);
-    } else {
-      setSelectedRowKeys(selectedRowKeys);
-    }
-    let stopNameList = [];
-    let stopNamespaceList = [];
-    data.map(item => {
-      stopNameList.push(item.name);
-      stopNamespaceList.push(item.namespace);
+  const handleStopService = (serviceData) => {
+    let stopServiceNameList = [];
+    let stopServiceNamespaceList = [];
+    serviceData.map(item => {
+      stopServiceNameList.push(item.name);
+      stopServiceNamespaceList.push(item.namespace);
     })
-    setSelectServiceNameList(stopNameList);
-    setSelectServiceNamespaceList(stopNamespaceList);
-    const stopList = [];
-    stopNameList.forEach((item, index) => {
-      stopList.push(stopServiceList(selectServiceNamespaceList[index], item));
+    setSelectServiceNameList(stopServiceNameList);
+    setSelectServiceNamespaceList(stopServiceNamespaceList);
+    const serviceStopList = [];
+    stopServiceNameList.forEach((item, index) => {
+      serviceStopList.push(stopServiceList(stopServiceNamespaceList[index], item));
       return item;
     });
-    Promise.allSettled([stopList]).then(res => {
+    Promise.allSettled([serviceStopList]).then(res => {
       res.forEach(res1 => {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${stopNameList[index]}终止成功！`);
+              messageApi.success(`${stopServiceNameList[index]}终止成功！`);
+            } else {
+              let msg = '';
+              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              messageApi.error(`${stopServiceNameList[index]}终止失败,${msg}`);
             }
           }).catch((error) => {
-            messageApi.error(`${stopNameList[index]}终止失败，原因：${error.response.data.msg}！`);
+            let msg = '';
+            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            messageApi.error(`${stopServiceNameList[index]}终止失败,${msg}`);
           });
         })
       });
-      resetPage();
+      resetServicePage();
     });
   };
   // 取消删除
@@ -285,15 +299,10 @@ export default function RayService() {
     setIsServiceDelCheck(e.target.checked);
   };
   // 打开删除弹窗
-  const handleDeleteService = (data) => {
-    if (data.length === 1) {
-      setSelectedRowKeys([]);
-    } else {
-      setSelectedRowKeys(selectedRowKeys);
-    }
+  const handleDeleteService = (jobData) => {
     let _deleteNameList = [];
     let _deleteNamespaceList = [];
-    data.map(item => {
+    jobData.map(item => {
       _deleteNameList.push(item.name);
       _deleteNamespaceList.push(item.namespace);
     })
@@ -313,13 +322,19 @@ export default function RayService() {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
               messageApi.success(`${selectServiceNameList[index]}删除成功！`);
+            } else {
+              let msg = '';
+              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              messageApi.error(`${selectServiceNameList[index]}删除失败,${msg}`);
             }
           }).catch((error) => {
-            messageApi.error(`${selectServiceNameList[index]}删除失败，原因：${error.response.data.msg}！`);
+            let msg = '';
+            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            messageApi.error(`${selectServiceNameList[index]}删除失败，${msg}！`);
           });
         })
       });
-      resetPage();
+      resetServicePage();
       setTimeout(() => {
         setServiceDelModalOpen(false);
       }, 500);
@@ -350,15 +365,21 @@ export default function RayService() {
     appFormData.append("isStart", true);
     try {
       const res = await addService(appFormData);
-      if (res.status === ResponseCode.OK) {
-        messageApi.success(`新建成功！`);
+      if (res.data.code === ResponseCode.OK) {
+        messageApi.success(`创建成功！`);
         setTimeout(() => {
           setIsServiceUpload(false);
         }, 500);
         getServiceTable();
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(`创建失败,${msg}`);
       }
     } catch (error) {
-      messageApi.error(`新建失败，原因：${error.response.data.msg}！`);
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`创建失败，${msg}！`);
     }
   };
   useEffect(() => {
@@ -420,7 +441,7 @@ export default function RayService() {
       cancelFn={handleDelServiceCancel}
       content={[
         '删除RayService后将无法恢复，请谨慎操作。',
-        `确定删除RayService${selectServiceNameList[0]}${selectServiceNameList.length > 1 ? '等多条数据' : ''} 吗？`,
+        `确定删除RayService下${selectServiceNameList[0]}${selectServiceNameList.length > 1 ? '等多条数据' : ''} 吗？`,
       ]}
       showCheck={true}
       isCheck={isServiceDelCheck}
