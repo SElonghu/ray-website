@@ -31,7 +31,7 @@ export default function RayJob() {
   const items = [
     {
       key: '1',
-      label: <div onClick={() => goAddConig()}>新建配置</div>,
+      label: <div onClick={() => goAddConig()}>创建配置</div>,
     },
     {
       key: '2',
@@ -101,7 +101,7 @@ export default function RayJob() {
       onFilter: (value, record) => record.cluster_status_zhcn.toLowerCase() === value.toLowerCase(),
       render: (_, record) => (
         <div className='status_content'>
-          <p className='status' style={{ background: filterJobStatusValue(record.cluster_status_zhcn) }} />
+          <p className='status defaultRayJob' style={{ background: filterJobStatusValue(record.cluster_status_zhcn) }} />
           <p >{record.cluster_status_zhcn || '-'}</p>
         </div>
       ),
@@ -122,27 +122,30 @@ export default function RayJob() {
       sorter: (a, b) => sorterFirstAlphabet(a.create_by, b.create_by),
       onFilter: (value, record) => record.create_by.toLowerCase() === value.toLowerCase(),
       render: (_, record) => record.create_by || '-',
+      key: 'defultRayJob',
     },
     {
       title: '创建时间',
       dataIndex: 'create_time',
       sorter: (a, b) => sorterFirstAlphabet(a.create_time, b.create_time),
+      key: 'defultRayJob',
       render: (_, record) => record.create_time || '-',
     },
     {
       title: '更新时间',
       dataIndex: 'update_time',
       sorter: (a, b) => sorterFirstAlphabet(a.update_time, b.update_time),
+      key: 'defultRayJob',
       render: (_, record) => record.update_time || '-',
     },
     {
       title: '操作',
-      width: 120,
       key: 'handle',
+      width: 120,
       fixed: 'right',
       render: (_, record) => (
         <Space>
-          <Popover placement="bottom" getPopupContainer={() => document.getElementById('rayJobTable')}
+          <Popover className='defultRayJob' placement="bottom" getPopupContainer={() => document.getElementById('rayJobTable')}
             content={
               <div className="pop_modal">
                 <Button type="link" disabled={record.cluster_status_zhcn !== '失败' && record.cluster_status_zhcn !== '未运行'} onClick={() => handleStartJob([record])}>启动</Button>
@@ -163,28 +166,37 @@ export default function RayJob() {
   const getJobTable = async (isChange = true) => {
     try {
       const res = await getJobList();
-      if (res.status === ResponseCode.OK) {
-        let creatorArr = [];
-        let creatorOption = {};
-        let _data = res.data.data.items;
-        _data.map((item, index) => {
-          item.key = index;
-          if (!Object.keys(creatorOption).includes(item.create_by)) {
-            creatorOption[item.create_by] = item.create_by;
-          }
-        });
-        const creatorKey = Object.keys(creatorOption);
-        creatorKey.forEach(item => {
-          creatorArr.push({ text: item, value: creatorOption[item] });
-        });
-        setFilterCreatorJobList([...creatorArr]);
-        setOriginalJobList(_data);
-        handleSearchRayJob(_data, isChange); // 先搜索
+      if (res.data.code === ResponseCode.OK) {
+        if (res.data.data.items) {
+          let creatorArr = [];
+          let creatorOption = {};
+          let _data = res.data.data.items;
+          _data.map((item, index) => {
+            item.key = index;
+            if (!Object.keys(creatorOption).includes(item.create_by)) {
+              creatorOption[item.create_by] = item.create_by;
+            }
+          });
+          const creatorKey = Object.keys(creatorOption);
+          creatorKey.forEach(item => {
+            creatorArr.push({ text: item, value: creatorOption[item] });
+          });
+          setFilterCreatorJobList([...creatorArr]);
+          setOriginalJobList(_data);
+          handleSearchRayJob(_data, isChange); // 先搜索
+        } else {
+          setRayJobTableData([]); // 数组为空
+        }
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
+        messageApi.error(`获取RayJob列表失败,${msg}`);
       }
-    } catch (e) {
-      if (e.response.data.code === ResponseCode.NotFound) {
-        setRayJobTableData([]); // 数组为空
-      }
+    } catch (error) {
+      setRayJobTableData([]); // 数组为空
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`获取RayJob列表失败,${msg}`);
     }
   };
 
@@ -208,7 +220,7 @@ export default function RayJob() {
     }
   };
   //终止、删除、启动后重置页面
-  const resetPage = () => {
+  const resetJobPage = () => {
     setMultipleJobDeleteList([]);
     getJobTable();
     setSelectedRowKeys();
@@ -217,74 +229,76 @@ export default function RayJob() {
   };
 
   //启动接口
-  const handleStartJob = (data) => {
-    if (data.length === 1) {
-      setSelectedRowKeys([]);
-    } else {
-      setSelectedRowKeys(selectedRowKeys);
-    }
-    let startNameList = [];
-    let startNamespaceList = [];
-    data.map(item => {
-      startNameList.push(item.name);
-      startNamespaceList.push(item.namespace);
+  const handleStartJob = (jobData) => {
+    let startJobNameList = [];
+    let startJobNamespaceList = [];
+    jobData.map(item => {
+      startJobNameList.push(item.name);
+      startJobNamespaceList.push(item.namespace);
     });
-    setSelectJobNameList(startNameList);
-    setSelectJobNamespaceList(startNamespaceList);
-    const startList = [];
-    startNameList.forEach((item, index) => {
-      startList.push(restartJobList(selectJobNamespaceList[index], item));
+    setSelectJobNameList(startJobNameList);
+    setSelectJobNamespaceList(startJobNamespaceList);
+    const jobStartList = [];
+    startJobNameList.forEach((item, index) => {
+      jobStartList.push(restartJobList(startJobNamespaceList[index], item));
       return item;
     });
-    Promise.allSettled([startList]).then(res => {
+    Promise.allSettled([jobStartList]).then(res => {
       res.forEach(res1 => {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${startNameList[index]}启动成功！`);
+              messageApi.success(`${startJobNameList[index]}启动成功！`);
+            } else {
+              let msg = '';
+              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              messageApi.error(`${startJobNameList[index]}启动失败，${msg}`);
             }
           }).catch((error) => {
-            messageApi.error(`${startNameList[index]}启动失败，原因：${error.response.data.msg}！`);
+            let msg = '';
+            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            messageApi.error(`${startJobNameList[index]}启动失败，${msg}`);
           });
         })
       });
-      resetPage();
+      resetJobPage();
     });
   };
 
   // 终止接口
-  const handleStopJob = (data) => {
-    if (data.length === 1) {
-      setSelectedRowKeys([]);
-    } else {
-      setSelectedRowKeys(selectedRowKeys);
-    }
-    let stopNameList = [];
-    let stopNamespaceList = [];
-    data.map(item => {
-      stopNameList.push(item.name);
-      stopNamespaceList.push(item.namespace);
+  const handleStopJob = (jobData) => {
+    let stopJobNameList = [];
+    let stopJobNamespaceList = [];
+    jobData.map(item => {
+      stopJobNameList.push(item.name);
+      stopJobNamespaceList.push(item.namespace);
     })
-    setSelectJobNameList(stopNameList);
-    setSelectJobNamespaceList(stopNamespaceList);
-    const stopList = [];
-    stopNameList.forEach((item, index) => {
-      stopList.push(stopJobList(selectJobNamespaceList[index], item));
+    setSelectJobNameList(stopJobNameList);
+    setSelectJobNamespaceList(stopJobNamespaceList);
+    const jobStopList = [];
+    stopJobNameList.forEach((item, index) => {
+      jobStopList.push(stopJobList(stopJobNamespaceList[index], item));
       return item;
     });
-    Promise.allSettled([stopList]).then(res => {
+    Promise.allSettled([jobStopList]).then(res => {
       res.forEach(res1 => {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${stopNameList[index]}终止成功！`);
+              messageApi.success(`${stopJobNameList[index]}终止成功！`);
+            } else {
+              let msg = '';
+              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              messageApi.error(`${stopJobNameList[index]}终止失败，${msg}`);
             }
           }).catch((error) => {
-            messageApi.error(`${stopNameList[index]}终止失败，原因：${error.response.data.msg}！`);
+            let msg = '';
+            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            messageApi.error(`${stopJobNameList[index]}终止失败，${msg}`);
           });
         })
       });
-      resetPage();
+      resetJobPage();
     });
   };
   // 取消删除
@@ -297,15 +311,10 @@ export default function RayJob() {
     setIsJobDelCheck(e.target.checked);
   };
   // 打开删除弹窗
-  const handleDeleteJob = (data) => {
-    if (data.length === 1) {
-      setSelectedRowKeys([]);
-    } else {
-      setSelectedRowKeys(selectedRowKeys);
-    }
+  const handleDeleteJob = (jobData) => {
     let _deleteNameList = [];
     let _deleteNamespaceList = [];
-    data.map(item => {
+    jobData.map(item => {
       _deleteNameList.push(item.name);
       _deleteNamespaceList.push(item.namespace);
     })
@@ -325,13 +334,19 @@ export default function RayJob() {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
               messageApi.success(`${selectJobNameList[index]}删除成功！`);
+            } else {
+              let msg = '';
+              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              messageApi.error(`${selectJobNameList[index]}删除失败，${msg}`);
             }
           }).catch((error) => {
-            messageApi.error(`${selectJobNameList[index]}删除失败，原因：${error.response.data.msg}！`);
+            let msg = '';
+            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            messageApi.error(`${selectJobNameList[index]}删除失败,${msg}`);
           });
         })
       });
-      resetPage();
+      resetJobPage();
       setTimeout(() => {
         setJobDelModalOpen(false);
       }, 500);
@@ -362,15 +377,21 @@ export default function RayJob() {
     appFormData.append("isStart", true);
     try {
       const res = await addJob(appFormData);
-      if (res.status === ResponseCode.OK) {
-        messageApi.success(`新建成功！`);
+      if (res.data.code === ResponseCode.OK) {
+        messageApi.success(`创建成功！`);
         setTimeout(() => {
           setIsJobUpload(false);
         }, 500);
         getJobTable();
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(`创建失败，${msg}`);
       }
     } catch (error) {
-      messageApi.error(`新建失败，原因：${error.response.data.msg}！`);
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`创建失败,${msg}`);
     }
   };
   useEffect(() => {
@@ -432,7 +453,7 @@ export default function RayJob() {
       cancelFn={handleDelJobCancel}
       content={[
         '删除RayJob后将无法恢复，请谨慎操作。',
-        `确定删除RayJob${selectJobNameList[0]}${selectJobNameList.length > 1 ? '等多条数据' : ''} 吗？`,
+        `确定删除RayJob下${selectJobNameList[0]}${selectJobNameList.length > 1 ? '等多条数据' : ''} 吗？`,
       ]}
       showCheck={true}
       isCheck={isJobDelCheck}

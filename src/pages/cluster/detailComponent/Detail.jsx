@@ -43,46 +43,54 @@ export default function Detail() {
   const detailHeadConfigColumns = [
     {
       title: '节点类型',
+      name: 'clusterDetailType',
       dataIndex: 'type',
       key: 'type',
     },
     {
       title: '节点配置名称',
+      name: 'clusterDetailName',
       dataIndex: 'name',
       key: 'name',
     },
     {
       title: 'NPU (卡)',
+      name: 'clusterDetailNpu',
       dataIndex: 'npu',
       key: 'npu',
       render: (_, record) => record.npu !== '' ? record.npu : '--',
     },
     {
       title: 'CPU (Core)',
+      name: 'clusterDetailCpu',
       dataIndex: 'cpu',
       key: 'cpu',
       render: (_, record) => record.cpu || '--',
     },
     {
       title: '内存 (G)',
+      name: 'clusterDetailMemory',
       dataIndex: 'memory',
       key: 'memory',
       render: (_, record) => record.memory || '--',
     },
     {
       title: '最大副本数',
+      name: 'clusterDetailMaxCopy',
       dataIndex: 'maxCopy',
       key: 'maxCopy',
       render: (_, record) => record.maxCopy || '--',
     },
     {
       title: '最小副本数',
+      name: 'clusterDetailMinCopy',
       dataIndex: 'minCopy',
       key: 'minCopy',
       render: (_, record) => record.minCopy || '--',
     },
     {
       title: 'NPU类型',
+      name: 'clusterDetailType',
       dataIndex: 'npuType',
       key: 'npuType',
       render: (_, record) => record.npuType || '--',
@@ -138,7 +146,7 @@ export default function Detail() {
     ];
     try {
       const res = await getClusterDetail(clusterNameSpace, clusterName);
-      if (res.status === ResponseCode.OK) {
+      if (res.data.code === ResponseCode.OK) {
         detailInfo[0].value = res.data.data.name;
         detailInfo[1].value = res.data.data.ray_version;
         detailInfo[2].value = res.data.data.cluster_status_zhcn;
@@ -166,10 +174,10 @@ export default function Detail() {
           setIsHasClusterHeadEnv(true);
         }
         setClusterHeadEnv(isHasHeadenv ? headGroupSpec.template.spec.containers[0].resources.env : []);
-        let headTableSourece = [];
+        let clusterHeadTableSource = [];
         const headLimitsKeys = Object.keys(headGroupSpec.template.spec.containers[0].resources.limits);
         const headNpuKeyArr = headLimitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
-        headTableSourece.push(
+        clusterHeadTableSource.push(
           {
             type: 'head',
             name: headGroupSpec.template.spec.containers[0].name,
@@ -213,17 +221,19 @@ export default function Detail() {
         if (workEnvData.length > 0) {
           setIsHasServiceWorkEnv(true);
         }
-        setClusterHeadTableData(headTableSourece);
+        setClusterHeadTableData(clusterHeadTableSource);
         setClusterWorkTableData(workTableSourece);
         setClusterWorkEnv(filterRepeatVolume(workEnvData));
         setIsGetClusterDetail(true);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
+        messageApi.error(msg);
       }
     } catch (error) {
-      if (error.response.status === ResponseCode.Forbidden) {
-        messageApi.error('操作失败，当前用户没有操作权限，请联系管理员添加权限!');
-      } else {
-        messageApi.error(`获取${clusterName}详情失败！`);
-      }
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`获取${clusterName}详情失败,${msg}`);
     }
   };
   useEffect(() => {

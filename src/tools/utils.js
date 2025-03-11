@@ -49,8 +49,8 @@ export function jsonToYaml(text) {
   try {
     let jsonObj = JSON.parse(text);
     yaml = jsYaml.dump(jsonObj);
-  } catch (e) {
-    const str = `json转yaml失败，详细信息为:${e}`;
+  } catch (error) {
+    const str = `json转yaml失败,详细信息为:${e}`;
   }
   return yaml;
 }
@@ -62,6 +62,9 @@ export function yamlTojson(text) {
 export function filterClusterStatusValue(data) {
   let background = '';
   switch (data) {
+    case '未知':
+      background = '#89939b';
+      break;
     case '运行中':
       background = '#09aa71';
       break;
@@ -81,6 +84,9 @@ export function filterClusterStatusValue(data) {
 export function filterServiceStatusValue(data) {
   let background = '';
   switch (data) {
+    case '未知':
+      background = '#89939b';
+      break;
     case '运行中':
       background = '#09aa71';
       break;
@@ -103,6 +109,9 @@ export function filterServiceStatusValue(data) {
 export function filterJobStatusValue(data) {
   let background = '';
   switch (data) {
+    case '未知':
+      background = '#89939b';
+      break;
     case '运行中':
       background = '#09aa71';
       break;

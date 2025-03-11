@@ -55,18 +55,18 @@ export default function RayAddForm() {
     handleSaveHeadTable,
     ...restProps
   }) => {
-    const [editing, setEditing] = useState(false);
-    const selectRef = useRef(null);
-    const inputRef = useRef(null);
+    const [serviceHeadEditing, setServiceHeadEditing] = useState(false);
+    const serviceHeadSelectRef = useRef(null);
+    const serviceHeadInputRef = useRef(null);
     const form = useContext(EditableContextHeadService);
     useEffect(() => {
-      if (editing) {
-        inputRef.current?.focus();
-        selectRef.current?.focus();
+      if (serviceHeadEditing) {
+        serviceHeadInputRef.current?.focus();
+        serviceHeadSelectRef.current?.focus();
       }
-    }, [editing]);
-    const toggleEdit = () => {
-      setEditing(!editing);
+    }, [serviceHeadEditing]);
+    const toggleEditServiceHead = () => {
+      setServiceHeadEditing(!serviceHeadEditing);
       form.setFieldsValue({
         [dataIndex]: record[dataIndex],
       });
@@ -74,7 +74,7 @@ export default function RayAddForm() {
     const save = async () => {
       try {
         const values = await form.validateFields();
-        toggleEdit();
+        toggleEditServiceHead();
         handleSaveHeadTable({
           ...record,
           ...values,
@@ -84,15 +84,15 @@ export default function RayAddForm() {
     };
     let childNode = children;
     if (editable) {
-      childNode = editing ? (
+      childNode = serviceHeadEditing ? (
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
           rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : validateHeadService }]}
         >
-          {title !== 'NPU类型' ? <Input ref={inputRef} onBlur={save} /> :
+          {title !== 'NPU类型' ? <Input ref={serviceHeadInputRef} onBlur={save} /> :
             <Select
-              ref={selectRef}
+              ref={serviceHeadSelectRef}
               onBlur={save}
               style={{ width: 120 }}
               options={npuTypeOption}
@@ -101,11 +101,11 @@ export default function RayAddForm() {
         </Form.Item>
       ) : (
         <div
-          className="editable-cell-value-wrap"
+          className="editable-cell-value-wrap defaultServiceHead"
           style={{
             paddingInlineEnd: 24,
           }}
-          onClick={toggleEdit}
+          onClick={toggleEditServiceHead}
         >
           {children}
         </div>
@@ -126,58 +126,66 @@ export default function RayAddForm() {
       key: '0',
       nodeType: 'head',
       nodeConfigName: '--',
-      npu: '--',
-      cpu: '--',
       memory: '--',
       maxCopy: '--',
       minCopy: '--',
       npuType: '--',
+      npu: '--',
+      cpu: '--',
     },
   ]);
   const defaultServiceHeadlTable = [
     {
       title: '节点类型',
+      key: 'serviceHeadType',
       dataIndex: 'nodeType',
       render: (_, record) => record.nodeType || '--',
     },
     {
       title: '节点配置名称',
+      key: 'serviceHeadName',
       dataIndex: 'nodeConfigName',
       editable: false,
       render: (_, record) => record.nodeConfigName || '--',
     },
     {
       title: 'NPU （卡）',
+      key: 'serviceHeadNpu',
       dataIndex: 'npu',
       editable: true,
       render: (_, record) => record.npu || '--',
     },
     {
       title: 'CPU (Core)',
+      key: 'serviceHeadCpu',
       dataIndex: 'cpu',
       editable: true,
       render: (_, record) => record.cpu || '--',
     },
     {
       title: '内存 (G)',
+      key: 'serviceHeadMemory',
       dataIndex: 'memory',
       editable: true,
       render: (_, record) => record.memory || '--',
     },
     {
       title: '最大副本数',
+      key: 'serviceHeadMaxCopy',
       dataIndex: 'maxCopy',
       editable: false,
       render: (_, record) => record.maxCopy || '--',
     },
     {
       title: '最小副本数',
+      key: 'serviceHeadMinCopy',
       dataIndex: 'minCopy',
       editable: false,
       render: (_, record) => record.minCopy || '--',
     },
     {
       title: 'NPU类型',
+      key: 'serviceHeadType',
       dataIndex: 'npuType',
       editable: true,
       render: (_, record) => record.npuType || '--',
@@ -237,17 +245,18 @@ export default function RayAddForm() {
     handleSaveWorkTable,
     ...restProps
   }) => {
-    const [editing, setEditing] = useState(false);
-    const inputRef = useRef(null);
-    const selectRef = useRef(null);
+    const [serviceWorkEditing, setServiceWorkEditing] = useState(false);
+    const serviceWorkInputRef = useRef(null);
+    const serviceWokrSelectRef = useRef(null);
     const form = useContext(EditableWorkContextService);
     useEffect(() => {
-      if (editing) {
-        inputRef.current?.focus();
+      if (serviceWorkEditing) {
+        serviceWorkInputRef.current?.focus();
+        serviceWokrSelectRef.current?.focus();
       }
-    }, [editing]);
-    const toggleEdit = () => {
-      setEditing(!editing);
+    }, [serviceWorkEditing]);
+    const toggleEditServiceWork = () => {
+      setServiceWorkEditing(!serviceWorkEditing);
       form.setFieldsValue({
         [dataIndex]: record[dataIndex],
       });
@@ -255,7 +264,7 @@ export default function RayAddForm() {
     const save = async () => {
       try {
         const values = await form.validateFields();
-        toggleEdit();
+        toggleEditServiceWork();
         handleSaveWorkTable({
           ...record,
           ...values,
@@ -266,15 +275,15 @@ export default function RayAddForm() {
 
     let childNode = children;
     if (editable) {
-      childNode = editing ? (
+      childNode = serviceWorkEditing ? (
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
           rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : validateWorkService }]}
         >
-          {title !== 'NPU类型' ? <Input ref={inputRef} onPressEnter={save} onBlur={save} /> :
+          {title !== 'NPU类型' ? <Input ref={serviceWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
-              ref={selectRef}
+              ref={serviceWokrSelectRef}
               onBlur={save}
               style={{ width: 120 }}
               options={npuTypeOption}
@@ -283,11 +292,11 @@ export default function RayAddForm() {
         </Form.Item>
       ) : (
         <div
-          className="editable-cell-value-wrap"
+          className="editable-cell-value-wrap defaultServiceWork"
           style={{
             paddingInlineEnd: 24,
           }}
-          onClick={toggleEdit}
+          onClick={toggleEditServiceWork}
         >
           {children}
         </div>
@@ -309,11 +318,11 @@ export default function RayAddForm() {
       key: '0',
       nodeType: 'worker',
       nodeConfigName: '--',
+      maxCopy: 8,
+      minCopy: 0,
       npu: '--',
       cpu: '--',
       memory: '--',
-      maxCopy: 8,
-      minCopy: 0,
       npuType: '--',
     },
   ]);
@@ -325,47 +334,55 @@ export default function RayAddForm() {
   const defaultServiceWorklTable = [
     {
       title: '节点类型',
+      key: 'serviceWorkType',
       dataIndex: 'nodeType',
       render: (_, record) => record.nodeType || '--',
     },
     {
       title: '节点配置名称',
+      key: 'serviceWorkName',
       dataIndex: 'nodeConfigName',
       editable: true,
       render: (_, record) => record.nodeConfigName || '--',
     },
     {
       title: 'NPU （卡）',
+      key: 'serviceWorkNpu',
       dataIndex: 'npu',
       editable: true,
       render: (_, record) => record.npu || '--',
     },
     {
       title: 'CPU (Core)',
+      key: 'serviceWorkCpu',
       dataIndex: 'cpu',
       editable: true,
       render: (_, record) => record.cpu || '--',
     },
     {
       title: '内存 (G)',
+      key: 'serviceWorkMemory',
       dataIndex: 'memory',
       editable: true,
       render: (_, record) => record.memory || '--',
     },
     {
       title: '最大副本数',
+      key: 'serviceWorkMaxCopy',
       dataIndex: 'maxCopy',
       editable: true,
       render: (_, record) => record.maxCopy || 8,
     },
     {
       title: '最小副本数',
+      key: 'serviceWorkMinCopy',
       dataIndex: 'minCopy',
       editable: true,
       render: (_, record) => record.minCopy || 0,
     },
     {
       title: 'NPU类型',
+      key: 'serviceWorkType',
       dataIndex: 'npuType',
       editable: true,
       render: (_, record) => record.npuType || '--',
@@ -388,11 +405,11 @@ export default function RayAddForm() {
       key: count,
       nodeType: 'worker',
       nodeConfigName: '--',
-      npu: '--',
       cpu: '--',
       memory: '--',
       maxCopy: 8,
       minCopy: 0,
+      npu: '--',
       npuType: '--',
     };
     setServiceWorkTableData([...serviceWorkTableData, newData]);
@@ -423,8 +440,8 @@ export default function RayAddForm() {
       onCell: (record) => ({
         record,
         editable: col.editable,
-        dataIndex: col.dataIndex,
         title: col.title,
+        dataIndex: col.dataIndex,
         handleSaveWorkTable,
       }),
     };
@@ -510,14 +527,20 @@ export default function RayAddForm() {
     appFormData.append("isStart", data);
     try {
       const res = await addService(appFormData);
-      if (res.status === ResponseCode.OK) {
-        messageApi.success(`新建成功！`);
+      if (res.data.code === ResponseCode.OK) {
+        messageApi.success(`创建成功！`);
         setTimeout(() => {
           history.push('/RayService');
         }, 500);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(`创建失败,${msg}`);
       }
-    } catch (e) {
-      messageApi.error(`新建失败！原因：${e.response.data.msg}`);
+    } catch (error) {
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`创建失败,${msg}`);
     }
   };
   useEffect(() => {
@@ -615,39 +638,42 @@ export default function RayAddForm() {
               bordered
               dataSource={serviceHeadTableData}
               columns={headColumnsService}
+              className='defaultServiceAddForm'
               pagination={false}
             />
           </Form.Item>
-          <Form.Item label="" name="check" valuePropName="checked">
+          <Form.Item className='defaultServiceAddForm' label="" name="check" valuePropName="checked">
             <Checkbox >允许头节点处理换工作负载</Checkbox>
           </Form.Item>
-          <div className='volumesContent' style={{ marginTop: '32px' }}>
+          <div className='volumesContent defaultServiceAddForm' style={{ marginTop: '32px' }}>
             <p>volumes</p>
             <p>volumeMounts</p>
           </div>
           <div className='rayAddForm_images'>
-            <Form.Item name="headVolumes" label="">
+            <Form.Item name="headVolumes defaultServiceAddForm" label="">
               <CodeMirror
                 value={headVolumesYaml}
                 extensions={[javascript()]}
                 onChange={(value, viewUpdate) => setHeadVolumesYaml(value)}
               />
             </Form.Item>
-            <Form.Item name="headVolumeMounts" label="">
+            <Form.Item name="headVolumeMounts defaultServiceAddForm" label="">
               <CodeMirror
                 value={headVolumeMountsYaml}
                 extensions={[javascript()]}
+                className='defaultServiceAddForm'
                 onChange={(value, viewUpdate) => setHeadVolumeMountsYaml(value)}
               />
             </Form.Item>
           </div>
-          <p className='rayAddForm_head_environment_title'>环境变量</p>
+          <p className='rayAddForm_head_environment_title defaultServiceAddForm'>环境变量</p>
           <Form.List name="headEnvService">
             {(fields, { add, remove }) => (
               <>
                 {fields.map(({ key, name, ...restField }) => (
                   <Space
                     key={key}
+                    className='defaultServiceAddForm'
                     style={{
                       display: 'flex',
                     }}
@@ -655,6 +681,7 @@ export default function RayAddForm() {
                   >
                     <Form.Item
                       {...restField}
+                      className='defaultServiceAddForm'
                       name={[name, 'name']}
                       rules={[
                         {
@@ -663,11 +690,12 @@ export default function RayAddForm() {
                         },
                       ]}
                     >
-                      <Input style={{ width: '320px' }} placeholder="请输入名称" />
+                      <Input className='defaultServiceAddForm' style={{ width: '320px' }} placeholder="请输入名称" />
                     </Form.Item>
                     <p className='list_equal'>=</p>
                     <Form.Item
                       {...restField}
+                      className='defaultServiceAddForm'
                       name={[name, 'value']}
                       rules={[
                         {
@@ -676,13 +704,13 @@ export default function RayAddForm() {
                         },
                       ]}
                     >
-                      <Input style={{ width: '320px' }} placeholder="请输入值" />
+                      <Input className='defaultServiceAddForm' style={{ width: '320px' }} placeholder="请输入值" />
                     </Form.Item>
-                    <DeleteOutlined style={{ color: '#346ac4' }} onClick={() => remove(name)} />
+                    <DeleteOutlined className='defaultServiceAddForm' style={{ color: '#346ac4' }} onClick={() => remove(name)} />
                   </Space>
                 ))}
                 <Form.Item>
-                  <p className='rayAddForm_head_environment' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
+                  <p className='rayAddForm_head_environment defaultServiceAddForm' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
                 </Form.Item>
               </>
             )}
@@ -700,18 +728,18 @@ export default function RayAddForm() {
               pagination={true}
             />
             <Button
-              className='rayAddForm_work_add_button'
+              className='rayAddForm_work_add_button defaultServiceAddForm'
               onClick={handleAddWorkTable}
               type="dashed"
               icon={<PlusCircleOutlined />}
             >
               添加节点配置
             </Button>
-            <div className='volumesContent' style={{ marginTop: '32px' }}>
+            <div className='volumesContent defaultServiceAddForm' style={{ marginTop: '32px' }}>
               <p>volumes</p>
               <p>volumeMounts</p>
             </div>
-            <div className='rayAddForm_images'>
+            <div className='rayAddForm_images defaultServiceAddForm'>
               <Form.Item name="workVolumes" label="">
                 <CodeMirror
                   value={workVolumesYaml}
@@ -719,7 +747,7 @@ export default function RayAddForm() {
                   onChange={(value, viewUpdate) => setWorkVolumesYaml(value)}
                 />
               </Form.Item>
-              <Form.Item name="workVolumeMounts" label="">
+              <Form.Item name="workVolumeMounts defaultServiceAddForm" label="">
                 <CodeMirror
                   value={workVolumeMountsYaml}
                   extensions={[javascript()]}
@@ -727,13 +755,14 @@ export default function RayAddForm() {
                 />
               </Form.Item>
             </div>
-            <p className='rayAddForm_head_environment_title'>环境变量</p>
+            <p className='rayAddForm_head_environment_title defaultServiceAddForm'>环境变量</p>
             <Form.List name="workEnvService">
               {(fields, { add, remove }) => (
                 <>
                   {fields.map(({ key, name, ...restField }) => (
                     <Space
                       key={key}
+                      className='defaultServiceAddForm2'
                       style={{
                         display: 'flex',
                       }}
@@ -742,6 +771,7 @@ export default function RayAddForm() {
                       <Form.Item
                         {...restField}
                         name={[name, 'name']}
+                        className='defaultServiceAddForm2'
                         rules={[
                           {
                             required: true,
@@ -749,11 +779,12 @@ export default function RayAddForm() {
                           },
                         ]}
                       >
-                        <Input style={{ width: '320px' }} placeholder="请输入名称" />
+                        <Input className='defaultServiceAddForm2' style={{ width: '320px' }} placeholder="请输入名称" />
                       </Form.Item>
                       <p className='list_equal'>=</p>
                       <Form.Item
                         {...restField}
+                        className='defaultServiceAddForm2'
                         name={[name, 'value']}
                         rules={[
                           {
@@ -762,13 +793,13 @@ export default function RayAddForm() {
                           },
                         ]}
                       >
-                        <Input style={{ width: '320px' }} placeholder="请输入值" />
+                        <Input className='defaultServiceAddForm2' style={{ width: '320px' }} placeholder="请输入值" />
                       </Form.Item>
-                      <DeleteOutlined style={{ color: '#346ac4' }} onClick={() => remove(name)} />
+                      <DeleteOutlined className='defaultServiceAddForm2' style={{ color: '#346ac4' }} onClick={() => remove(name)} />
                     </Space>
                   ))}
                   <Form.Item>
-                    <p className='rayAddForm_head_environment' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
+                    <p className='rayAddForm_head_environment defaultServiceAddForm2' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
                   </Form.Item>
                 </>
               )}

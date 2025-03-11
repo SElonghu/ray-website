@@ -23,7 +23,7 @@ export function GET(url, headers = { 'Content-Type': 'application/json' }) {
         resolve(response);
       })
       .catch(error => {
-        // 请求失败，处理错误
+        // 请求失败,处理错误
         reject(error);
       });
   }
@@ -42,7 +42,7 @@ export function POST(url, data, headers = {}) {
       resolve(response);
     })
       .catch(error => {
-        // 请求失败，处理错误
+        // 请求失败,处理错误
         reject(error);
       });
   });
@@ -62,7 +62,7 @@ export function DELETE(url, headers = { 'Content-Type': 'application/json' }) {
         resolve(response);
       })
       .catch(error => {
-        // 请求失败，处理错误
+        // 请求失败,处理错误
         reject(error);
       });
   });
@@ -81,7 +81,7 @@ export function PUT(url, data, headers = { 'Content-Type': 'application/json' })
       resolve(response);
     })
       .catch(error => {
-        // 请求失败，处理错误
+        // 请求失败,处理错误
         reject(error);
       });
   });
@@ -100,7 +100,7 @@ export function PATCH(url, data, headers = { 'Content-Type': 'application/json' 
       resolve(response);
     })
       .catch(error => {
-        // 请求失败，处理错误
+        // 请求失败,处理错误
         reject(error);
       });
   });

@@ -114,34 +114,44 @@ export default function RayOverview() {
   const [startTime, setStartTime] = useState(dayjs());
   const [endTime, setEndTime] = useState(dayjs().add(10, 'minute'));
   const getOverviewData = async () => {
-    const res = await getOverviewNum();
-    if (res.status === ResponseCode.OK) {
-      setOverviewSeletor([
-        {
-          img: rayclusters,
-          num: res.data.data.rayclusters,
-          title: '活跃RayClusters',
-          path: '/RayCluster',
-        },
-        {
-          img: rayservice,
-          num: res.data.data.rayservices,
-          title: '活跃RayService',
-          path: '/RayService',
-        },
-        {
-          img: rayjob,
-          num: res.data.data.rayjobs,
-          title: '活跃RayJobs',
-          path: '/RayJob',
-        },
-        {
-          img: raycluster,
-          num: res.data.data.total,
-          title: '活跃Ray集群',
-          path: '',
-        },
-      ])
+    try {
+      const res = await getOverviewNum();
+      if (res.data.code === ResponseCode.OK) {
+        setOverviewSeletor([
+          {
+            img: rayclusters,
+            num: res.data.data.rayclusters,
+            title: '活跃RayClusters',
+            path: '/RayCluster',
+          },
+          {
+            img: rayservice,
+            num: res.data.data.rayservices,
+            title: '活跃RayService',
+            path: '/RayService',
+          },
+          {
+            img: rayjob,
+            num: res.data.data.rayjobs,
+            title: '活跃RayJobs',
+            path: '/RayJob',
+          },
+          {
+            img: raycluster,
+            num: res.data.data.total,
+            title: '活跃Ray集群',
+            path: '',
+          },
+        ])
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(`获取概览数据失败,${msg}`);
+      }
+    } catch (error) {
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`获取概览数据失败,${msg}`);
     }
   };
   const handleChangeTime = (e) => {
@@ -192,13 +202,13 @@ export default function RayOverview() {
             <div className='overview_echart2_one_top'>
               <p>托管CPU</p>
             </div>
-            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=45&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`grafana/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=45&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>CPU使用率</p>
             </div>
-            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=2&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=2&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
         </div>
         <div className='overview_echart2'>
@@ -206,13 +216,13 @@ export default function RayOverview() {
             <div className='overview_echart2_one_top'>
               <p>托管内存</p>
             </div>
-            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=46&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`grafana/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=46&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>内存使用率</p>
             </div>
-            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=4&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=4&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
         </div>
         <div className='overview_echart2 overview_echart3'>
@@ -220,19 +230,19 @@ export default function RayOverview() {
             <div className='overview_echart2_one_top'>
               <p>托管GPU</p>
             </div>
-            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=47&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`grafana/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=47&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>GPU使用率</p>
             </div>
-            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=8&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=8&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>GRAM使用率</p>
             </div>
-            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=18&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=18&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
         </div>
         <div className='overview_echart2 overview_echart3'>
@@ -240,19 +250,19 @@ export default function RayOverview() {
             <div className='overview_echart2_one_top'>
               <p>托管NPU</p>
             </div>
-            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=48&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`grafana/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=48&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>NPU使用率</p>
             </div>
-            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=49&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=49&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>HBM使用率</p>
             </div>
-            <iframe src={`http://192.168.100.144:30003/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=52&__feature.dashboardSceneSolo`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=52&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
         </div>
       </div>

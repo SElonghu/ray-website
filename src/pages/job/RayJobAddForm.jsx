@@ -54,18 +54,18 @@ export default function RayJobAddForm() {
     handleJobSaveHeadTable,
     ...restProps
   }) => {
-    const [editing, setEditing] = useState(false);
-    const inputRef = useRef(null);
-    const selectRef = useRef(null);
+    const [jobHeadEditing, setJobHeadEditing] = useState(false);
+    const jobHeadInputRef = useRef(null);
+    const jobHeadSelectRef = useRef(null);
     const form = useContext(JobEditableContextHead);
     useEffect(() => {
-      if (editing) {
-        inputRef.current?.focus();
-        selectRef.current?.focus();
+      if (jobHeadEditing) {
+        jobHeadInputRef.current?.focus();
+        jobHeadSelectRef.current?.focus();
       }
-    }, [editing]);
-    const toggleEdit = () => {
-      setEditing(!editing);
+    }, [jobHeadEditing]);
+    const toggleEditJobHead = () => {
+      setJobHeadEditing(!jobHeadEditing);
       form.setFieldsValue({
         [dataIndex]: record[dataIndex],
       });
@@ -73,7 +73,7 @@ export default function RayJobAddForm() {
     const save = async () => {
       try {
         const values = await form.validateFields();
-        toggleEdit();
+        toggleEditJobHead();
         handleJobSaveHeadTable({
           ...record,
           ...values,
@@ -84,15 +84,15 @@ export default function RayJobAddForm() {
 
     let childNode = children;
     if (editable) {
-      childNode = editing ? (
+      childNode = jobHeadEditing ? (
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
           rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : jobValidateHead }]}
         >
-          {title !== 'NPU类型' ? <Input ref={inputRef} onBlur={save} /> :
+          {title !== 'NPU类型' ? <Input ref={jobHeadInputRef} onBlur={save} /> :
             <Select
-              ref={selectRef}
+              ref={jobHeadSelectRef}
               onBlur={save}
               style={{ width: 120 }}
               options={npuTypeOption}
@@ -101,11 +101,11 @@ export default function RayJobAddForm() {
         </Form.Item>
       ) : (
         <div
-          className="editable-cell-value-wrap"
+          className="editable-cell-value-wrap defaultJobHead"
           style={{
             paddingInlineEnd: 24,
           }}
-          onClick={toggleEdit}
+          onClick={toggleEditJobHead}
         >
           {children}
         </div>
@@ -127,58 +127,66 @@ export default function RayJobAddForm() {
       key: '0',
       nodeType: 'head',
       nodeConfigName: '--',
-      npu: '--',
-      cpu: '--',
       memory: '--',
       maxCopy: '--',
       minCopy: '--',
+      npu: '--',
+      cpu: '--',
       npuType: '--',
     },
   ]);
   const defaultJobHeadlTable = [
     {
       title: '节点类型',
+      key: 'jobHeadMaxType',
       dataIndex: 'nodeType',
       render: (_, record) => record.nodeType || '--',
     },
     {
       title: '节点配置名称',
+      key: 'jobHeadName',
       dataIndex: 'nodeConfigName',
       editable: false,
       render: (_, record) => record.nodeConfigName || '--',
     },
     {
       title: 'NPU （卡）',
+      key: 'jobHeadNpu',
       dataIndex: 'npu',
       editable: true,
       render: (_, record) => record.npu || '--',
     },
     {
       title: 'CPU (Core)',
+      key: 'jobHeadCpu',
       dataIndex: 'cpu',
       editable: true,
       render: (_, record) => record.cpu || '--',
     },
     {
       title: '内存 (G)',
+      key: 'jobHeadMemory',
       dataIndex: 'memory',
       editable: true,
       render: (_, record) => record.memory || '--',
     },
     {
       title: '最大副本数',
+      key: 'jobHeadMaxCopy',
       dataIndex: 'maxCopy',
       editable: false,
       render: (_, record) => record.maxCopy || '--',
     },
     {
       title: '最小副本数',
+      key: 'jobHeadMinCopy',
       dataIndex: 'minCopy',
       editable: false,
       render: (_, record) => record.minCopy || '--',
     },
     {
       title: 'NPU类型',
+      key: 'jobHeadType',
       dataIndex: 'npuType',
       editable: true,
       render: (_, record) => record.npuType || '--',
@@ -237,17 +245,17 @@ export default function RayJobAddForm() {
     handleSaveJobWorkTable,
     ...restProps
   }) => {
-    const [editing, setEditing] = useState(false);
-    const inputRef = useRef(null);
-    const selectRef = useRef(null);
+    const [jobWorkEditing, setJobWorkEditing] = useState(false);
+    const jobWorkInputRef = useRef(null);
+    const jobWorkSelectRef = useRef(null);
     const form = useContext(WorkEditableContext);
     useEffect(() => {
-      if (editing) {
-        inputRef.current?.focus();
+      if (jobWorkEditing) {
+        jobWorkInputRef.current?.focus();
       }
-    }, [editing]);
-    const toggleEdit = () => {
-      setEditing(!editing);
+    }, [jobWorkEditing]);
+    const toggleEditJobWork = () => {
+      setJobWorkEditing(!jobWorkEditing);
       form.setFieldsValue({
         [dataIndex]: record[dataIndex],
       });
@@ -255,7 +263,7 @@ export default function RayJobAddForm() {
     const save = async () => {
       try {
         const values = await form.validateFields();
-        toggleEdit();
+        toggleEditJobWork();
         handleSaveJobWorkTable({
           ...record,
           ...values,
@@ -266,15 +274,15 @@ export default function RayJobAddForm() {
 
     let childNode = children;
     if (editable) {
-      childNode = editing ? (
+      childNode = jobWorkEditing ? (
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
           rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : jobValidateWork }]}
         >
-          {title !== 'NPU类型' ? <Input ref={inputRef} onPressEnter={save} onBlur={save} /> :
+          {title !== 'NPU类型' ? <Input ref={jobWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
-              ref={selectRef}
+              ref={jobWorkSelectRef}
               onBlur={save}
               style={{ width: 120 }}
               options={npuTypeOption}
@@ -283,11 +291,11 @@ export default function RayJobAddForm() {
         </Form.Item>
       ) : (
         <div
-          className="editable-cell-value-wrap"
+          className="editable-cell-value-wrap defaultJobWork"
           style={{
             paddingInlineEnd: 24,
           }}
-          onClick={toggleEdit}
+          onClick={toggleEditJobWork}
         >
           {children}
         </div>
@@ -311,10 +319,10 @@ export default function RayJobAddForm() {
       nodeConfigName: '--',
       npu: '--',
       cpu: '--',
-      memory: '--',
       maxCopy: 8,
       minCopy: 0,
       npuType: '--',
+      memory: '--',
     },
   ]);
   const [count, setCount] = useState(1);
@@ -325,47 +333,55 @@ export default function RayJobAddForm() {
   const defaultJobWorklTable = [
     {
       title: '节点类型',
+      key: 'jobWorkType',
       dataIndex: 'nodeType',
       render: (_, record) => record.nodeType || '--',
     },
     {
       title: '节点配置名称',
+      key: 'jobWorkName',
       dataIndex: 'nodeConfigName',
       editable: true,
       render: (_, record) => record.nodeConfigName || '--',
     },
     {
       title: 'NPU （卡）',
+      key: 'jobWorkNpu',
       dataIndex: 'npu',
       editable: true,
       render: (_, record) => record.npu || '--',
     },
     {
       title: 'CPU (Core)',
+      key: 'jobWorkCpu',
       dataIndex: 'cpu',
       editable: true,
       render: (_, record) => record.cpu || '--',
     },
     {
       title: '内存 (G)',
+      key: 'jobWorkMemory',
       dataIndex: 'memory',
       editable: true,
       render: (_, record) => record.memory || '--',
     },
     {
       title: '最大副本数',
+      key: 'jobWorkMaxCopy',
       dataIndex: 'maxCopy',
       editable: true,
       render: (_, record) => record.maxCopy || 8,
     },
     {
       title: '最小副本数',
+      key: 'jobWorkMinCopy',
       dataIndex: 'minCopy',
       editable: true,
       render: (_, record) => record.minCopy || 0,
     },
     {
       title: 'NPU类型',
+      key: 'jobWorkType',
       dataIndex: 'npuType',
       editable: true,
       render: (_, record) => record.npuType || '--',
@@ -388,12 +404,12 @@ export default function RayJobAddForm() {
       key: count,
       nodeType: 'worker',
       nodeConfigName: '--',
-      npu: '--',
-      cpu: '--',
       memory: '--',
       maxCopy: 8,
       minCopy: 0,
       npuType: '--',
+      npu: '--',
+      cpu: '--',
     };
     setJobWorkTableData([...jobWorkTableData, newData]);
     setCount(count + 1);
@@ -520,14 +536,20 @@ export default function RayJobAddForm() {
     appFormData.append("isStart", data);
     try {
       const res = await addJob(appFormData);
-      if (res.status === ResponseCode.OK) {
-        messageApi.success(`新建成功！`);
+      if (res.data.code === ResponseCode.OK) {
+        messageApi.success(`创建成功！`);
         setTimeout(() => {
           history.push('/RayJob');
         }, 500);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        messageApi.error(`创建失败,${msg}`);
       }
-    } catch (e) {
-      messageApi.error(`新建失败！原因：${e.response.data.msg}`);
+    } catch (error) {
+      let msg = '';
+      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`创建失败,${msg}`);
     }
   };
   useEffect(() => {
@@ -688,18 +710,19 @@ export default function RayJobAddForm() {
               bordered
               dataSource={jobHeadTableData}
               columns={headColumns}
+              className='defaultJobAddForm'
               pagination={false}
             />
           </Form.Item>
-          <Form.Item label="" name="check" valuePropName="checked">
+          <Form.Item className='defaultJobAddForm' label="" name="check" valuePropName="checked">
             <Checkbox >允许头节点处理换工作负载</Checkbox>
           </Form.Item>
-          <div className='volumesContent' style={{ marginTop: '32px' }}>
+          <div className='volumesContent defaultJobAddForm' style={{ marginTop: '32px' }}>
             <p>volumes</p>
             <p>volumeMounts</p>
           </div>
           <div className='rayAddForm_images'>
-            <Form.Item name="headVolumes" label="">
+            <Form.Item name="headVolumes defaultJobAddForm" label="">
               <CodeMirror
                 value={jobHeadVolumesYaml}
                 extensions={[javascript()]}
@@ -721,6 +744,7 @@ export default function RayJobAddForm() {
                 {fields.map(({ key, name, ...restField }) => (
                   <Space
                     key={key}
+                    className='defaultJobAddForm'
                     style={{
                       display: 'flex',
                     }}
@@ -728,6 +752,7 @@ export default function RayJobAddForm() {
                   >
                     <Form.Item
                       {...restField}
+                      className='defaultJobAddForm'
                       name={[name, 'name']}
                       rules={[
                         {
@@ -736,11 +761,12 @@ export default function RayJobAddForm() {
                         },
                       ]}
                     >
-                      <Input style={{ width: '320px' }} placeholder="请输入名称" />
+                      <Input className='defaultJobAddForm' style={{ width: '320px' }} placeholder="请输入名称" />
                     </Form.Item>
                     <p className='list_equal'>=</p>
                     <Form.Item
                       {...restField}
+                      className='defaultJobAddForm'
                       name={[name, 'value']}
                       rules={[
                         {
@@ -749,13 +775,13 @@ export default function RayJobAddForm() {
                         },
                       ]}
                     >
-                      <Input style={{ width: '320px' }} placeholder="请输入值" />
+                      <Input className='defaultJobAddForm' style={{ width: '320px' }} placeholder="请输入值" />
                     </Form.Item>
                     <DeleteOutlined style={{ color: '#346ac4' }} onClick={() => remove(name)} />
                   </Space>
                 ))}
                 <Form.Item>
-                  <p className='rayAddForm_head_environment' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
+                  <p className='rayAddForm_head_environment defaultJobAddForm' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
                 </Form.Item>
               </>
             )}
@@ -807,6 +833,7 @@ export default function RayJobAddForm() {
                   {fields.map(({ key, name, ...restField }) => (
                     <Space
                       key={key}
+                      className='defaultJobAddForm2'
                       style={{
                         display: 'flex',
                       }}
@@ -814,6 +841,7 @@ export default function RayJobAddForm() {
                     >
                       <Form.Item
                         {...restField}
+                        className='defaultJobAddForm2'
                         name={[name, 'name']}
                         rules={[
                           {
@@ -822,12 +850,13 @@ export default function RayJobAddForm() {
                           },
                         ]}
                       >
-                        <Input style={{ width: '320px' }} placeholder="请输入名称" />
+                        <Input className='defaultJobAddForm2' style={{ width: '320px' }} placeholder="请输入名称" />
                       </Form.Item>
                       <p className='list_equal'>=</p>
                       <Form.Item
                         {...restField}
                         name={[name, 'value']}
+                        className='defaultJobAddForm2'
                         rules={[
                           {
                             required: true,
@@ -835,13 +864,13 @@ export default function RayJobAddForm() {
                           },
                         ]}
                       >
-                        <Input style={{ width: '320px' }} placeholder="请输入值" />
+                        <Input className='defaultJobAddForm2' style={{ width: '320px' }} placeholder="请输入值" />
                       </Form.Item>
-                      <DeleteOutlined style={{ color: '#346ac4' }} onClick={() => remove(name)} />
+                      <DeleteOutlined className='defaultJobAddForm2' style={{ color: '#346ac4' }} onClick={() => remove(name)} />
                     </Space>
                   ))}
                   <Form.Item>
-                    <p className='rayAddForm_head_environment' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
+                    <p className='rayAddForm_head_environment defaultJobAddForm2' onClick={() => add()}><span style={{ marginRight: '4px' }}><PlusCircleOutlined /></span>添加环境变量</p>
                   </Form.Item>
                 </>
               )}

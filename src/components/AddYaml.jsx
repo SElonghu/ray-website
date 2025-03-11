@@ -16,6 +16,7 @@ import copy from 'copy-to-clipboard';
  * @param isShowBtn 是否显示底部按钮
  * @param ifEditCode 是否可编辑代码框
  * @param path 返回上页面路径
+ * @param yamlName 导出文件名
  * @returns 
  */
 
@@ -25,24 +26,25 @@ export default function AddYaml({
   isShowBtn,
   ifEditCode,
   path,
+  yamlName,
 }) {
   const childCodeMirrorRef = createRef(null);
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const history = useHistory();
   const [messageApi, contextHolder] = message.useMessage();
   const [paramsYamlData, setParamsYamlData] = useState(parentYaml);
-  const handleChangeYaml = (yaml) => {
+  const handleChangeAddYaml = (yaml) => {
     setParamsYamlData(yaml);
   };
-  const exportYaml = () => {
-    exportYamlOutPut('Values', paramsYamlData);
+  const exportAddYaml = () => {
+    exportYamlOutPut(yamlName, paramsYamlData);
     messageApi.success('导出成功');
   };
-  const handleCopyYaml = () => {
+  const handleCopyAddYaml = () => {
     copy(paramsYamlData);
     messageApi.success('复制成功！');
   };
-  const submitYaml = () => {
+  const submitAddYaml = () => {
     const isStart = false;
     getYaml(isStart, paramsYamlData);
   };
@@ -59,13 +61,13 @@ export default function AddYaml({
     <div className='addYamlContent' style={{ padding: isShowBtn ? '32px' : '0 32px 32px' }}>
       <div className='addYamlTop'>
         <p className='addYamlTopTitle'>YAML</p>
-        <div className='yaml_tools'>
-          <div className='tool_word_group deployExport' onClick={exportYaml}>
-            <ExportOutlined className='common_antd_icon primary_color' />
+        <div className='yaml_tools defaultAddModal'>
+          <div className='tool_word_group deployExport' onClick={exportAddYaml}>
+            <ExportOutlined className='common_antd_icon primary_color defaultAddModal' />
             <span>导出</span>
           </div>
-          <div className='tool_word_group deployCopy' onClick={handleCopyYaml}>
-            <CopyOutlined className='common_antd_icon primary_color' />
+          <div className='tool_word_group deployCopy' onClick={handleCopyAddYaml}>
+            <CopyOutlined className='common_antd_icon primary_color defaultAddModal' />
             <span>复制</span>
           </div>
         </div>
@@ -75,7 +77,7 @@ export default function AddYaml({
           <CodeMirrorEditor
             isEdit={ifEditCode}
             yamlData={paramsYamlData}
-            changeYaml={handleChangeYaml}
+            changeYaml={handleChangeAddYaml}
             ref={childCodeMirrorRef}
           />
         </div>
@@ -83,7 +85,7 @@ export default function AddYaml({
           <CodeMirrorEditor
             isEdit={ifEditCode}
             yamlData={paramsYamlData}
-            changeYaml={handleChangeYaml}
+            changeYaml={handleChangeAddYaml}
             ref={childCodeMirrorRef}
           />
         </div> : '')
@@ -92,7 +94,7 @@ export default function AddYaml({
     {isShowBtn ?
       <div className='addYamlBtns'>
         <Button className='cancel_btn' onClick={cancelFn}>取消</Button>
-        <Button className='primary_btn ml' onClick={submitYaml}>创建</Button>
+        <Button className='primary_btn ml' onClick={submitAddYaml}>创建</Button>
         <Button className='primary_btn ml' onClick={submitYamlStasrt}>创建并启动</Button>
       </div>
       : ''}

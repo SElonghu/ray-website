@@ -26,12 +26,12 @@ export default function RayJobAddConfig() {
     <BreadCrumbCom className="create_bread" items={[
       { title: 'Ray', path: `/` },
       { title: 'RayJob', path: `/RayJob` },
-      { title: '新建配置', path: `/addConfig` },
+      { title: '创建配置', path: `/addConfig` },
     ]} />
     <div className='rayServiceAdd'>
       <Radio.Group onChange={handleJobModeChange} value={mode} >
-        <Radio.Button value="form">表单新建</Radio.Button>
-        <Radio.Button value="yaml">YAML新建</Radio.Button>
+        <Radio.Button value="form">表单创建</Radio.Button>
+        <Radio.Button value="yaml">YAML创建</Radio.Button>
       </Radio.Group>
       {mode === 'form' ? <RayJobAddForm /> : <RayJobAddYaml />}
     </div>
