@@ -236,7 +236,7 @@ export default function RayOverview() {
             <div className='overview_echart2_one_top'>
               <p>GPU使用率</p>
             </div>
-            <iframe src={`grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=8&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`/grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=8&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
@@ -256,13 +256,13 @@ export default function RayOverview() {
             <div className='overview_echart2_one_top'>
               <p>NPU使用率</p>
             </div>
-            <iframe src={`/grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=49&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`/grafana/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=49&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>HBM使用率</p>
             </div>
-            <iframe src={`/grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=52&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
+            <iframe src={`/grafana/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=52&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
         </div>
       </div>
