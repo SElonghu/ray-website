@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cleanup-hostpath
+  annotations:
+    "helm.sh/hook": pre-delete
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: cleanup
+          image: busybox
+          command: ["/bin/sh", "-c", "find /var/log/openfuyao-rayservice -mindepth 1 -delete"]
+          volumeMounts:
+            - name: varlog
+              mountPath: /var/log/openfuyao-rayservice
+      volumes:
+        - name: varlog
+          hostPath:
+            path: /var/log/openfuyao-rayservice
+            type: Directory

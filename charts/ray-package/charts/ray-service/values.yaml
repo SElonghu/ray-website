@@ -1,0 +1,16 @@
+  namespace:
+    backend: vcjob
+  
+  svc:
+    nodePort: 30001
+  
+  pod:
+    containerPort: 12345
+    # image: docker.io/library/openfuyao-rayservice:0.0.3
+    image: harbor.openfuyao.com/openfuyao/ray-service:latest
+    pullPolicy: Always
+
+  grafana:
+      grafana.ini:
+          server:
+              domain: 192.168.100.144

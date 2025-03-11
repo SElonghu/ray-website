@@ -6,10 +6,8 @@ description: >
 dependencies:
   - name: ray-service
     version: 0.0.0-latest
-    repository: https://harbor.openfuyao.com/chartrepo/openfuyao
   - name: ray-website
     version: 0.0.0-latest
-    repository: https://harbor.openfuyao.com/chartrepo/openfuyao
 type: application
 version: 0.0.0-latest
 appVersion: latest
