@@ -111,7 +111,7 @@ export default function RayOverview() {
   }, [currentTheme]);
   return <div className="child_content">
     <BreadCrumbCom className="create_bread" items={[
-      { title: 'openFuyao Ray', path: `/RayOverview` },
+      { title: 'Ray', disabled: true },
       { title: '概览', path: `/` },
     ]} />
     <div className="overview_content">
