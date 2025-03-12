@@ -9,8 +9,9 @@ MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import BreadCrumbCom from '@/components/BreadCrumbCom';
 import { containerRouterPrefix, ResponseCode, timePeriodOptions } from '@/common/constants';
+import { QuestionCircleOutlined } from '@ant-design/icons';
 import { useHistory, Link } from 'inula-router';
-import { Select } from 'antd';
+import { Select, Tooltip } from 'antd';
 import { useCallback, useEffect, useState } from 'openinula';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import QuickStart from '@/components/QuickStart';
@@ -153,6 +154,9 @@ export default function RayOverview() {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>CPU使用率</p>
+              <Tooltip placement="topLeft" title={'"CPU使用率"表示当前使用CPU占托管CPU的比率，而非整个服务器CPU的比率。'}>
+                <QuestionCircleOutlined className="overview_tootip" />
+              </Tooltip>
             </div>
             <iframe src={`grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=2&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
@@ -167,6 +171,9 @@ export default function RayOverview() {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>内存使用率</p>
+              <Tooltip placement="topLeft" title={'"内存使用率"表示当前使用内存占托管内存的比率，而非整个服务器内存的比率。'}>
+                <QuestionCircleOutlined className="overview_tootip" />
+              </Tooltip>
             </div>
             <iframe src={`grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=4&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
@@ -181,6 +188,9 @@ export default function RayOverview() {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>GPU使用率</p>
+              <Tooltip placement="topLeft" title={'"GPU使用率"表示当前使用GPU占托管GPU的比率，而非整个服务器GPU的比率。'}>
+                <QuestionCircleOutlined className="overview_tootip" />
+              </Tooltip>
             </div>
             <iframe src={`grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=8&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
@@ -201,6 +211,9 @@ export default function RayOverview() {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>NPU使用率</p>
+              <Tooltip placement="topLeft" title={'"NPU使用率"表示当前使用NPU占托管NPU的比率，而非整个服务器NPU的比率。'}>
+                <QuestionCircleOutlined className="overview_tootip" />
+              </Tooltip>
             </div>
             <iframe src={`grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=49&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
