@@ -27,19 +27,19 @@ export default function RayAddYaml() {
     try {
       const res = await addService(appFormData);
       if (res.data.code === ResponseCode.OK) {
-        messageApi.success(`Service表单创建成功！`);
+        messageApi.success(`RayService资源YAML创建成功！`);
         setTimeout(() => {
           history.push('/RayService');
-        }, 500);
+        }, 1500);
       }else{
         let msg = '';
         msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
-        messageApi.error(`Service表单创建失败,${msg}`);
+        messageApi.error(`RayService资源YAML创建失败,${msg}`);
       }
     } catch (error) {
       let msg = '';
       msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`Service表单创建失败,${msg}`);
+      messageApi.error(`RayService资源YAML创建失败,${msg}`);
     }
   };
   useEffect(() => {

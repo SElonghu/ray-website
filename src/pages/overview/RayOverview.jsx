@@ -26,63 +26,9 @@ import { filterTimeValue } from '@/tools/utils';
 import dayjs from 'dayjs';
 export default function RayOverview() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
-  const resourceColor = ['#43CBB8', '#4B8BEA', '#F9A975', '#B4A2FF', '#EB96F5'];
   const history = useHistory();
-  const [cpuData1, setCpuData1] = useState(['cccc', 'ddd']);
-  const [isCpu1Legend, setIsCpu1Legend] = useState(false);
+  const grafanaUrl = window.location.origin;
   const [isQuickstart, setIsQuickstart] = useState(false);
-  const cpu1Option = {
-    tooltip: {
-      trigger: 'axis'
-    },
-    xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-    },
-    grid: {
-      left: '3%',
-      top: '8%',
-      right: '5%',
-      bottom: '20%',
-      containLabel: true,
-    },
-    yAxis: {
-      type: 'value'
-    },
-    series: [
-      {
-        name: 'Email',
-        type: 'line',
-        stack: 'Total',
-        data: [120, 132, 101, 134, 90, 230, 210]
-      },
-      {
-        name: 'Union Ads',
-        type: 'line',
-        stack: 'Total',
-        data: [220, 182, 191, 234, 290, 330, 310]
-      },
-      {
-        name: 'Video Ads',
-        type: 'line',
-        stack: 'Total',
-        data: [150, 232, 201, 154, 190, 330, 410]
-      },
-      {
-        name: 'Direct',
-        type: 'line',
-        stack: 'Total',
-        data: [320, 332, 301, 334, 390, 330, 320]
-      },
-      {
-        name: 'Search Engine',
-        type: 'line',
-        stack: 'Total',
-        data: [820, 932, 901, 934, 1290, 1330, 1320]
-      }
-    ]
-  };
   const [overviewSeletor, setOverviewSeletor] = useState(
     [
       {
@@ -95,7 +41,7 @@ export default function RayOverview() {
         img: rayservice,
         num: 0,
         title: '活跃RayService',
-        path: '/RayService',
+        path: '/RayServices',
       },
       {
         img: rayjob,
@@ -111,8 +57,8 @@ export default function RayOverview() {
       },
     ]
   );
-  const [startTime, setStartTime] = useState(dayjs());
-  const [endTime, setEndTime] = useState(dayjs().add(10, 'minute'));
+  const [startTime, setStartTime] = useState(dayjs().subtract(10, 'minute'));
+  const [endTime, setEndTime] = useState(dayjs());
   const getOverviewData = async () => {
     try {
       const res = await getOverviewNum();
@@ -193,7 +139,7 @@ export default function RayOverview() {
           <p className="overview_echarts_top_title">集群监控</p>
           <div>
             <Select options={timePeriodOptions} onChange={handleChangeTime} defaultValue={'近十分钟'} style={{ minWidth: '144px', marginRight: '16px' }} />
-            <a className="overview_echarts_top_link" href="" target='_blank' >View in Grafana</a>
+            <a className="overview_echarts_top_link" href={`${grafanaUrl}/grafana`} target='_blank' >View in Grafana</a>
           </div>
 
         </div>

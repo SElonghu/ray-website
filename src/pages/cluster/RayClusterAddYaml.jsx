@@ -27,19 +27,19 @@ export default function RayClusterAddYaml() {
     try {
       const res = await addCluster(appFormData);
       if (res.data.code === ResponseCode.OK) {
-        messageApi.success(`Cluster表单创建成功！`);
+        messageApi.success(`RayCluster资源YAML创建成功！`);
         setTimeout(() => {
           history.push('/RayCluster');
-        }, 500);
+        }, 1500);
       } else {
         let msg = '';
         msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
-        messageApi.error(`Cluster表单创建失败,${msg}`);
+        messageApi.error(`RayCluster资源YAML创建失败,${msg}`);
       }
     } catch (error) {
       let msg = '';
       msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`Cluster表单创建失败,${msg}`);
+      messageApi.error(`RayCluster资源YAML创建失败,${msg}`);
     }
   };
   useEffect(() => {

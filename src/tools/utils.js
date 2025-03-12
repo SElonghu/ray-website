@@ -168,31 +168,31 @@ export function filterTimeValue(data) {
   let timeArr = [dayjs(), dayjs()];
   switch (data) {
     case '10m':
-      timeArr[1] = timeArr[1].add(10, 'm');
+      timeArr[0] = timeArr[0].subtract(10, 'm');
       break;
     case '30m':
-      timeArr[1] = timeArr[1].add(30, 'm');
+      timeArr[0] = timeArr[0].subtract(30, 'm');
       break;
     case '1h':
-      timeArr[1] = timeArr[1].add(1, 'h');
+      timeArr[0] = timeArr[0].subtract(1, 'h');
       break;
     case '3h':
-      timeArr[1] = timeArr[1].add(3, 'h');
+      timeArr[0] = timeArr[0].subtract(3, 'h');
       break;
     case '6h':
-      timeArr[1] = timeArr[1].add(6, 'h');
+      timeArr[0] = timeArr[0].subtract(6, 'h');
       break;
     case '1d':
-      timeArr[1] = timeArr[1].add(1, 'd');
+      timeArr[0] = timeArr[0].subtract(1, 'd');
       break;
     case '3d':
-      timeArr[1] = timeArr[1].add(3, 'd');
+      timeArr[0] = timeArr[0].subtract(3, 'd');
       break;
     case '7d':
-      timeArr[1] = timeArr[1].add(7, 'd');
+      timeArr[0] = timeArr[0].subtract(7, 'd');
       break;
     case '14d':
-      timeArr[1] = timeArr[1].add(14, 'd');
+      timeArr[0] = timeArr[0].subtract(14, 'd');
       break;
     default: { }
   }
