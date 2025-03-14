@@ -88,9 +88,9 @@ export default function RayJobAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : jobValidateHead }]}
+          rules={[{ validator: title.includes('节点配置名称') || title.includes('NPU类型') ? '' : jobValidateHead }]}
         >
-          {title !== 'NPU类型' ? <Input ref={jobHeadInputRef} onBlur={save} /> :
+          {!title.includes('NPU类型') ? <Input ref={jobHeadInputRef} onBlur={save} /> :
             <Select
               ref={jobHeadSelectRef}
               onBlur={save}
@@ -126,13 +126,13 @@ export default function RayJobAddForm() {
     {
       key: '0',
       nodeType: 'head',
-      nodeConfigName: '--',
-      memory: '--',
+      nodeConfigName: '请输入',
+      memory: '请输入',
       maxCopy: '--',
       minCopy: '--',
-      npu: '--',
-      cpu: '--',
-      npuType: '--',
+      npu: '请输入',
+      cpu: '请输入',
+      npuType: '请输入',
     },
   ]);
   const defaultJobHeadlTable = [
@@ -140,45 +140,45 @@ export default function RayJobAddForm() {
       title: '节点类型',
       key: 'jobHeadMaxType',
       dataIndex: 'nodeType',
-      render: (_, record) => record.nodeType || '--',
+      render: (_, record) => record.nodeType,
     },
     {
-      title: '节点配置名称',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>节点配置名称</p>,
       key: 'jobHeadName',
       dataIndex: 'nodeConfigName',
       editable: false,
-      render: (_, record) => record.nodeConfigName || '--',
+      render: (_, record) => record.nodeConfigName || '请输入',
     },
     {
       title: 'NPU （卡）',
       key: 'jobHeadNpu',
       dataIndex: 'npu',
       editable: true,
-      render: (_, record) => record.npu || '--',
+      render: (_, record) => record.npu || '请输入',
     },
     {
-      title: 'CPU (Core)',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'CPU (Core)'}</p>,
       key: 'jobHeadCpu',
       dataIndex: 'cpu',
       editable: true,
-      render: (_, record) => record.cpu || '--',
+      render: (_, record) => record.cpu || '请输入',
     },
     {
-      title: '内存 (G)',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'内存 (G)'}</p>,
       key: 'jobHeadMemory',
       dataIndex: 'memory',
       editable: true,
-      render: (_, record) => record.memory || '--',
+      render: (_, record) => record.memory || '请输入',
     },
     {
-      title: '最大副本数',
+      title: <p style={{ color: '#b0a7a7' }}>最大副本数</p>,
       key: 'jobHeadMaxCopy',
       dataIndex: 'maxCopy',
       editable: false,
       render: (_, record) => record.maxCopy || '--',
     },
     {
-      title: '最小副本数',
+      title: <p style={{ color: '#b0a7a7' }}>最小副本数</p>,
       key: 'jobHeadMinCopy',
       dataIndex: 'minCopy',
       editable: false,
@@ -189,7 +189,7 @@ export default function RayJobAddForm() {
       key: 'jobHeadType',
       dataIndex: 'npuType',
       editable: true,
-      render: (_, record) => record.npuType || '--',
+      render: (_, record) => record.npuType || '请输入',
     },
   ];
   const handleJobSaveHeadTable = (row) => {
@@ -278,9 +278,9 @@ export default function RayJobAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : jobValidateWork }]}
+          rules={[{ validator: title.includes('节点配置名称') || title.includes('NPU类型') ? '' : jobValidateWork }]}
         >
-          {title !== 'NPU类型' ? <Input ref={jobWorkInputRef} onPressEnter={save} onBlur={save} /> :
+          {!title.includes('NPU类型') ? <Input ref={jobWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
               ref={jobWorkSelectRef}
               onBlur={save}
@@ -316,13 +316,13 @@ export default function RayJobAddForm() {
     {
       key: '0',
       nodeType: 'worker',
-      nodeConfigName: '--',
-      npu: '--',
-      cpu: '--',
-      maxCopy: 8,
-      minCopy: 0,
-      npuType: '--',
-      memory: '--',
+      nodeConfigName: '请输入',
+      npu: '请输入',
+      cpu: '请输入',
+      maxCopy: '请输入',
+      minCopy: '请输入',
+      npuType: '请输入',
+      memory: '请输入',
     },
   ]);
   const [count, setCount] = useState(1);
@@ -335,56 +335,56 @@ export default function RayJobAddForm() {
       title: '节点类型',
       key: 'jobWorkType',
       dataIndex: 'nodeType',
-      render: (_, record) => record.nodeType || '--',
+      render: (_, record) => record.nodeType,
     },
     {
-      title: '节点配置名称',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>节点配置名称</p>,
       key: 'jobWorkName',
       dataIndex: 'nodeConfigName',
       editable: true,
-      render: (_, record) => record.nodeConfigName || '--',
+      render: (_, record) => record.nodeConfigName || '请输入',
     },
     {
       title: 'NPU （卡）',
       key: 'jobWorkNpu',
       dataIndex: 'npu',
       editable: true,
-      render: (_, record) => record.npu || '--',
+      render: (_, record) => record.npu || '请输入',
     },
     {
-      title: 'CPU (Core)',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'CPU (Core)'}</p>,
       key: 'jobWorkCpu',
       dataIndex: 'cpu',
       editable: true,
-      render: (_, record) => record.cpu || '--',
+      render: (_, record) => record.cpu || '请输入',
     },
     {
-      title: '内存 (G)',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'内存 (G)'}</p>,
       key: 'jobWorkMemory',
       dataIndex: 'memory',
       editable: true,
-      render: (_, record) => record.memory || '--',
+      render: (_, record) => record.memory || '请输入',
     },
     {
-      title: '最大副本数',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'最大副本数'}</p>,
       key: 'jobWorkMaxCopy',
       dataIndex: 'maxCopy',
       editable: true,
-      render: (_, record) => record.maxCopy || 8,
+      render: (_, record) => record.maxCopy || '请输入',
     },
     {
-      title: '最小副本数',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'最小副本数'}</p>,
       key: 'jobWorkMinCopy',
       dataIndex: 'minCopy',
       editable: true,
-      render: (_, record) => record.minCopy || 0,
+      render: (_, record) => record.minCopy || '请输入',
     },
     {
       title: 'NPU类型',
       key: 'jobWorkType',
       dataIndex: 'npuType',
       editable: true,
-      render: (_, record) => record.npuType || '--',
+      render: (_, record) => record.npuType || '请输入',
     },
     {
       title: '操作',
@@ -403,13 +403,13 @@ export default function RayJobAddForm() {
     const newData = {
       key: count,
       nodeType: 'worker',
-      nodeConfigName: '--',
-      memory: '--',
-      maxCopy: 8,
-      minCopy: 0,
-      npuType: '--',
-      npu: '--',
-      cpu: '--',
+      nodeConfigName: '请输入',
+      memory: '请输入',
+      maxCopy: '请输入',
+      minCopy: '请输入',
+      npuType: '请输入',
+      npu: '请输入',
+      cpu: '请输入',
     };
     setJobWorkTableData([...jobWorkTableData, newData]);
     setCount(count + 1);
@@ -475,18 +475,16 @@ export default function RayJobAddForm() {
       if (Object.prototype.hasOwnProperty.call(jobFormData.spec.rayClusterSpec.headGroupSpec.rayStartParams, 'num-cpus')) {
         delete jobFormData.spec.rayClusterSpec.headGroupSpec.rayStartParams['num-cpus'];
       }
-      if (jobHeadTableData[0].npu !== '--') {
+      if (jobHeadTableData[0].npu !== '请输入') {
         jobFormData.spec.rayClusterSpec.headGroupSpec.rayStartParams.resources = `{"NPU":${jobHeadTableData[0].npu}}`;
-      } else {
-        jobFormData.spec.rayClusterSpec.headGroupSpec.rayStartParams.resources = {};
       }
-      if (jobHeadTableData[0].npuType !== '--') {
+      if (jobHeadTableData[0].npuType !== '请输入') {
         jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0]['schedulerName'] = 'volcano';
       }
     } else {
       jobFormData.spec.rayClusterSpec.headGroupSpec.rayStartParams['num-cpus'] = '0';
-      jobFormData.spec.rayClusterSpec.headGroupSpec.rayStartParams.resources = {};
     }
+    jobFormData.spec.headGroupSpec.template.spec.containers[0].name = jobHeadTableData[0].nodeConfigName;
     jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0].image = `${addJobForm.getFieldsValue().jobImagename}:${addJobForm.getFieldsValue().jobImageversion}`;
     jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0].resources['limits']['cpu'] = jobHeadTableData[0].cpu;
     jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0].resources['limits']['memory'] = `${jobHeadTableData[0].memory}G`;
@@ -498,7 +496,7 @@ export default function RayJobAddForm() {
     if (addJobForm.getFieldsValue().headVolumeMounts) {
       jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0]['volumeMounts'] = [yamlTojson(addJobForm.getFieldsValue().headVolumeMounts)];
     }
-    if (jobHeadTableData[0].npu !== '--') {
+    if (jobHeadTableData[0].npu !== '请输入') {
       jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0].resources['limits'][jobHeadTableData[0].npuType] = jobHeadTableData[0].npu;
       jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0].resources['requests'][jobHeadTableData[0].npuType] = jobHeadTableData[0].npu;
     }
@@ -515,7 +513,7 @@ export default function RayJobAddForm() {
       defaultWorkSingleData.template.spec.containers[0].resources['limits']['memory'] = `${item.memory}G`;
       defaultWorkSingleData.template.spec.containers[0].resources['requests']['cpu'] = item.cpu;
       defaultWorkSingleData.template.spec.containers[0].resources['requests']['memory'] = `${item.memory}G`;
-      if (item.npu !== '--') {
+      if (item.npu !== '请输入') {
         defaultWorkSingleData.template.spec.containers[0].resources['limits'][item.npuType] = item.npu;
         defaultWorkSingleData.template.spec.containers[0].resources['requests'][item.npuType] = item.npu;
       }
@@ -555,7 +553,7 @@ export default function RayJobAddForm() {
   useEffect(() => {
     let checkWorkvalue = [];
     jobWorkTableData.forEach(item => {
-      let value = item.nodeConfigName == '--' || item.cpu == '--' || item.memory == '--' || (item.npu !== '--' && item.npuType === '--') || (item.npuType !== '--' && item.npu === '--');
+      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' ||item.minCopy == '请输入' ||item.maxCopy == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
       if (value) {
         checkWorkvalue.push('false');
       } else {
@@ -571,7 +569,7 @@ export default function RayJobAddForm() {
   useEffect(() => {
     let checkHeadvalue = [];
     jobHeadTableData.forEach(item => {
-      let value = item.cpu == '--' || item.memory == '--' || (item.npu !== '--' && item.npuType === '--') || (item.npuType !== '--' && item.npu === '--');
+      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
       if (value) {
         checkHeadvalue.push('false');
       } else {

@@ -88,9 +88,9 @@ export default function RayClusterAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : validateHead }]}
+          rules={[{ validator: title.includes('节点配置名称') || title.includes('NPU类型') ? '' : validateHead }]}
         >
-          {title !== 'NPU类型' ? <Input ref={clusterHeadInputRef} onBlur={save} /> :
+          {!title.includes('NPU类型') ? <Input ref={clusterHeadInputRef} onBlur={save} /> :
             <Select
               ref={clusterHeadSelectRef}
               onBlur={save}
@@ -126,70 +126,70 @@ export default function RayClusterAddForm() {
     {
       key: '0',
       nodeType: 'head',
-      cpu: '--',
-      memory: '--',
+      cpu: '请输入',
+      memory: '请输入',
       maxCopy: '--',
       minCopy: '--',
-      nodeConfigName: '--',
-      npu: '--',
-      npuType: '--',
+      nodeConfigName: '请输入',
+      npu: '请输入',
+      npuType: '请输入',
     },
   ]);
   const defaultClusterHeadlTable = [
     {
       title: '节点类型',
-      key:'clusterHeadType',
+      key: 'clusterHeadType',
       dataIndex: 'nodeType',
-      render: (_, record) => record.nodeType || '--',
+      render: (_, record) => record.nodeType || '请输入',
     },
     {
-      title: '节点配置名称',
-      key:'clusterHeadName',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>节点配置名称</p>,
+      key: 'clusterHeadName',
       dataIndex: 'nodeConfigName',
       editable: false,
-      render: (_, record) => record.nodeConfigName || '--',
+      render: (_, record) => record.nodeConfigName || '请输入',
     },
     {
       title: 'NPU （卡）',
-      key:'clusterHeadNpu',
+      key: 'clusterHeadNpu',
       dataIndex: 'npu',
       editable: true,
-      render: (_, record) => record.npu || '--',
+      render: (_, record) => record.npu || '请输入',
     },
     {
-      title: 'CPU (Core)',
-      key:'clusterHeadCpu',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'CPU (Core)'}</p>,
+      key: 'clusterHeadCpu',
       dataIndex: 'cpu',
       editable: true,
-      render: (_, record) => record.cpu || '--',
+      render: (_, record) => record.cpu || '请输入',
     },
     {
-      title: '内存 (G)',
-      key:'clusterHeadMemory',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'内存 (G)'}</p>,
+      key: 'clusterHeadMemory',
       dataIndex: 'memory',
       editable: true,
-      render: (_, record) => record.memory || '--',
+      render: (_, record) => record.memory || '请输入',
     },
     {
-      title: '最大副本数',
-      key:'clusterHeadMaxCopy',
+      title: <p style={{ color: '#b0a7a7' }}>最大副本数</p>,
+      key: 'clusterHeadMaxCopy',
       dataIndex: 'maxCopy',
       editable: false,
       render: (_, record) => record.maxCopy || '--',
     },
     {
-      title: '最小副本数',
-      key:'clusterHeadMinCopy',
+      title: <p style={{ color: '#b0a7a7' }}>最小副本数</p>,
+      key: 'clusterHeadMinCopy',
       dataIndex: 'minCopy',
       editable: false,
       render: (_, record) => record.minCopy || '--',
     },
     {
       title: 'NPU类型',
-      key:'clusterHeadType',
+      key: 'clusterHeadType',
       dataIndex: 'npuType',
       editable: true,
-      render: (_, record) => record.npuType || '--',
+      render: (_, record) => record.npuType || '请输入',
     },
   ];
   const handleSaveHeadTable = (row) => {
@@ -279,9 +279,9 @@ export default function RayClusterAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : validateWork }]}
+          rules={[{ validator: title.includes('节点配置名称') || title.includes('NPU类型') ? '' : validateWork }]}
         >
-          {title !== 'NPU类型' ? <Input ref={clusterWorkInputRef} onPressEnter={save} onBlur={save} /> :
+          {!title.includes('NPU类型') ? <Input ref={clusterWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
               ref={clusterWorkSelectRef}
               onBlur={save}
@@ -317,13 +317,13 @@ export default function RayClusterAddForm() {
     {
       key: '0',
       nodeType: 'worker',
-      nodeConfigName: '--',
-      cpu: '--',
-      memory: '--',
-      maxCopy: 8,
-      npu: '--',
-      minCopy: 0,
-      npuType: '--',
+      nodeConfigName: '请输入',
+      cpu: '请输入',
+      memory: '请输入',
+      maxCopy: '请输入',
+      npu: '请输入',
+      minCopy: '请输入',
+      npuType: '请输入',
     },
   ]);
   const [count, setCount] = useState(1);
@@ -334,58 +334,58 @@ export default function RayClusterAddForm() {
   const defaultClusterWorklTable = [
     {
       title: '节点类型',
-      key:'clusterWorkType',
+      key: 'clusterWorkType',
       dataIndex: 'nodeType',
-      render: (_, record) => record.nodeType || '--',
+      render: (_, record) => record.nodeType || '请输入',
     },
     {
-      title: '节点配置名称',
-      key:'clusterWorkName',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>节点配置名称</p>,
+      key: 'clusterWorkName',
       dataIndex: 'nodeConfigName',
       editable: true,
-      render: (_, record) => record.nodeConfigName || '--',
+      render: (_, record) => record.nodeConfigName || '请输入',
     },
     {
       title: 'NPU （卡）',
-      key:'clusterWorkNpu',
+      key: 'clusterWorkNpu',
       dataIndex: 'npu',
       editable: true,
-      render: (_, record) => record.npu || '--',
+      render: (_, record) => record.npu || '请输入',
     },
     {
-      title: 'CPU (Core)',
-      key:'clusterWorkCpu',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'CPU (Core)'}</p>,
+      key: 'clusterWorkCpu',
       dataIndex: 'cpu',
       editable: true,
-      render: (_, record) => record.cpu || '--',
+      render: (_, record) => record.cpu || '请输入',
     },
     {
-      title: '内存 (G)',
-      key:'clusterWorkMemory',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'内存 (G)'}</p>,
+      key: 'clusterWorkMemory',
       dataIndex: 'memory',
       editable: true,
-      render: (_, record) => record.memory || '--',
+      render: (_, record) => record.memory || '请输入',
     },
     {
-      title: '最大副本数',
-      key:'clusterWorkMaxCopy',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'最大副本数'}</p>,
+      key: 'clusterWorkMaxCopy',
       dataIndex: 'maxCopy',
       editable: true,
       render: (_, record) => record.maxCopy || 8,
     },
     {
-      title: '最小副本数',
-      key:'clusterWorkMinCopy',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'最小副本数'}</p>,
+      key: 'clusterWorkMinCopy',
       dataIndex: 'minCopy',
       editable: true,
       render: (_, record) => record.minCopy || 0,
     },
     {
       title: 'NPU类型',
-      key:'clusterWorkType',
+      key: 'clusterWorkType',
       dataIndex: 'npuType',
       editable: true,
-      render: (_, record) => record.npuType || '--',
+      render: (_, record) => record.npuType || '请输入',
     },
     {
       title: '操作',
@@ -403,14 +403,14 @@ export default function RayClusterAddForm() {
   const handleAddWorkTable = () => {
     const newData = {
       key: count,
-      memory: '--',
+      memory: '请输入',
       nodeType: 'worker',
-      nodeConfigName: '--',
-      npu: '--',
-      cpu: '--',
-      maxCopy: 8,
-      minCopy: 0,
-      npuType: '--',
+      nodeConfigName: '请输入',
+      npu: '请输入',
+      cpu: '请输入',
+      maxCopy: '请输入',
+      minCopy: '请输入',
+      npuType: '请输入',
     };
     setClusterWorkTableData([...clusterWorkTableData, newData]);
     setCount(count + 1);
@@ -464,18 +464,16 @@ export default function RayClusterAddForm() {
       if (Object.prototype.hasOwnProperty.call(clustetFormData.spec.headGroupSpec.rayStartParams, 'num-cpus')) {
         delete clustetFormData.spec.headGroupSpec.rayStartParams['num-cpus'];
       }
-      if (clusterHeadTableData[0].npu !== '--') {
-        clustetFormData.spec.headGroupSpec.rayStartParams.resources = `{"NPU":${clusterHeadTableData[0].npu}}`;
-      } else {
-        clustetFormData.spec.headGroupSpec.rayStartParams.resources = {};
+      if (clusterHeadTableData[0].npu !== '请输入') {
+        clustetFormData.spec.headGroupSpec.rayStartParams[resources] = `{"NPU":${clusterHeadTableData[0].npu}}`;
       }
-      if (clusterHeadTableData[0].npuType !== '--') {
+      if (clusterHeadTableData[0].npuType !== '请输入') {
         clustetFormData.spec.headGroupSpec.template.spec.containers[0]['schedulerName'] = 'volcano';
       }
     } else {
       clustetFormData.spec.headGroupSpec.rayStartParams['num-cpus'] = '0';
-      clustetFormData.spec.headGroupSpec.rayStartParams.resources = {};
     }
+    clustetFormData.spec.headGroupSpec.template.spec.containers[0].name = clusterHeadTableData[0].nodeConfigName;
     clustetFormData.spec.headGroupSpec.template.spec.containers[0].image = `${addClusterForm.getFieldsValue().clusterImagename}:${addClusterForm.getFieldsValue().clusterImageversion}`;
     clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['limits']['cpu'] = clusterHeadTableData[0].cpu;
     clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['limits']['memory'] = `${clusterHeadTableData[0].memory}G`;
@@ -487,7 +485,7 @@ export default function RayClusterAddForm() {
     if (addClusterForm.getFieldsValue().headVolumeMounts) {
       clustetFormData.spec.headGroupSpec.template.spec.containers[0]['volumeMounts'] = [yamlTojson(addClusterForm.getFieldsValue().headVolumeMounts)];
     }
-    if (clusterHeadTableData[0].npu !== '--') {
+    if (clusterHeadTableData[0].npu !== '请输入') {
       clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['limits'][clusterHeadTableData[0].npuType] = clusterHeadTableData[0].npu;
       clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['requests'][clusterHeadTableData[0].npuType] = clusterHeadTableData[0].npu;
     }
@@ -504,7 +502,7 @@ export default function RayClusterAddForm() {
       defaultWorkSingleData.template.spec.containers[0].resources['limits']['memory'] = `${item.memory}G`;
       defaultWorkSingleData.template.spec.containers[0].resources['requests']['cpu'] = item.cpu;
       defaultWorkSingleData.template.spec.containers[0].resources['requests']['memory'] = `${item.memory}G`;
-      if (item.npu !== '--') {
+      if (item.npu !== '请输入') {
         defaultWorkSingleData.template.spec.containers[0].resources['limits'][item.npuType] = item.npu;
         defaultWorkSingleData.template.spec.containers[0].resources['requests'][item.npuType] = item.npu;
       }
@@ -530,7 +528,7 @@ export default function RayClusterAddForm() {
         setTimeout(() => {
           history.push('/RayCluster');
         }, 500);
-      }else{
+      } else {
         let msg = '';
         msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
         messageApi.error(`创建失败,${msg}`);
@@ -544,7 +542,7 @@ export default function RayClusterAddForm() {
   useEffect(() => {
     let checkWorkvalue = [];
     clusterWorkTableData.forEach(item => {
-      let value = item.nodeConfigName == '--' || item.cpu == '--' || item.memory == '--' || (item.npu !== '--' && item.npuType === '--') || (item.npuType !== '--' && item.npu === '--');
+      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入'|| item.minCopy == '请输入'|| item.maxCopy == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
       if (value) {
         checkWorkvalue.push('false');
       } else {
@@ -560,7 +558,7 @@ export default function RayClusterAddForm() {
   useEffect(() => {
     let checkHeadvalue = [];
     clusterHeadTableData.forEach(item => {
-      let value = item.cpu == '--' || item.memory == '--' || (item.npu !== '--' && item.npuType === '--') || (item.npuType !== '--' && item.npu === '--');
+      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
       if (value) {
         checkHeadvalue.push('false');
       } else {
@@ -623,7 +621,7 @@ export default function RayClusterAddForm() {
         </div>
         <div className='rayAddForm_info'>
           <p className='rayAddForm_head rayAddForm_head_bold'>head节点规格配置</p>
-          <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'--'</p>
+          <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'请输入'</p>
           <Form.Item label="" >
             <Table
               components={headComponents}
@@ -712,7 +710,7 @@ export default function RayClusterAddForm() {
         </div>
         <div className='rayAddForm_info'>
           <p className='rayAddForm_head rayAddForm_head_bold'>worker节点规格配置</p>
-          <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：节点配置名称、CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'--'</p>
+          <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：节点配置名称、CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'请输入'</p>
           <Table
             components={workComponents}
             rowClassName={() => 'editable-row'}
