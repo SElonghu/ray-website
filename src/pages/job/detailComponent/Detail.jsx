@@ -355,7 +355,7 @@ export default function Detail() {
         <p className='detail_common_title4'>无</p>
       }
       <p className='split_line'></p>
-      <p className='detail_common_title2'>wodk节点规格配置</p>
+      <p className='detail_common_title2'>worker节点规格配置</p>
       <Table columns={detailHeadConfigColumns} pagination={false} dataSource={jobWorkTableData} />
       <div className='detail_cluster_code'>
         <p className='detail_config_name'>volumes</p>
