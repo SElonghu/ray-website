@@ -20,7 +20,11 @@ data:
     {{- include "grafana.configData" . | nindent 2 }}
     [server]
       domain = {{ index .Values "grafana.ini" "server" "domain" }}
-      root_url = "https://{{ index .Values "grafana.ini" "server" "domain" }}/grafana/"
+      {{- if .Values.openFuyao }}
+      root_url = "https://{{ index .Values "grafana.ini" "server" "domain" }}/rest/ray/grafana/"
+      {{- else }}
+      root_url = "http://{{ index .Values "grafana.ini" "server" "domain" }}/rest/ray/grafana/"
+      {{- end }}      
       serve_from_sub_path = true
     [security]
       allow_embedding = true
