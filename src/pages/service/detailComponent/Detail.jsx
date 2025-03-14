@@ -41,6 +41,7 @@ export default function Detail() {
   const [isGetDetail, setIsGetDetail] = useState(false);
   const [isHasServiceHeadEnv, setIsHasServiceHeadEnv] = useState(false);
   const [isHasServiceWorkEnv, setIsHasServiceWorkEnv] = useState(false);
+  const [detailUrl, setDetailUrl] = useState();
   const detailHeadConfigColumns = [
     {
       title: '节点类型',
@@ -141,6 +142,7 @@ export default function Detail() {
         detailInfo[4].value = res.data.data.create_time;
         detailInfo[5].value = res.data.data.update_time;
         setDetailInfo(detailInfo);
+        setDetailUrl(res.data.data.dashboard_address ? `${(widnow.location.oragin).split(':')[0]}:${res.data.data.dashboard_address.split(':')[0]}` : '');
         let configData = yamlTojson(res.data.data.config_detail);
         setServerConfigData(configData.spec.serveConfigV2);
         const headGroupSpec = configData.spec.rayClusterConfig.headGroupSpec;
@@ -165,12 +167,12 @@ export default function Detail() {
           {
             type: 'head',
             name: '',
-            npu: Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0].resources.limits, 'npu') ? headGroupSpec.template.spec.containers[0].resources.limits.npu : '',
+            npu: headNpuKeyArr.length ? headGroupSpec.template.spec.containers[0].resources.limits[headNpuKeyArr[0]] : '',
             cpu: headGroupSpec.template.spec.containers[0].resources.limits.cpu,
             memory: headGroupSpec.template.spec.containers[0].resources.limits.memory,
             maxCopy: '',
             minCopy: '',
-            npuType: headNpuKeyArr.length ? headGroupSpec.template.spec.containers[0].resources.limits[headNpuKeyArr[0]] : '',
+            npuType: headNpuKeyArr.length ? headNpuKeyArr[0] : '',
           }
         )
         const workerGroupSpecs = configData.spec.rayClusterConfig.workerGroupSpecs;
@@ -193,8 +195,8 @@ export default function Detail() {
               memory: item.template.spec.containers[0].resources.limits.memory,
               maxCopy: item.maxReplicas,
               minCopy: item.minReplicas,
-              npu: Object.prototype.hasOwnProperty.call(item.template.spec.containers[0].resources.limits, 'npu') ? item.template.spec.containers[0].resources.limits.npu : '',
-              npuType: npuKeyArr.length ? item.template.spec.containers[0].resources.limits[npuKeyArr[0]] : '',
+              npu: npuKeyArr.length ? item.template.spec.containers[0].resources.limits[npuKeyArr[0]] : '',
+              npuType: npuKeyArr.length ? npuKeyArr[0] : '',
             }
           )
           // 获取workenv
@@ -209,7 +211,7 @@ export default function Detail() {
         setServiceWorkEnv(filterRepeatVolume(serviceWorkEnvData));
         setServiceHeadTableData(serviceHeadTableSource);
         setIsGetDetail(true);
-      }else{
+      } else {
         let msg = '';
         msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
         messageApi.error(`${serviceName}获取失败,${msg}`);
@@ -230,10 +232,10 @@ export default function Detail() {
     <p className='detail_dashboard'>
       <InfoCircleOutlined style={{ color: '#346ac4', margin: '0 12px 0 32px' }} />
       监控详情请前往
-      <Link to={{ pathname: `/RayOverview` }} style={{ color: '#346ac4' }}>Ray Dashboard</Link>
+      <a href={detailUrl} target='_blank' style={{ color: '#346ac4' }}>Ray Dashboard</a>
       查看
     </p>
-    <div className='detail_info detail_common_content'>
+    <div className='ray_detail_info detail_common_content'>
       <p className='detail_common_title'>基本信息</p>
       <div className='detail_info_row'>
         {detailInfo.map(item => (
@@ -267,7 +269,7 @@ export default function Detail() {
       <p className='split_line'></p>
       <p className='detail_common_title2'>head节点规格配置</p>
       <Table columns={detailHeadConfigColumns} pagination={false} dataSource={serviceHeadTableData} />
-      <Checkbox checked={serviceHeadChangeWork} disabled >允许头节点处理换工作负载</Checkbox>
+      <Checkbox checked={serviceHeadChangeWork} disabled >允许头节点处理工作负载</Checkbox>
       <div className='detail_cluster_code'>
         <p className='detail_config_name'>volumes</p>
         <p className='detail_config_name'>volumeMounts</p>
@@ -332,5 +334,5 @@ export default function Detail() {
         <p className='detail_common_title4'>无</p>
       }
     </div>
-  </div>;
+  </div >;
 }

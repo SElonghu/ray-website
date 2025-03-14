@@ -715,7 +715,7 @@ export default function RayJobAddForm() {
             />
           </Form.Item>
           <Form.Item className='defaultJobAddForm' label="" name="check" valuePropName="checked">
-            <Checkbox >允许头节点处理换工作负载</Checkbox>
+            <Checkbox >允许头节点处理工作负载</Checkbox>
           </Form.Item>
           <div className='volumesContent defaultJobAddForm' style={{ marginTop: '32px' }}>
             <p>volumes</p>
