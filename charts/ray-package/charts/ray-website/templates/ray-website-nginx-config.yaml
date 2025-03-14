@@ -57,12 +57,14 @@ data:
                 rewrite ^ /dist/ray.mjs break; 
             }
     
-            {{ if .Values.backend.ray }}
             location /rest/ray/rest/v1 {
                 rewrite ^/rest/ray(.*)$ $1 break;
                 proxy_pass {{ .Values.backend.ray }};
             }
-            {{ end }}
+    
+            location /rest/ray/grafana {
+                proxy_pass http://{{ .Release.Name }}-grafana.{{ .Release.Namespace }}.svc:80;
+            }  
     
         }
     }
