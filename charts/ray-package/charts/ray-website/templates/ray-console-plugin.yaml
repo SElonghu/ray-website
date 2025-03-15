@@ -19,6 +19,6 @@ spec:
     type: Service
     service:
       name: ray-website
-      namespace: {{ .Values.namespace }}
+      namespace: {{ .Release.Namespace }}
       port: {{ .Values.service.port }}
   enabled: true
