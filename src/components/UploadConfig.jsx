@@ -15,8 +15,9 @@ import useLocalStorage from '@/hooks/useLocalStorage';
 import CodeMirrorEditor from '@/components/CodeMirrorEditor';
 import { useState, createRef } from 'openinula';
 import fileimg from '@/assets/images/file.png';
-import { jsonToYaml, yamlTojson } from '@/tools/utils';
+import { jsonToYaml, yamlTojson, exportYamlOutPut } from '@/tools/utils';
 import { useEffect } from 'react';
+import { clusterSample, jobSample, serviceSample } from '@/common/constants';
 /**
  * 
  * @param title 对话框标题
@@ -111,6 +112,18 @@ export default function UploadConfig({
     };
     reader.readAsText(file.originFileObj);
   };
+  const exportAddYaml = () => {
+    let yaml = '';
+    if (downloadType === 'raycluster') {
+      yaml = clusterSample;
+    } else if (downloadType === 'rayjob') {
+      yaml = jobSample;
+    } else {
+      yaml = serviceSample;
+    }
+    exportYamlOutPut(`${downloadType}-sample`, yaml);
+    messageApi.success('下载成功');
+  };
   useEffect(() => {
     if (!open) {
       setParamsYamlData('');
@@ -120,14 +133,14 @@ export default function UploadConfig({
   return <Modal width={800} getContainer={false} className={`modal_flex_uploadConfig ${currentTheme === 'dark' ? 'dark_box' : ''}`} open={open} title={title} onCancel={cancelFn} destroyOnClose
     footer={[
       <Fragment>
-        <Button onClick={cancelFn}>{cancelText}</Button>
-        <Button disabled={isClickUpload} onClick={() => propsServiceUpload(paramsYamlData)}>{confirmText}</Button>
+        <Button className='cancel_btn' onClick={cancelFn}>{cancelText}</Button>
+        <Button className='primary_btn' disabled={isClickUpload} onClick={() => propsServiceUpload(paramsYamlData)}>{confirmText}</Button>
       </Fragment>,
     ]}>
     {contextHolder}
     <div className='downloadContent'>
       <DownloadOutlined className='textColor' />
-      <a className='textColor downloadText' href={`/${downloadType}-sample.yaml`} download={`${downloadType}-sample.yaml`}>{downloadText}</a>
+      <p className='textColor downloadText' onClick={exportAddYaml}>{downloadText}</p>
     </div>
     <div className='uploadContent'>
       <img src={fileimg} alt="" className='uploadContentImg' />

@@ -17,7 +17,7 @@ export default function BreadCrumbCom({
   const itemRender = (currentRoute, params, itemList, paths) => {
     const isLast = currentRoute?.path === itemList[itemList.length - 1]?.path;
     return (isLast || currentRoute.disabled) ? (
-      <span style={{ color: 'rgba(0, 0, 0, 0.88)' }}>{currentRoute.title}</span>
+      <span >{currentRoute.title}</span>
     ) : (
       <Link to={`/${paths.join('')}`}>{currentRoute.title}</Link>
     );

@@ -24,7 +24,7 @@ export default function RayJobAddConfig() {
   }, [currentTheme]);
   return <div className="child_content">
     <BreadCrumbCom className="create_bread" items={[
-      { title: 'Ray', path: `/` },
+      { title: 'Ray', disabled: true },
       { title: 'RayJob', path: `/RayJob` },
       { title: '创建配置', path: `/addConfig` },
     ]} />

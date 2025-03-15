@@ -40,6 +40,7 @@ export default function Detail() {
   const [clusterWorkVolumesData, setClusterWorkVolumesData] = useState();
   const [clusterWorkVolumeMountsData, setClusterWorkVolumeMountsData] = useState();
   const [isGetClusterDetail, setIsGetClusterDetail] = useState(false);
+  const [detailUrl, setDetailUrl] = useState();
   const detailHeadConfigColumns = [
     {
       title: '节点类型',
@@ -157,6 +158,7 @@ export default function Detail() {
         detailInfo[7].value = res.data.data.create_time;
         detailInfo[8].value = res.data.data.update_time;
         setDetailInfo(detailInfo);
+        setDetailUrl(res.data.data.dashboard_port ? `${(widnow.location.oragin).split(':')[0]}:${res.data.data.dashboard_port}` : '');
         let configData = yamlTojson(res.data.data.config_detail);
         const headGroupSpec = configData.spec.headGroupSpec;
         const workerGroupSpecs = configData.spec.workerGroupSpecs;
@@ -177,16 +179,17 @@ export default function Detail() {
         let clusterHeadTableSource = [];
         const headLimitsKeys = Object.keys(headGroupSpec.template.spec.containers[0].resources.limits);
         const headNpuKeyArr = headLimitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
+
         clusterHeadTableSource.push(
           {
             type: 'head',
             name: headGroupSpec.template.spec.containers[0].name,
-            npu: Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0].resources.limits, 'npu') ? headGroupSpec.template.spec.containers[0].resources.limits.npu : '',
+            npu: headNpuKeyArr.length ? headGroupSpec.template.spec.containers[0].resources.limits[headNpuKeyArr[0]] : '',
             cpu: headGroupSpec.template.spec.containers[0].resources.limits.cpu,
             memory: headGroupSpec.template.spec.containers[0].resources.limits.memory,
             maxCopy: headGroupSpec.maxReplicas,
             minCopy: headGroupSpec.minReplicas,
-            npuType: headNpuKeyArr.length ? headGroupSpec.template.spec.containers[0].resources.limits[headNpuKeyArr[0]] : '',
+            npuType: headNpuKeyArr.length ? headNpuKeyArr[0] : '',
           }
         )
         let workEnvData = [];
@@ -204,12 +207,12 @@ export default function Detail() {
             {
               type: 'worker',
               name: item.template.spec.containers[0].name,
-              npu: Object.prototype.hasOwnProperty.call(item.template.spec.containers[0].resources.limits, 'npu') ? item.template.spec.containers[0].resources.limits.npu : '',
+              npu: npuKeyArr.length ? item.template.spec.containers[0].resources.limits[npuKeyArr[0]] : '',
               cpu: item.template.spec.containers[0].resources.limits.cpu,
               memory: item.template.spec.containers[0].resources.limits.memory,
               maxCopy: item.maxReplicas,
               minCopy: item.minReplicas,
-              npuType: npuKeyArr.length ? item.template.spec.containers[0].resources.limits[npuKeyArr[0]] : '',
+              npuType: npuKeyArr.length ? npuKeyArr[0]: '',
             }
           )
           // 获取workenv
@@ -246,10 +249,10 @@ export default function Detail() {
     <p className='detail_dashboard'>
       <InfoCircleOutlined style={{ color: '#346ac4', margin: '0 12px 0 32px' }} />
       监控详情请前往
-      <Link to={{ pathname: `/RayOverview` }} style={{ color: '#346ac4' }}>Ray Dashboard</Link>
+      <a href={detailUrl} target='_blank' style={{ color: '#346ac4' }}>Ray Dashboard</a>
       查看
     </p>
-    <div className='detail_info detail_common_content'>
+    <div className='ray_detail_info detail_common_content'>
       <p className='detail_common_title'>基本信息</p>
       <div className='detail_info_row'>
         {detailInfo.map(item => (
@@ -276,7 +279,7 @@ export default function Detail() {
     <div className='detail_cluster detail_common_content'>
       <p className='detail_common_title2'>head节点规格配置</p>
       <Table columns={detailHeadConfigColumns} pagination={false} dataSource={clusterHeadTableData} />
-      <Checkbox checked={clusterHeadChangeWork} disabled >允许头节点处理换工作负载</Checkbox>
+      <Checkbox checked={clusterHeadChangeWork} disabled >允许头节点处理工作负载</Checkbox>
       <div className='detail_cluster_code'>
         <p className='detail_config_name'>volumes</p>
         <p className='detail_config_name'>volumeMounts</p>
@@ -308,7 +311,7 @@ export default function Detail() {
         <p className='detail_common_title4'>无</p>
       }
       <p className='split_line'></p>
-      <p className='detail_common_title2'>wodk节点规格配置</p>
+      <p className='detail_common_title2'>worker节点规格配置</p>
       <Table columns={detailHeadConfigColumns} pagination={false} dataSource={clusterWorkTableData} />
       <div className='detail_cluster_code'>
         <p className='detail_config_name'>volumes</p>

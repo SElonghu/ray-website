@@ -9,8 +9,9 @@ MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import BreadCrumbCom from '@/components/BreadCrumbCom';
 import { containerRouterPrefix, ResponseCode, timePeriodOptions } from '@/common/constants';
+import { QuestionCircleOutlined } from '@ant-design/icons';
 import { useHistory, Link } from 'inula-router';
-import { Select } from 'antd';
+import { Select, Tooltip } from 'antd';
 import { useCallback, useEffect, useState } from 'openinula';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import QuickStart from '@/components/QuickStart';
@@ -26,63 +27,9 @@ import { filterTimeValue } from '@/tools/utils';
 import dayjs from 'dayjs';
 export default function RayOverview() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
-  const resourceColor = ['#43CBB8', '#4B8BEA', '#F9A975', '#B4A2FF', '#EB96F5'];
   const history = useHistory();
-  const [cpuData1, setCpuData1] = useState(['cccc', 'ddd']);
-  const [isCpu1Legend, setIsCpu1Legend] = useState(false);
+  const grafanaUrl = window.location.origin;
   const [isQuickstart, setIsQuickstart] = useState(false);
-  const cpu1Option = {
-    tooltip: {
-      trigger: 'axis'
-    },
-    xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-    },
-    grid: {
-      left: '3%',
-      top: '8%',
-      right: '5%',
-      bottom: '20%',
-      containLabel: true,
-    },
-    yAxis: {
-      type: 'value'
-    },
-    series: [
-      {
-        name: 'Email',
-        type: 'line',
-        stack: 'Total',
-        data: [120, 132, 101, 134, 90, 230, 210]
-      },
-      {
-        name: 'Union Ads',
-        type: 'line',
-        stack: 'Total',
-        data: [220, 182, 191, 234, 290, 330, 310]
-      },
-      {
-        name: 'Video Ads',
-        type: 'line',
-        stack: 'Total',
-        data: [150, 232, 201, 154, 190, 330, 410]
-      },
-      {
-        name: 'Direct',
-        type: 'line',
-        stack: 'Total',
-        data: [320, 332, 301, 334, 390, 330, 320]
-      },
-      {
-        name: 'Search Engine',
-        type: 'line',
-        stack: 'Total',
-        data: [820, 932, 901, 934, 1290, 1330, 1320]
-      }
-    ]
-  };
   const [overviewSeletor, setOverviewSeletor] = useState(
     [
       {
@@ -95,7 +42,7 @@ export default function RayOverview() {
         img: rayservice,
         num: 0,
         title: '活跃RayService',
-        path: '/RayService',
+        path: '/RayServices',
       },
       {
         img: rayjob,
@@ -111,8 +58,8 @@ export default function RayOverview() {
       },
     ]
   );
-  const [startTime, setStartTime] = useState(dayjs());
-  const [endTime, setEndTime] = useState(dayjs().add(10, 'minute'));
+  const [startTime, setStartTime] = useState(dayjs().subtract(10, 'minute'));
+  const [endTime, setEndTime] = useState(dayjs());
   const getOverviewData = async () => {
     try {
       const res = await getOverviewNum();
@@ -165,7 +112,7 @@ export default function RayOverview() {
   }, [currentTheme]);
   return <div className="child_content">
     <BreadCrumbCom className="create_bread" items={[
-      { title: 'openFuyao Ray', path: `/RayOverview` },
+      { title: 'Ray', disabled: true },
       { title: '概览', path: `/` },
     ]} />
     <div className="overview_content">
@@ -193,7 +140,7 @@ export default function RayOverview() {
           <p className="overview_echarts_top_title">集群监控</p>
           <div>
             <Select options={timePeriodOptions} onChange={handleChangeTime} defaultValue={'近十分钟'} style={{ minWidth: '144px', marginRight: '16px' }} />
-            <a className="overview_echarts_top_link" href="" target='_blank' >View in Grafana</a>
+            <a className="overview_echarts_top_link" href={`${grafanaUrl}/grafana`} target='_blank' >View in Grafana</a>
           </div>
 
         </div>
@@ -207,6 +154,9 @@ export default function RayOverview() {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>CPU使用率</p>
+              <Tooltip placement="topLeft" title={'"CPU使用率"表示当前使用CPU占托管CPU的比率，而非整个服务器CPU的比率。'}>
+                <QuestionCircleOutlined className="overview_tootip" />
+              </Tooltip>
             </div>
             <iframe src={`/rest/ray/grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=2&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
@@ -221,6 +171,9 @@ export default function RayOverview() {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>内存使用率</p>
+              <Tooltip placement="topLeft" title={'"内存使用率"表示当前使用内存占托管内存的比率，而非整个服务器内存的比率。'}>
+                <QuestionCircleOutlined className="overview_tootip" />
+              </Tooltip>
             </div>
             <iframe src={`/rest/ray/grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=4&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
@@ -235,6 +188,9 @@ export default function RayOverview() {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>GPU使用率</p>
+              <Tooltip placement="topLeft" title={'"GPU使用率"表示当前使用GPU占托管GPU的比率，而非整个服务器GPU的比率。'}>
+                <QuestionCircleOutlined className="overview_tootip" />
+              </Tooltip>
             </div>
             <iframe src={`/rest/ray/grafana/d-solo/rayDefaultDashboard/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=8&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>
@@ -255,6 +211,9 @@ export default function RayOverview() {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>NPU使用率</p>
+              <Tooltip placement="topLeft" title={'"NPU使用率"表示当前使用NPU占托管NPU的比率，而非整个服务器NPU的比率。'}>
+                <QuestionCircleOutlined className="overview_tootip" />
+              </Tooltip>
             </div>
             <iframe src={`/rest/ray/grafana/d-solo/rayDefaultDashboard1/default-dashboard?orgId=1&from=${startTime}&to=${endTime}&timezone=browser&var-datasource=PBFA97CFB590B2093&var-SessionName=$__all&var-Instance=$__all&panelId=49&__feature.dashboardSceneSolo&theme=light`} width="100%" height="314" frameborder="0"></iframe>
           </div>

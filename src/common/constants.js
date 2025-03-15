@@ -197,7 +197,6 @@ export const addFormDefault = {
         "dashboard-host": "0.0.0.0",
         "dashboard-port": "8265",
         "num-cpus": "0",
-        resources: {}
       },
       serviceType: "NodePort",
       template: {
@@ -470,4 +469,239 @@ export const jobAddFormWorkGroupData = {
     }
   }
 }
+
+export const clusterSample = `
+apiVersion: ray.io/v1
+kind: RayCluster
+metadata:
+  name: raycluster-sample-1
+  namespace: vcjob
+spec:
+  rayVersion: '2.9.0'
+  enableInTreeAutoscaling: true
+  autoscalerOptions:
+    upscalingMode: Default
+    idleTimeoutSeconds: 120
+    imagePullPolicy: IfNotPresent
+    securityContext: {}
+    env: []
+    envFrom: []
+    resources:
+      limits:
+        cpu: "500m"
+        memory: "512Mi"
+      requests:
+        cpu: "500m"
+        memory: "512Mi"
+  headGroupSpec:
+    serviceType: NodePort
+    rayStartParams:
+      num-cpus: "0"
+      dashboard-host: '0.0.0.0'
+      dashboard-port: '8265'
+    template:
+      spec:
+        containers:
+        - name: ''
+          image: docker.io/rayproject/ray:2.41.0 
+          ports:
+          - containerPort: 6379
+            name: gcs
+          - containerPort: 8265
+            name: dashboard
+          - containerPort: 10001
+            name: client
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh","-c","ray stop"]
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "1000Mi"
+            limits:
+              cpu: "300m"
+              memory: "1000Mi"
+          volumeMounts:
+            - mountPath: /tmp-ms
+              name: host-pvc-vol
+        volumes:
+          - name: host-pvc-vol
+            persistentVolumeClaim:
+              claimName: host-512m-pvc
+  workerGroupSpecs:
+  - replicas: 0
+    minReplicas: 0
+    maxReplicas: 8
+    groupName: small-group
+    rayStartParams: {}
+    template:
+      spec:
+        containers:
+        - name: ray-worker
+          image: docker.io/rayproject/ray:2.41.0
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh","-c","ray stop"]
+          resources:
+            limits:
+              cpu: "4"
+              memory: "4G"
+            requests:
+              cpu: "4"
+              memory: "4G"
+
+`
+
+export const jobSample =`
+apiVersion: ray.io/v1
+kind: RayJob
+metadata:
+  name: rayjob-sample
+spec:
+  entrypoint: python13 -c "print('Hello Kubeary RayJob!', end=' ')"
+  rayClusterSpec:
+    rayVersion: '2.41.0' 
+    headGroupSpec:
+      rayStartParams: {}
+      template:
+        spec:
+          containers:
+            - name: ''
+              image: docker.io/rayproject/ray:2.41.0
+              ports:
+                - containerPort: 6379
+                  name: gcs-server
+                - containerPort: 8265
+                  name: dashboard
+                - containerPort: 10001
+                  name: client
+              resources:
+                limits:
+                  cpu: "1"
+                requests:
+                  cpu: "200m"
+    workerGroupSpecs:
+      - replicas: 0
+        minReplicas: 0
+        maxReplicas: 5
+        groupName: small-group
+        rayStartParams: {}
+        template:
+          spec:
+            containers:
+              - name: ray-worker
+                image: docker.io/rayproject/ray:2.41.0
+                resources:
+                  limits:
+                    cpu: "1"
+                  requests:
+                    cpu: "200m"
+
+`
+
+export const serviceSample =`
+apiVersion: ray.io/v1
+kind: RayService
+metadata:
+  name: rayservice-sample
+  namespace: vcjob
+spec:
+  serveConfigV2: |
+    applications:
+      - name: fruit_app
+        import_path: fruit.deployment_graph
+        route_prefix: /fruit
+        runtime_env:
+          working_dir: "https://github.com/ray-project/test_dag/archive/78b4a5da38796123d9f9ffff59bab2792a043e95.zip"
+        deployments:
+          - name: MangoStand
+            num_replicas: 2
+            max_replicas_per_node: 1
+            user_config:
+              price: 3
+            ray_actor_options:
+              num_cpus: 0.1
+          - name: OrangeStand
+            num_replicas: 1
+            user_config:
+              price: 2
+            ray_actor_options:
+              num_cpus: 0.1
+          - name: PearStand
+            num_replicas: 1
+            user_config:
+              price: 1
+            ray_actor_options:
+              num_cpus: 0.1
+          - name: FruitMarket
+            num_replicas: 1
+            ray_actor_options:
+              num_cpus: 0.1
+      - name: math_app
+        import_path: conditional_dag.serve_dag
+        route_prefix: /calc
+        runtime_env:
+          working_dir: "https://github.com/ray-project/test_dag/archive/78b4a5da38796123d9f9ffff59bab2792a043e95.zip"
+        deployments:
+          - name: Adder
+            num_replicas: 1
+            user_config:
+              increment: 3
+            ray_actor_options:
+              num_cpus: 0.1
+          - name: Multiplier
+            num_replicas: 1
+            user_config:
+              factor: 5
+            ray_actor_options:
+              num_cpus: 0.1
+          - name: Router
+            num_replicas: 1
+  rayClusterConfig:
+    rayVersion: '2.41.0'
+    headGroupSpec:
+      rayStartParams: {}
+      template:
+        spec:
+          containers:
+            - name: ''
+              image: docker.io/rayproject/ray:2.41.0
+              resources:
+                limits:
+                  cpu: 2
+                  memory: 2Gi
+                requests:
+                  cpu: 2
+                  memory: 2Gi
+              ports:
+                - containerPort: 6379
+                  name: gcs-server
+                - containerPort: 8265
+                  name: dashboard
+                - containerPort: 10001
+                  name: client
+                - containerPort: 8000
+                  name: serve
+    workerGroupSpecs:
+      - replicas: 1
+        minReplicas: 1
+        maxReplicas: 5
+        groupName: small-group
+        rayStartParams: {}
+        template:
+          spec:
+            containers:
+              - name: ray-worker
+                image: docker.io/rayproject/ray:2.41.0
+                resources:
+                  limits:
+                    cpu: "1"
+                    memory: "2Gi"
+                  requests:
+                    cpu: "500m"
+                    memory: "2Gi"
+
+`
 

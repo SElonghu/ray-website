@@ -9,10 +9,11 @@ MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import { Space, Select, Checkbox, Table, Button, Form, Input, message, Popconfirm, ConfigProvider } from 'antd';
 import zhCN from 'antd/es/locale/zh_CN';
+import copy from 'copy-to-clipboard';
 import { ResponseCode } from '@/common/constants';
 import { useHistory } from 'inula-router';
 import Inula, { useEffect, useState, createRef, useContext, useRef } from 'openinula';
-import { PlusCircleOutlined, DeleteOutlined } from '@ant-design/icons';
+import { PlusCircleOutlined, DeleteOutlined, CopyOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import CodeMirrorEditor from '@/components/CodeMirrorEditor';
 import { workHeadConfigTh, jsonToYaml, yamlTojson } from '@/tools/utils';
@@ -88,9 +89,9 @@ export default function RayAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : validateHeadService }]}
+          rules={[{ validator: title.includes('节点配置名称') || title.includes('NPU类型') ? '' : validateHeadService }]}
         >
-          {title !== 'NPU类型' ? <Input ref={serviceHeadInputRef} onBlur={save} /> :
+          {!title.includes('NPU类型') ? <Input ref={serviceHeadInputRef} onBlur={save} /> :
             <Select
               ref={serviceHeadSelectRef}
               onBlur={save}
@@ -125,13 +126,13 @@ export default function RayAddForm() {
     {
       key: '0',
       nodeType: 'head',
-      nodeConfigName: '--',
-      memory: '--',
+      nodeConfigName: '请输入',
+      memory: '请输入',
       maxCopy: '--',
       minCopy: '--',
-      npuType: '--',
-      npu: '--',
-      cpu: '--',
+      npuType: '请输入',
+      npu: '请输入',
+      cpu: '请输入',
     },
   ]);
   const defaultServiceHeadlTable = [
@@ -139,45 +140,45 @@ export default function RayAddForm() {
       title: '节点类型',
       key: 'serviceHeadType',
       dataIndex: 'nodeType',
-      render: (_, record) => record.nodeType || '--',
+      render: (_, record) => record.nodeType || '请输入',
     },
     {
-      title: '节点配置名称',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>节点配置名称</p>,
       key: 'serviceHeadName',
       dataIndex: 'nodeConfigName',
       editable: false,
-      render: (_, record) => record.nodeConfigName || '--',
+      render: (_, record) => record.nodeConfigName || '请输入',
     },
     {
       title: 'NPU （卡）',
       key: 'serviceHeadNpu',
       dataIndex: 'npu',
       editable: true,
-      render: (_, record) => record.npu || '--',
+      render: (_, record) => record.npu || '请输入',
     },
     {
-      title: 'CPU (Core)',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'CPU (Core)'}</p>,
       key: 'serviceHeadCpu',
       dataIndex: 'cpu',
       editable: true,
-      render: (_, record) => record.cpu || '--',
+      render: (_, record) => record.cpu || '请输入',
     },
     {
-      title: '内存 (G)',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'内存 (G)'}</p>,
       key: 'serviceHeadMemory',
       dataIndex: 'memory',
       editable: true,
-      render: (_, record) => record.memory || '--',
+      render: (_, record) => record.memory || '请输入',
     },
     {
-      title: '最大副本数',
+      title: <p style={{ color: '#b0a7a7' }}>最大副本数</p>,
       key: 'serviceHeadMaxCopy',
       dataIndex: 'maxCopy',
       editable: false,
       render: (_, record) => record.maxCopy || '--',
     },
     {
-      title: '最小副本数',
+      title: <p style={{ color: '#b0a7a7' }}>最小副本数</p>,
       key: 'serviceHeadMinCopy',
       dataIndex: 'minCopy',
       editable: false,
@@ -188,7 +189,7 @@ export default function RayAddForm() {
       key: 'serviceHeadType',
       dataIndex: 'npuType',
       editable: true,
-      render: (_, record) => record.npuType || '--',
+      render: (_, record) => record.npuType || '请输入',
     },
   ];
   const handleSaveHeadTable = (row) => {
@@ -279,9 +280,9 @@ export default function RayAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: title === '节点配置名称' || title === 'NPU类型' ? '' : validateWorkService }]}
+          rules={[{ validator: title.includes('节点配置名称') || title.includes('NPU类型') ? '' : validateWorkService }]}
         >
-          {title !== 'NPU类型' ? <Input ref={serviceWorkInputRef} onPressEnter={save} onBlur={save} /> :
+          {!title.includes('NPU类型') ? <Input ref={serviceWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
               ref={serviceWokrSelectRef}
               onBlur={save}
@@ -317,13 +318,13 @@ export default function RayAddForm() {
     {
       key: '0',
       nodeType: 'worker',
-      nodeConfigName: '--',
-      maxCopy: 8,
-      minCopy: 0,
-      npu: '--',
-      cpu: '--',
-      memory: '--',
-      npuType: '--',
+      nodeConfigName: '请输入',
+      maxCopy: '请输入',
+      minCopy: '请输入',
+      npu: '请输入',
+      cpu: '请输入',
+      memory: '请输入',
+      npuType: '请输入',
     },
   ]);
   const [count, setCount] = useState(1);
@@ -336,45 +337,45 @@ export default function RayAddForm() {
       title: '节点类型',
       key: 'serviceWorkType',
       dataIndex: 'nodeType',
-      render: (_, record) => record.nodeType || '--',
+      render: (_, record) => record.nodeType || '请输入',
     },
     {
-      title: '节点配置名称',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>节点配置名称</p>,
       key: 'serviceWorkName',
       dataIndex: 'nodeConfigName',
       editable: true,
-      render: (_, record) => record.nodeConfigName || '--',
+      render: (_, record) => record.nodeConfigName || '请输入',
     },
     {
       title: 'NPU （卡）',
       key: 'serviceWorkNpu',
       dataIndex: 'npu',
       editable: true,
-      render: (_, record) => record.npu || '--',
+      render: (_, record) => record.npu || '请输入',
     },
     {
-      title: 'CPU (Core)',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'CPU (Core)'}</p>,
       key: 'serviceWorkCpu',
       dataIndex: 'cpu',
       editable: true,
-      render: (_, record) => record.cpu || '--',
+      render: (_, record) => record.cpu || '请输入',
     },
     {
-      title: '内存 (G)',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'内存 (G)'}</p>,
       key: 'serviceWorkMemory',
       dataIndex: 'memory',
       editable: true,
-      render: (_, record) => record.memory || '--',
+      render: (_, record) => record.memory || '请输入',
     },
     {
-      title: '最大副本数',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'最大副本数'}</p>,
       key: 'serviceWorkMaxCopy',
       dataIndex: 'maxCopy',
       editable: true,
       render: (_, record) => record.maxCopy || 8,
     },
     {
-      title: '最小副本数',
+      title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'最小副本数'}</p>,
       key: 'serviceWorkMinCopy',
       dataIndex: 'minCopy',
       editable: true,
@@ -385,7 +386,7 @@ export default function RayAddForm() {
       key: 'serviceWorkType',
       dataIndex: 'npuType',
       editable: true,
-      render: (_, record) => record.npuType || '--',
+      render: (_, record) => record.npuType || '请输入',
     },
     {
       title: '操作',
@@ -404,13 +405,13 @@ export default function RayAddForm() {
     const newData = {
       key: count,
       nodeType: 'worker',
-      nodeConfigName: '--',
-      cpu: '--',
-      memory: '--',
-      maxCopy: 8,
-      minCopy: 0,
-      npu: '--',
-      npuType: '--',
+      nodeConfigName: '请输入',
+      cpu: '请输入',
+      memory: '请输入',
+      maxCopy: '请输入',
+      minCopy: '请输入',
+      npu: '请输入',
+      npuType: '请输入',
     };
     setServiceWorkTableData([...serviceWorkTableData, newData]);
     setCount(count + 1);
@@ -466,18 +467,16 @@ export default function RayAddForm() {
       if (Object.prototype.hasOwnProperty.call(serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams, 'num-cpus')) {
         delete serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams['num-cpus'];
       }
-      if (serviceHeadTableData[0].npu !== '--') {
+      if (serviceHeadTableData[0].npu !== '请输入') {
         serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams.resources = `{"NPU":${serviceHeadTableData[0].npu}}`;
-      } else {
-        serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams.resources = {};
       }
-      if (serviceHeadTableData[0].npuType !== '--') {
+      if (serviceHeadTableData[0].npuType !== '请输入') {
         serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0]['schedulerName'] = 'volcano';
       }
     } else {
       serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams['num-cpus'] = '0';
-      serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams.resources = {};
     }
+    serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].name = serviceHeadTableData[0].nodeConfigName;
     serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].image = `${addServiceForm.getFieldsValue().serviceImagename}:${addServiceForm.getFieldsValue().serviceImageversion}`;
     serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].resources['limits']['cpu'] = serviceHeadTableData[0].cpu;
     serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].resources['limits']['memory'] = `${serviceHeadTableData[0].memory}G`;
@@ -489,7 +488,7 @@ export default function RayAddForm() {
     if (addServiceForm.getFieldsValue().headVolumeMounts) {
       serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0]['volumeMounts'] = [yamlTojson(addServiceForm.getFieldsValue().headVolumeMounts)];
     }
-    if (serviceHeadTableData[0].npu !== '--') {
+    if (serviceHeadTableData[0].npu !== '请输入') {
       serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].resources['limits'][serviceHeadTableData[0].npuType] = serviceHeadTableData[0].npu;
       serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].resources['requests'][serviceHeadTableData[0].npuType] = serviceHeadTableData[0].npu;
     }
@@ -506,7 +505,7 @@ export default function RayAddForm() {
       serviceDefaultWorkSingleData.template.spec.containers[0].resources['limits']['memory'] = `${item.memory}G`;
       serviceDefaultWorkSingleData.template.spec.containers[0].resources['requests']['cpu'] = item.cpu;
       serviceDefaultWorkSingleData.template.spec.containers[0].resources['requests']['memory'] = `${item.memory}G`;
-      if (item.npu !== '--') {
+      if (item.npu !== '请输入') {
         serviceDefaultWorkSingleData.template.spec.containers[0].resources['limits'][item.npuType] = item.npu;
         serviceDefaultWorkSingleData.template.spec.containers[0].resources['requests'][item.npuType] = item.npu;
       }
@@ -543,10 +542,14 @@ export default function RayAddForm() {
       messageApi.error(`创建失败,${msg}`);
     }
   };
+  const handleCopyServeConfig = () => {
+    copy(addServiceForm.getFieldsValue().serviceConfig);
+    messageApi.success('复制成功！');
+  };
   useEffect(() => {
     let checkWorkvalueService = [];
     serviceWorkTableData.forEach(item => {
-      let value = item.nodeConfigName == '--' || item.cpu == '--' || item.memory == '--' || (item.npu !== '--' && item.npuType === '--') || (item.npuType !== '--' && item.npu === '--');
+      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' || item.minCopy == '请输入' || item.maxCopy == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
       if (value) {
         checkWorkvalueService.push('false');
       } else {
@@ -562,7 +565,7 @@ export default function RayAddForm() {
   useEffect(() => {
     let checkHeadvalueService = [];
     serviceHeadTableData.forEach(item => {
-      let value = item.cpu == '--' || item.memory == '--' || (item.npu !== '--' && item.npuType === '--') || (item.npuType !== '--' && item.npu === '--');
+      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
       if (value) {
         checkHeadvalueService.push('false');
       } else {
@@ -599,7 +602,13 @@ export default function RayAddForm() {
           </div>
         </div>
         <div className='rayAddForm_info'>
-          <p className='rayAddForm_info_title'>Serve配置</p>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <p className='rayAddForm_info_title'>Serve配置</p>
+            <div className='tool_word_group' onClick={handleCopyServeConfig}>
+              <CopyOutlined className='common_antd_icon primary_color' />
+              <span>复制</span>
+            </div>
+          </div>
           <Form.Item
             name="serviceConfig"
             label=""
@@ -630,7 +639,7 @@ export default function RayAddForm() {
             </Form.Item>
           </div>
           <p className='rayAddForm_head' style={{ fontWeight: 'normal' }}>head节点规格配置</p>
-          <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'--'</p>
+          <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'请输入'</p>
           <Form.Item label="" >
             <Table
               components={headComponentsService}
@@ -643,7 +652,7 @@ export default function RayAddForm() {
             />
           </Form.Item>
           <Form.Item className='defaultServiceAddForm' label="" name="check" valuePropName="checked">
-            <Checkbox >允许头节点处理换工作负载</Checkbox>
+            <Checkbox >允许头节点处理工作负载</Checkbox>
           </Form.Item>
           <div className='volumesContent defaultServiceAddForm' style={{ marginTop: '32px' }}>
             <p>volumes</p>
@@ -717,7 +726,7 @@ export default function RayAddForm() {
           </Form.List>
           <p className='split_line' style={{ marginBottom: '32px' }}></p>
           <p className='rayAddForm_head' style={{ fontWeight: 'normal' }}>worker节点规格配置</p>
-          <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：节点配置名称、CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'--'</p>
+          <p style={{ color: 'red', fontSize: '12px', marginBottom: '8px' }}>注：节点配置名称、CPU、内存为必填项且CPU、内存为大于0的数字，NPU卡和NPU类型必须同时不填或者同时填入且值不为'请输入'</p>
           <div>
             <Table
               components={workComponentsService}
