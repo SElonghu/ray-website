@@ -13,8 +13,6 @@ imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""
 
-namespace: vcjob
-
 service:
   type: ClusterIP
   port: 8080

@@ -97,7 +97,6 @@ export default {
       '/rest/ray/grafana': {
         target: 'http://192.168.100.209:30003', // 你的后端服务地址
         changeOrigin: true,
-        // rewrite: (path) => path.replace(/^\/rest\/ray\/grafana/, '/grafana/')
       }
     },
   },
