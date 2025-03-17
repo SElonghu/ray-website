@@ -28,5 +28,6 @@ data:
       serve_from_sub_path = true
     [security]
       allow_embedding = true
-
+    [http]
+      allow_cors = true
 {{- end }}
