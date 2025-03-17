@@ -30,7 +30,7 @@ data:
       allow_embedding = true
     
   {{- if not .Values.openFuyao }}
-  GRAFANA_URL: "http://{{ index .Values "grafana.ini" "server" "domain" }}:{{ .Values.service.nodePort }}"
+  GRAFANA_URL: "http://{{ index .Values "grafana.ini" "server" "domain" }}:{{ .Values.service.nodePort }}/rest/ray/grafana"
   {{- else }}
   GRAFANA_URL: "/rest/ray/grafana"
   {{- end }}
