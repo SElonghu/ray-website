@@ -22,6 +22,8 @@ data:
       domain = {{ index .Values "grafana.ini" "server" "domain" }}
       {{- if .Values.openFuyao }}
       root_url = "https://{{ index .Values "grafana.ini" "server" "domain" }}/rest/ray/grafana/"
+      {{- else }}
+      root_url = "https://{{ index .Values "grafana.ini" "server" "domain" }}:{{ .Values.service.nodePort }}/rest/ray/grafana/"      
       {{- end }}      
       serve_from_sub_path = true
     [security]
