@@ -26,11 +26,9 @@ import { getOverviewNum } from '@/api/rayApi.js';
 import { filterTimeValue } from '@/tools/utils';
 import dayjs from 'dayjs';
 export default function RayOverview() {
-  const grafanaUrl = process.env.GRAFANA_URL;
-  console.log(grafanaUrl)
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const history = useHistory();
-  // const grafanaUrl = window.location.origin;
+  const grafanaUrl = window.location.origin;
   const [isQuickstart, setIsQuickstart] = useState(false);
   const [overviewSeletor, setOverviewSeletor] = useState(
     [
