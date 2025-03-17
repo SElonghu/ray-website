@@ -62,8 +62,8 @@ data:
                 proxy_pass {{ .Values.backend.ray }};
             }
     
-            location /rest/ray/grafana {
-                rewrite http://{{ .Release.Name }}-grafana.{{ .Release.Namespace }}.svc:80
+           location ^~ /rest/ray/grafana {
+                proxy_pass http://{{ .Release.Name }}-grafana.{{ .Release.Namespace }}.svc:80/rest/ray/grafana;  
                 add_header Access-Control-Allow-Origin *;
             }
         }
