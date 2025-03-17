@@ -63,6 +63,7 @@ data:
             }
     
             location /rest/ray/grafana {
+                rewrite http://{{ .Release.Name }}-grafana.{{ .Release.Namespace }}.svc:80
                 add_header Access-Control-Allow-Origin *;
             }
         }

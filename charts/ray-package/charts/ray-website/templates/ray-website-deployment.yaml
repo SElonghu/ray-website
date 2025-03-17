@@ -47,12 +47,6 @@ spec:
         - name: ray-website
           image: '{{ list . "core" | include "helpers.image.name" }}'
           imagePullPolicy: {{ .Values.images.core.pullPolicy }}
-          env:
-            - name: GRAFANA_URL
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ .Release.Name }}-grafana
-                  key: GRAFANA_URL
           ports:
             - name: http
               containerPort: {{ .Values.service.containerPort }}
