@@ -116,7 +116,7 @@ export default function Detail() {
         type: 'job',
       },
       {
-        label: '集群IP：',
+        label: '集群IP地址：',
         value: '',
         type: '',
       },

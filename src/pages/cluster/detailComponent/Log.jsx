@@ -57,7 +57,7 @@ export default function Log() {
     {contextHolder}
     <div className="log_top">
       <p className="log_top_title">日志信息</p>
-      <p className="log_top_copy"><ExportOutlined style={{ color: '#346ac4', marginRight: '4px' }} onClick={exportClusterYaml} />导出</p>
+      <p className="log_top_copy" onClick={exportClusterYaml} ><ExportOutlined style={{ color: '#346ac4', marginRight: '4px' }} />导出</p>
     </div>
     <div className='log_contents'>
       <div className='log_content'>

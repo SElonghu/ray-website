@@ -139,7 +139,7 @@ export default function RayOverview() {
         <div className="overview_echarts_top">
           <p className="overview_echarts_top_title">集群监控</p>
           <div>
-            <Select options={timePeriodOptions} onChange={handleChangeTime} defaultValue={'近十分钟'} style={{ minWidth: '144px', marginRight: '16px' }} />
+            <Select options={timePeriodOptions} onChange={handleChangeTime} defaultValue={'近10分钟'} style={{ minWidth: '144px', marginRight: '16px' }} />
             <a className="overview_echarts_top_link" href={`${grafanaUrl}/grafana`} target='_blank' >View in Grafana</a>
           </div>
 

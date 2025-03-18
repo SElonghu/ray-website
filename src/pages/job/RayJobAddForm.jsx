@@ -88,9 +88,9 @@ export default function RayJobAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: title.includes('节点配置名称') || title.includes('NPU类型') ? '' : jobValidateHead }]}
+          rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : jobValidateHead }]}
         >
-          {!title.includes('NPU类型') ? <Input ref={jobHeadInputRef} onBlur={save} /> :
+          {!dataIndex.includes('npuType') ? <Input ref={jobHeadInputRef} onBlur={save} /> :
             <Select
               ref={jobHeadSelectRef}
               onBlur={save}
@@ -278,9 +278,9 @@ export default function RayJobAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: title.includes('节点配置名称') || title.includes('NPU类型') ? '' : jobValidateWork }]}
+          rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : jobValidateWork }]}
         >
-          {!title.includes('NPU类型') ? <Input ref={jobWorkInputRef} onPressEnter={save} onBlur={save} /> :
+          {!dataIndex.includes('npuType') ? <Input ref={jobWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
               ref={jobWorkSelectRef}
               onBlur={save}
@@ -553,7 +553,7 @@ export default function RayJobAddForm() {
   useEffect(() => {
     let checkWorkvalue = [];
     jobWorkTableData.forEach(item => {
-      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' ||item.minCopy == '请输入' ||item.maxCopy == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
+      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' || item.minCopy == '请输入' || item.maxCopy == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
       if (value) {
         checkWorkvalue.push('false');
       } else {

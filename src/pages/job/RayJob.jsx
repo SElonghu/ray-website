@@ -107,7 +107,7 @@ export default function RayJob() {
       ),
     },
     {
-      title: '集群IP',
+      title: '集群IP地址',
       dataIndex: 'cluster_ip',
       sorter: (a, b) => sorterFirstAlphabet(a.cluster_ip, b.cluster_ip),
       render: (_, record) => record.cluster_ip || '-',

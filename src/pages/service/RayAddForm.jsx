@@ -89,9 +89,9 @@ export default function RayAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: title.includes('节点配置名称') || title.includes('NPU类型') ? '' : validateHeadService }]}
+          rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : validateHeadService }]}
         >
-          {!title.includes('NPU类型') ? <Input ref={serviceHeadInputRef} onBlur={save} /> :
+          {! dataIndex.includes('npuType')? <Input ref={serviceHeadInputRef} onBlur={save} /> :
             <Select
               ref={serviceHeadSelectRef}
               onBlur={save}
@@ -280,9 +280,9 @@ export default function RayAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: title.includes('节点配置名称') || title.includes('NPU类型') ? '' : validateWorkService }]}
+          rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : validateWorkService }]}
         >
-          {!title.includes('NPU类型') ? <Input ref={serviceWorkInputRef} onPressEnter={save} onBlur={save} /> :
+          {! dataIndex.includes('npuType')? <Input ref={serviceWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
               ref={serviceWokrSelectRef}
               onBlur={save}
