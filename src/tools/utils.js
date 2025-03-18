@@ -216,5 +216,5 @@ export function filterTimeValue(data) {
 export function skipSendMainMsg(event, key, url, history) {
   event && event.preventDefault();
   window.parent.postMessage({ type: 'subToMainMsg', data: key, url: `/${containerRouterPrefix}${url}`, isInsertMainPrefix: true });
-  window.__OPENFUYAO__ && history.push(url);
+  !window.__OPENFUYAO__ && history.push(url);
 }
