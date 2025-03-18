@@ -1,0 +1,11 @@
+ray-service:
+  grafana:
+    grafana.ini:
+      server:
+        domain: 192.168.100.198
+
+    openFuyao: true
+
+ray-website:
+  openFuyao: true
+  enableOAuth: true

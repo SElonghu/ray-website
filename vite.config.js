@@ -94,6 +94,10 @@ export default {
         target: 'http://192.168.100.126:30023/',
         changeOrigin: true,
       },
+      '/rest/ray/grafana': {
+        target: 'http://192.168.100.209:30003', // 你的后端服务地址
+        changeOrigin: true,
+      }
     },
   },
 };

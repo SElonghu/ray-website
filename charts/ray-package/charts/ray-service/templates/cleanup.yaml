@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cleanup-hostpath
+  namespace: {{ .Values.namespace.backend }}
+  annotations:
+    "helm.sh/hook": pre-delete
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+      serviceAccountName: rayservice-admission
+      restartPolicy: Never
+      containers:
+        - name: cleanup
+          image: harbor.openfuyao.com/openfuyao/kubectl-openfuyao
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Deleting CRs with label createby=openfuyao.com..."
+              kubectl delete rayclusters.ray.io --selector kuberaycrd-createby=openfuyao.com
+              kubectl delete rayjobs.ray.io --selector kuberaycrd-createby=openfuyao.com
+              kubectl delete rayservices.ray.io --selector kuberaycrd-createby=openfuyao.com
+              echo "Cleaning up hostPath..."
+              test -d /var/log/openfuyao-rayservice && find /var/log/openfuyao-rayservice -mindepth 1 -delete
+          volumeMounts:
+            - name: varlog
+              mountPath: /var/log/openfuyao-rayservice
+      volumes:
+        - name: varlog
+          hostPath:
+            path: /var/log/openfuyao-rayservice
+            type: Directory
