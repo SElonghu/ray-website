@@ -23,7 +23,7 @@ import { getServiceList, getClusterList, deleteServiceList, addService, stopServ
 export default function RayService() {
   const history = useHistory();
   const [serviceForm] = Form.useForm();
-  const creator = JSON.parse(localStorage.getItem('user')).name || '';
+  const creator = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).name : '';
   const [messageApi, contextHolder] = message.useMessage();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [isShowServiceConfig, setIsShowServiceConfig] = useState(false);
@@ -172,7 +172,7 @@ export default function RayService() {
           setFilterCreatorServiceList([...creatorArr]);
           setOriginalServiceList(_data);
           handleSearchRayService(_data, isChange); // 先搜索
-        }else{
+        } else {
           setRayServiceTableData([]); // 数组为空
         }
       } else {

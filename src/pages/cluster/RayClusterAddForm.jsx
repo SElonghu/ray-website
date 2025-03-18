@@ -23,7 +23,7 @@ import '@/styles/components/codeMirrorEditor.less';
 export default function RayClusterAddForm() {
   const history = useHistory();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
-  const creator = JSON.parse(localStorage.getItem('user')).name || '';
+  const creator = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).name : '';
   const [messageApi, contextHolder] = message.useMessage();
   const [addClusterForm] = Form.useForm();
   const [isWorkCreate, setIsWorkCreate] = useState(false);
