@@ -214,7 +214,7 @@ export function filterTimeValue(data) {
  * 跳转加发送信息
  */
 export function skipSendMainMsg(event, key, url, history) {
-  event ? event.preventDefault() : '';
+  event && event.preventDefault();
   window.parent.postMessage({ type: 'subToMainMsg', data: key, url: `/${containerRouterPrefix}${url}`, isInsertMainPrefix: true });
-  window.__OPENFUYAO__ ? '' : history.push(url);
+  window.__OPENFUYAO__ && history.push(url);
 }
