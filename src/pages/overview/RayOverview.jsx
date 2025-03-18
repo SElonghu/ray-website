@@ -23,7 +23,7 @@ import raycluster from '@/assets/images/raycluster.png';
 import rayjob from '@/assets/images/rayjob.png';
 import rayservice from '@/assets/images/rayservice.png';
 import { getOverviewNum } from '@/api/rayApi.js';
-import { filterTimeValue } from '@/tools/utils';
+import { filterTimeValue, skipSendMainMsg } from '@/tools/utils';
 import dayjs from 'dayjs';
 export default function RayOverview() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
@@ -65,18 +65,21 @@ export default function RayOverview() {
       if (res.data.code === ResponseCode.OK) {
         setOverviewSeletor([
           {
+            key: 'RayCluster',
             img: rayclusters,
             num: res.data.data.rayclusters,
             title: '活跃RayClusters',
             path: '/RayCluster',
           },
           {
+            key: 'RayService',
             img: rayservice,
             num: res.data.data.rayservices,
             title: '活跃RayService',
             path: '/RayService',
           },
           {
+            key: 'RayJob',
             img: rayjob,
             num: res.data.data.rayjobs,
             title: '活跃RayJobs',
@@ -104,6 +107,12 @@ export default function RayOverview() {
     setStartTime(filterTimeValue(e)[0]);
     setEndTime(filterTimeValue(e)[1]);
   };
+
+  const handleSkip = (event, record) => {
+    if (record.path) {
+      skipSendMainMsg(event, record.key, record.path, history);
+    }
+  };
   useEffect(() => {
     getOverviewData();
   }, []);
@@ -122,7 +131,7 @@ export default function RayOverview() {
           {
             overviewSeletor.map(item => {
               return (
-                <div className="overview_top_oneseletor" onClick={() => history.push(item.path)}>
+                <div className="overview_top_oneseletor" onClick={e => handleSkip(e, item)}>
                   <img src={item.img} className='overview_top_oneseletor_img' alt="" />
                   <div>
                     <p className='overview_top_oneseletor_num'>{item.num}</p>
