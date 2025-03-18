@@ -24,7 +24,7 @@ import { getClusterList, deleteClusterList, addCluster, stopClusterList, restart
 export default function RayCluster() {
   const [clusterForm] = Form.useForm();
   const history = useHistory();
-  const creator = JSON.parse(localStorage.getItem('user')).name || '';
+  const creator = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).name : '';
   const [messageApi, contextHolder] = message.useMessage();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [isShowConfig, setIsShowConfig] = useState(false);

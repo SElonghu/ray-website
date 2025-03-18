@@ -23,7 +23,7 @@ import { getJobList, deleteJobList, addJob, stopJobList, restartJobList } from '
 export default function RayJob() {
   const history = useHistory();
   const [jobForm] = Form.useForm();
-  const creator = JSON.parse(localStorage.getItem('user')).name || '';
+  const creator = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).name : '';
   const [messageApi, contextHolder] = message.useMessage();
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [isShowJobConfig, setIsShowJobConfig] = useState(false);
