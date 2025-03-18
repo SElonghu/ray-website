@@ -112,7 +112,7 @@ export default function Detail() {
         type: '',
       },
       {
-        label: '集群IP：',
+        label: '集群IP地址：',
         value: '',
         type: '',
       },

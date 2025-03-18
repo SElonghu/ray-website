@@ -96,7 +96,7 @@ export default function RayService() {
     },
     {
       dataIndex: 'cluster_ip',
-      title: '集群IP',
+      title: '集群IP地址',
       sorter: (a, b) => sorterFirstAlphabet(a.cluster_ip, b.cluster_ip),
       render: (_, record) => record.cluster_ip || '-',
     },

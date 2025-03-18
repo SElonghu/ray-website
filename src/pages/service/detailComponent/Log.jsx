@@ -33,7 +33,7 @@ export default function Log() {
         setLog(res.data.data.ray_head_logs);
         arr.pop();
         setServiceDetailLogData(arr);
-      }else{
+      } else {
         let msg = '';
         msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
         messageApi.error(`${serviceName}获取失败,${msg}`);
@@ -57,7 +57,7 @@ export default function Log() {
     {contextHolder}
     <div className="log_top">
       <p className="log_top_title">日志信息</p>
-      <p className="log_top_copy"><ExportOutlined style={{ color: '#346ac4', marginRight: '4px' }} onClick={exportYaml} />导出</p>
+      <p className="log_top_copy" onClick={exportYaml}><ExportOutlined style={{ color: '#346ac4', marginRight: '4px' }} />导出</p>
     </div>
     <div className='log_contents'>
       <div className='log_content'>

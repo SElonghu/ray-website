@@ -88,9 +88,9 @@ export default function RayClusterAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: title.includes('节点配置名称') || title.includes('NPU类型') ? '' : validateHead }]}
+          rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : validateHead }]}
         >
-          {!title.includes('NPU类型') ? <Input ref={clusterHeadInputRef} onBlur={save} /> :
+          {! dataIndex.includes('npuType')? <Input ref={clusterHeadInputRef} onBlur={save} /> :
             <Select
               ref={clusterHeadSelectRef}
               onBlur={save}
@@ -279,9 +279,9 @@ export default function RayClusterAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: title.includes('节点配置名称') || title.includes('NPU类型') ? '' : validateWork }]}
+          rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : validateWork }]}
         >
-          {!title.includes('NPU类型') ? <Input ref={clusterWorkInputRef} onPressEnter={save} onBlur={save} /> :
+          {! dataIndex.includes('npuType')? <Input ref={clusterWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
               ref={clusterWorkSelectRef}
               onBlur={save}
