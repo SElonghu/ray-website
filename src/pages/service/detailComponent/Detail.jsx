@@ -42,6 +42,7 @@ export default function Detail() {
   const [isHasServiceHeadEnv, setIsHasServiceHeadEnv] = useState(false);
   const [isHasServiceWorkEnv, setIsHasServiceWorkEnv] = useState(false);
   const [detailUrl, setDetailUrl] = useState();
+  const prefixUrl = window.location.protocol + window.location.hostname;
   const detailHeadConfigColumns = [
     {
       title: '节点类型',
@@ -142,7 +143,7 @@ export default function Detail() {
         detailInfo[4].value = res.data.data.create_time;
         detailInfo[5].value = res.data.data.update_time;
         setDetailInfo(detailInfo);
-        setDetailUrl(res.data.data.dashboard_address ? `${(widnow.location.oragin).split(':')[0]}:${res.data.data.dashboard_address.split(':')[0]}` : '');
+        setDetailUrl(res.data.data.dashboard_address ? `${prefixUrl}:${res.data.data.dashboard_address.split(':')[0]}` : '');
         let configData = yamlTojson(res.data.data.config_detail);
         setServerConfigData(configData.spec.serveConfigV2);
         const headGroupSpec = configData.spec.rayClusterConfig.headGroupSpec;

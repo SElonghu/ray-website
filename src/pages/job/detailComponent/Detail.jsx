@@ -42,6 +42,7 @@ export default function Detail() {
   const [isGetJobDetail, setIsGetJobDetail] = useState(false);
   const [entrypointResource, setEntrypointResource] = useState([]);
   const [detailUrl, setDetailUrl] = useState();
+  const prefixUrl = window.location.protocol + window.location.hostname;
   const detailHeadConfigColumns = [
     {
       title: '节点类型',
@@ -167,7 +168,7 @@ export default function Detail() {
         jobDetailInfo[5].value = res.data.data.create_by;
         jobDetailInfo[6].value = res.data.data.update_time;
         jobDetailInfo[7].value = res.data.data.create_time;
-        setDetailUrl(res.data.data.dashboard_address ? `${(widnow.location.oragin).split(':')[0]}:${res.data.data.dashboard_address.split(':')[0]}` : '');
+        setDetailUrl(res.data.data.dashboard_address ? `${prefixUrl}:${res.data.data.dashboard_address.split(':')[0]}` : '');
         if (Object.prototype.hasOwnProperty.call(res.data.data, 'submissionMode') && res.data.data.submissionMode) {
           jobDetailInfo[8].value = res.data.data.submissionMode;
         } else {
