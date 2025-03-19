@@ -4,6 +4,9 @@ ray-service:
       server:
         domain: 192.168.100.198
 
+    service:
+      nodePort: 30005
+
     openFuyao: true
 
 ray-website:
