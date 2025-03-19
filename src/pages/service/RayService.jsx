@@ -389,7 +389,7 @@ export default function RayService() {
   }, [currentTheme]);
   return <div className="child_content">
     <BreadCrumbCom className="create_bread" items={[
-      { title: 'Ray', disabled: true },
+      { title: 'openFuyao Ray', disabled: true },
       { title: 'RayService', path: `/RayService` },
     ]} />
     {contextHolder}

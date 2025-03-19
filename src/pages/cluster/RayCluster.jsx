@@ -426,7 +426,7 @@ export default function RayCluster() {
   }, [currentTheme]);
   return <div className="child_content">
     <BreadCrumbCom className="create_bread" items={[
-      { title: 'Ray', disabled: true },
+      { title: 'openFuyao Ray', disabled: true },
       { title: 'RayCluster', path: `/RayCluster` },
     ]} />
     {contextHolder}

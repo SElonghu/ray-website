@@ -4,7 +4,7 @@ metadata:
   name: ray
 spec:
   pluginName: ray
-  displayName: "Ray"
+  displayName: "openFuyao Ray"
   entrypoint: /container_platform
   subPages:
     - pageName: RayOverview

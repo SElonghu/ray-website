@@ -15,7 +15,7 @@ import { ExportOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import '@/styles/rayLog.less';
 import { getServiceDetail } from '@/api/rayApi.js';
-import { exportYamlOutPut } from '@/tools/utils';
+import { exportYamlOutPutLog } from '@/tools/utils';
 export default function Log() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [messageApi, contextHolder] = message.useMessage();
@@ -45,7 +45,7 @@ export default function Log() {
     }
   };
   const exportYaml = () => {
-    exportYamlOutPut(`${serviceName}日志`, log);
+    exportYamlOutPutLog(`${serviceName}`, log);
     messageApi.success('导出成功');
   };
   useEffect(() => {

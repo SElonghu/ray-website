@@ -40,6 +40,7 @@ export default function Detail() {
   const [clusterWorkVolumesData, setClusterWorkVolumesData] = useState();
   const [clusterWorkVolumeMountsData, setClusterWorkVolumeMountsData] = useState();
   const [isGetClusterDetail, setIsGetClusterDetail] = useState(false);
+  const prefixUrl = window.location.protocol + window.location.hostname;
   const [detailUrl, setDetailUrl] = useState();
   const detailHeadConfigColumns = [
     {
@@ -158,7 +159,7 @@ export default function Detail() {
         detailInfo[7].value = res.data.data.create_time;
         detailInfo[8].value = res.data.data.update_time;
         setDetailInfo(detailInfo);
-        setDetailUrl(res.data.data.dashboard_port ? `${(widnow.location.oragin).split(':')[0]}:${res.data.data.dashboard_port}` : '');
+        setDetailUrl(res.data.data.dashboard_port ? `${prefixUrl}:${res.data.data.dashboard_port}` : '');
         let configData = yamlTojson(res.data.data.config_detail);
         const headGroupSpec = configData.spec.headGroupSpec;
         const workerGroupSpecs = configData.spec.workerGroupSpecs;
@@ -212,7 +213,7 @@ export default function Detail() {
               memory: item.template.spec.containers[0].resources.limits.memory,
               maxCopy: item.maxReplicas,
               minCopy: item.minReplicas,
-              npuType: npuKeyArr.length ? npuKeyArr[0]: '',
+              npuType: npuKeyArr.length ? npuKeyArr[0] : '',
             }
           )
           // 获取workenv

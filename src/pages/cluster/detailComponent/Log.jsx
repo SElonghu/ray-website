@@ -15,7 +15,7 @@ import { ExportOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import '@/styles/rayLog.less';
 import { getClusterDetail } from '@/api/rayApi.js';
-import { exportYamlOutPut } from '@/tools/utils';
+import { exportYamlOutPutLog } from '@/tools/utils';
 export default function Log() {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const [messageApi, contextHolder] = message.useMessage();
@@ -24,7 +24,7 @@ export default function Log() {
   const clusterNameSpace = location.state.namespace;
   const [clusterDetailLogData, setClusterDetailLogData] = useState([]);
   const [openClusterLog, setOpenClusterLog] = useState();
-  const [log, setLog] = useState();
+  const [log, setLog] = useState('22222');
   const getClusterInfo = async () => {
     try {
       const res = await getClusterDetail(clusterNameSpace, clusterName);
@@ -45,7 +45,7 @@ export default function Log() {
     }
   };
   const exportClusterYaml = () => {
-    exportYamlOutPut(`${clusterName}日志`, log);
+    exportYamlOutPutLog(`${clusterName}`, '222');
     messageApi.success('导出成功');
   };
   useEffect(() => {
