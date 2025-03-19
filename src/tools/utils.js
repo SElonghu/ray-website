@@ -44,6 +44,16 @@ export function exportYamlOutPut(name, data) {
   document.body.removeChild(link);
 }
 
+export function exportYamlOutPutLog(name, data) {
+  const link = document.createElement('a');
+  link.setAttribute('href', `data:text/txt;charset=utf-8,${encodeURIComponent(data)}`);
+  link.setAttribute('download', `${name}.log`);
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 export function jsonToYaml(text) {
   let yaml = '';
   try {

@@ -146,7 +146,7 @@ export default function RayAddForm() {
       title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>节点配置名称</p>,
       key: 'serviceHeadName',
       dataIndex: 'nodeConfigName',
-      editable: false,
+      editable: true,
       render: (_, record) => record.nodeConfigName || '请输入',
     },
     {
