@@ -9,14 +9,14 @@ spec:
   type: {{ .Values.service.type }}
   ports:
     - port: {{ .Values.service.port }}
-      {{- if .Values.enableOAuth}}
+      {{- if .Values.enableOAuth }}
       targetPort: proxy
-      {{- else}}
+      {{- else }}
       targetPort: http
-      {{- end}}
+      {{- end }}
       {{- if eq .Values.service.type  "NodePort" }}
       nodePort: {{ .Values.service.nodePort }}
-      {{- end}}
+      {{- end }}
   selector:
     app: ray-website
   sessionAffinity: None

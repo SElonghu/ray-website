@@ -1,3 +1,4 @@
+{{- if .Values.openFuyao }}
 apiVersion: console.openfuyao.com/v1beta1
 kind: ConsolePlugin
 metadata:
@@ -22,3 +23,4 @@ spec:
       namespace: {{ .Release.Namespace }}
       port: {{ .Values.service.port }}
   enabled: true
+{{- end }}

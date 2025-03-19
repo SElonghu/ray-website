@@ -9,3 +9,11 @@ ray-service:
 ray-website:
   openFuyao: true
   enableOAuth: true
+
+  service:
+    type: NodePort
+    port: 8080
+    nodePort: 30002
+
+  backend:
+    monitoring: "http://prometheus-k8s.monitoring.svc:9090"
