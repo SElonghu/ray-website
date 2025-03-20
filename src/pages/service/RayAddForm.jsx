@@ -496,8 +496,8 @@ export default function RayAddForm() {
     let workGroupSpecs = [];
     serviceWorkTableData.forEach(item => {
       let serviceDefaultWorkSingleData = serviceAddFormWorkGroupData;
-      serviceDefaultWorkSingleData.maxReplicas = item.maxCopy;
-      serviceDefaultWorkSingleData.minReplicas = item.minCopy;
+      serviceDefaultWorkSingleData.maxReplicas = Number(item.maxCopy);
+      serviceDefaultWorkSingleData.minReplicas = Number(item.minCopy);
       serviceDefaultWorkSingleData.rayStartParams['num-cpus'] = '0';
       serviceDefaultWorkSingleData.template.spec.containers[0].name = item.nodeConfigName;
       serviceDefaultWorkSingleData.template.spec.containers[0].image = `${addServiceForm.getFieldsValue().serviceImagename}:${addServiceForm.getFieldsValue().serviceImageversion}`;

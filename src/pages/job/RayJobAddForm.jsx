@@ -504,8 +504,8 @@ export default function RayJobAddForm() {
     let jobWorkGroupSpecs = [];
     jobWorkTableData.forEach(item => {
       let defaultWorkSingleData = jobAddFormWorkGroupData;
-      defaultWorkSingleData.maxReplicas = item.maxCopy;
-      defaultWorkSingleData.minReplicas = item.minCopy;
+      defaultWorkSingleData.maxReplicas = Number(item.maxCopy);
+      defaultWorkSingleData.minReplicas = Number(item.minCopy);
       defaultWorkSingleData.rayStartParams['num-cpus'] = '0';
       defaultWorkSingleData.template.spec.containers[0].name = item.nodeConfigName;
       defaultWorkSingleData.template.spec.containers[0].image = `${addJobForm.getFieldsValue().jobImagename}:${addJobForm.getFieldsValue().jobImageversion}`;
