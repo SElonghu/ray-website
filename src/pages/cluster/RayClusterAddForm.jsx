@@ -90,7 +90,7 @@ export default function RayClusterAddForm() {
           name={dataIndex}
           rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : validateHead }]}
         >
-          {! dataIndex.includes('npuType')? <Input ref={clusterHeadInputRef} onBlur={save} /> :
+          {!dataIndex.includes('npuType') ? <Input ref={clusterHeadInputRef} onBlur={save} /> :
             <Select
               ref={clusterHeadSelectRef}
               onBlur={save}
@@ -281,7 +281,7 @@ export default function RayClusterAddForm() {
           name={dataIndex}
           rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : validateWork }]}
         >
-          {! dataIndex.includes('npuType')? <Input ref={clusterWorkInputRef} onPressEnter={save} onBlur={save} /> :
+          {!dataIndex.includes('npuType') ? <Input ref={clusterWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
               ref={clusterWorkSelectRef}
               onBlur={save}
@@ -493,8 +493,8 @@ export default function RayClusterAddForm() {
     let workGroupSpecs = [];
     clusterWorkTableData.forEach(item => {
       let defaultWorkSingleData = addFormWorkGroupData;
-      defaultWorkSingleData.maxReplicas = item.maxCopy;
-      defaultWorkSingleData.minReplicas = item.minCopy;
+      defaultWorkSingleData.maxReplicas = Number(item.maxCopy);
+      defaultWorkSingleData.minReplicas = Number(item.minCopy);
       defaultWorkSingleData.rayStartParams['num-cpus'] = '0';
       defaultWorkSingleData.template.spec.containers[0].name = item.nodeConfigName;
       defaultWorkSingleData.template.spec.containers[0].image = `${addClusterForm.getFieldsValue().clusterImagename}:${addClusterForm.getFieldsValue().clusterImageversion}`;
@@ -542,7 +542,7 @@ export default function RayClusterAddForm() {
   useEffect(() => {
     let checkWorkvalue = [];
     clusterWorkTableData.forEach(item => {
-      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入'|| item.minCopy == '请输入'|| item.maxCopy == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
+      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' || item.minCopy == '请输入' || item.maxCopy == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
       if (value) {
         checkWorkvalue.push('false');
       } else {
@@ -589,14 +589,14 @@ export default function RayClusterAddForm() {
               name="clusterName"
               rules={[{ required: true, message: '请输入!' }]}
             >
-              <Input showCount maxLength={256} style={{ width: '100%' }} />
+              <Input style={{ width: '100%' }} />
             </Form.Item>
             <Form.Item
               label="Ray版本"
               name="rayVersion"
               rules={[{ required: true, message: '请输入!' }]}
             >
-              <Input showCount maxLength={256} style={{ width: '100%' }} />
+              <Input style={{ width: '100%' }} />
             </Form.Item>
           </div>
         </div>

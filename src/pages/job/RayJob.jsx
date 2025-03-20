@@ -75,7 +75,7 @@ export default function RayJob() {
       sorter: (a, b) => sorterFirstAlphabet(a.name, b.name),
       render: (_, record) => (
         <Space size="middle" >
-          <Link to={{ pathname: `/RayJob/detail`, state: { name: record.name, namespace: record.namespace, status: record.cluster_status_zhcn } }}>{record.name || '-'}</Link>
+          <Link style={{ wordBreak: 'break-all' }} to={{ pathname: `/RayJob/detail`, state: { name: record.name, namespace: record.namespace, status: record.cluster_status_zhcn } }}>{record.name || '-'}</Link>
         </Space>
       ),
     },
@@ -430,6 +430,7 @@ export default function RayJob() {
         <ConfigProvider locale={zhCN}>
           <Table
             id='rayJobTable'
+            style={{ overflow: 'scroll' }}
             rowSelection={rowSelection}
             columns={rayJobColumns}
             dataSource={rayJobTableData}

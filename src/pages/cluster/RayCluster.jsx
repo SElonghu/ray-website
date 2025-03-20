@@ -79,7 +79,7 @@ export default function RayCluster() {
       sorter: (a, b) => sorterFirstAlphabet(a.name, b.name),
       render: (_, record) => (
         <Space size="middle" >
-          <Link to={{ pathname: `/RayCluster/detail`, state: { name: record.name, namespace: record.namespace, status: record.cluster_status_zhcn } }}>{record.name}</Link>
+          <Link style={{ wordBreak: 'break-all' }} to={{ pathname: `/RayCluster/detail`, state: { name: record.name, namespace: record.namespace, status: record.cluster_status_zhcn } }}>{record.name}</Link>
         </Space>
       ),
     },
@@ -208,7 +208,7 @@ export default function RayCluster() {
           setFilterCreatorList([...creatorArr]);
           setOriginalList(_data);
           handleSearchRayCluster(_data, isChange); // 先搜索
-        }else{
+        } else {
           setRayClusterTableData([]); // 数组为空
         }
       } else {
@@ -459,6 +459,7 @@ export default function RayCluster() {
             columns={rayClusterColumns}
             dataSource={rayClusterTableData}
             onChange={handleRayClusterTableChange}
+            style={{ overflow: 'scroll' }}
             pagination={{
               className: 'page',
               current: rayClusterPage,
