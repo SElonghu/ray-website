@@ -601,14 +601,14 @@ export default function RayJobAddForm() {
               name="jobName"
               rules={[{ required: true, message: '请输入!' }]}
             >
-              <Input showCount maxLength={256} style={{ width: '100%' }} />
+              <Input style={{ width: '100%' }} />
             </Form.Item>
             <Form.Item
               label="程序入口"
               name="programEntry"
               rules={[{ required: true, message: '请输入!' }]}
             >
-              <Input showCount maxLength={256} style={{ width: '100%' }} />
+              <Input style={{ width: '100%' }} />
             </Form.Item>
           </div>
           <div className='rayAddForm_info_horizontal'>

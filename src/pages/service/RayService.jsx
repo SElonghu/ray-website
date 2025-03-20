@@ -75,7 +75,7 @@ export default function RayService() {
       sorter: (a, b) => sorterFirstAlphabet(a.name, b.name),
       render: (_, record) => (
         <Space size="middle" >
-          <Link to={{ pathname: `/RayService/detail`, state: { name: record.name, namespace: record.namespace, status: record.cluster_status_zhcn } }}>{record.name}</Link>
+          <Link style={{ wordBreak: 'break-all' }} to={{ pathname: `/RayService/detail`, state: { name: record.name, namespace: record.namespace, status: record.cluster_status_zhcn } }}>{record.name}</Link>
         </Space>
       ),
     },
@@ -417,6 +417,7 @@ export default function RayService() {
         </div>
         <ConfigProvider locale={zhCN}>
           <Table
+            style={{ overflow: 'scroll' }}
             id='rayServiceTable'
             rowSelection={rowSelection}
             columns={rayServiceColumns}

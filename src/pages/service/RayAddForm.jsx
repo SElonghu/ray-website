@@ -91,7 +91,7 @@ export default function RayAddForm() {
           name={dataIndex}
           rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : validateHeadService }]}
         >
-          {! dataIndex.includes('npuType')? <Input ref={serviceHeadInputRef} onBlur={save} /> :
+          {!dataIndex.includes('npuType') ? <Input ref={serviceHeadInputRef} onBlur={save} /> :
             <Select
               ref={serviceHeadSelectRef}
               onBlur={save}
@@ -282,7 +282,7 @@ export default function RayAddForm() {
           name={dataIndex}
           rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : validateWorkService }]}
         >
-          {! dataIndex.includes('npuType')? <Input ref={serviceWorkInputRef} onPressEnter={save} onBlur={save} /> :
+          {!dataIndex.includes('npuType') ? <Input ref={serviceWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
               ref={serviceWokrSelectRef}
               onBlur={save}
@@ -597,7 +597,7 @@ export default function RayAddForm() {
               name="serviceName"
               rules={[{ required: true, message: '请输入服务名称!' }]}
             >
-              <Input showCount maxLength={256} style={{ width: '100%' }} />
+              <Input style={{ width: '100%' }} />
             </Form.Item>
           </div>
         </div>
