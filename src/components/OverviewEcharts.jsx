@@ -9,37 +9,45 @@ MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import { useEffect, useRef } from 'openinula';
 import * as echarts from 'echarts';
+import useLocalStorage from '@/hooks/useLocalStorage';
 
 export default function OverviewEcharts({
   overOption,
-  echartHeight,
-  type,
+  echartHeight = '276px',
 }) {
+  const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const chartRef = useRef(null);
   useEffect(() => {
-    const chart = echarts.init(chartRef.current);
-    chartRef.current = chart;
+    const chartInstance = echarts.init(chartRef.current);
+    chartRef.current = chartInstance;
     window.addEventListener('resize', () => {
-      if (chart && type !== 'circle') {
-        chart.resize();
+      if (chartInstance) {
+        chartInstance.resize();
       }
     });
     return () => {
-      chart.dispose(); // 清理chart实例
+      chartInstance.dispose(); // 清理chart实例
     };
   }, []);
 
   useEffect(() => {
-    if (chartRef.current) {
-      chartRef.current.resize();
-    }
-  });
-
-  useEffect(() => {
     const chart = chartRef.current;
     if (chart && overOption) {
-      chart.setOption(overOption);
+      let newOption = overOption;
+      if (currentTheme === 'dark') {
+        newOption = {
+          ...newOption, tooltip: {
+            trigger: 'axis',
+            backgroundColor: 'rgb(23, 26, 31)',
+            borderColor: 'rgb(23, 26, 31)',
+            textStyle: {
+              color: '#fff',
+            }
+          }
+        }
+      }
+      chart.setOption(newOption, true);
     }
-  }, [overOption]);
+  }, [JSON.stringify(overOption), currentTheme]);
   return <div className='overviewEcharts' ref={chartRef} style={{ width: '100%', height: echartHeight }}></div>;
 }

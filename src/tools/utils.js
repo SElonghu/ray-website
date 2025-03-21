@@ -14,6 +14,7 @@
 import jsYaml from 'js-yaml';
 import dayjs from 'dayjs';
 import { containerRouterPrefix } from '@/common/constants';
+import { CompassOutlined } from '@ant-design/icons';
 
 // 去重过滤value
 export function filterRepeatVolume(arr) {
@@ -176,34 +177,34 @@ export function workHeadConfigTh(data) {
 }
 
 export function filterTimeValue(data) {
-  let timeArr = [dayjs(), dayjs()];
+  let timeArr = [dayjs(), dayjs().unix()];
   switch (data) {
     case '10m':
-      timeArr[0] = timeArr[0].subtract(10, 'm');
+      timeArr[0] = timeArr[0].subtract(10, 'm').unix();
       break;
     case '30m':
-      timeArr[0] = timeArr[0].subtract(30, 'm');
+      timeArr[0] = timeArr[0].subtract(30, 'm').unix();
       break;
     case '1h':
-      timeArr[0] = timeArr[0].subtract(1, 'h');
+      timeArr[0] = timeArr[0].subtract(1, 'h').unix();
       break;
     case '3h':
-      timeArr[0] = timeArr[0].subtract(3, 'h');
+      timeArr[0] = timeArr[0].subtract(3, 'h').unix();
       break;
     case '6h':
-      timeArr[0] = timeArr[0].subtract(6, 'h');
+      timeArr[0] = timeArr[0].subtract(6, 'h').unix();
       break;
     case '1d':
-      timeArr[0] = timeArr[0].subtract(1, 'd');
+      timeArr[0] = timeArr[0].subtract(1, 'd').unix();
       break;
     case '3d':
-      timeArr[0] = timeArr[0].subtract(3, 'd');
+      timeArr[0] = timeArr[0].subtract(3, 'd').unix();
       break;
     case '7d':
-      timeArr[0] = timeArr[0].subtract(7, 'd');
+      timeArr[0] = timeArr[0].subtract(7, 'd').unix();
       break;
     case '14d':
-      timeArr[0] = timeArr[0].subtract(14, 'd');
+      timeArr[0] = timeArr[0].subtract(14, 'd').unix();
       break;
     default: { }
   }
@@ -218,3 +219,181 @@ export function skipSendMainMsg(event, key, url, history) {
   window.parent.postMessage({ type: 'subToMainMsg', data: key, url: `/${containerRouterPrefix}${url}`, isInsertMainPrefix: true });
   !window.__OPENFUYAO__ && history.push(url);
 }
+
+/**
+ * 通过数量生成
+ */
+export function solveDataAreaNumPalette(num) {
+  let colorList = ['#77AEF7', '#2CB8C9', '#715AFB', '#F4840C', '#Eb96F5'];
+  const colLength = colorList.length;
+  try {
+    for (let range = 0; range < num - colLength; range++) {
+      let color = '';
+      color = `rgb( ${[
+        Math.round(
+          (window.crypto.getRandomValues(new Uint8Array(1))[0] / 256) * 255
+        ), // 替换math.random()
+        Math.round(
+          (window.crypto.getRandomValues(new Uint8Array(1))[0] / 256) * 255
+        ),
+        Math.round(
+          (window.crypto.getRandomValues(new Uint8Array(1))[0] / 256) * 255
+        ),
+      ].join(',')})`;
+      while (colorList.some((i) => i === color)) {
+        color = `rgb( ${[
+          Math.round(
+            (window.crypto.getRandomValues(new Uint8Array(1))[0] / 256) * 255
+          ), // 替换math.random()
+          Math.round(
+            (window.crypto.getRandomValues(new Uint8Array(1))[0] / 256) * 255
+          ),
+          Math.round(
+            (window.crypto.getRandomValues(new Uint8Array(1))[0] / 256) * 255
+          ),
+        ].join(',')})`;
+      }
+      colorList.push(color);
+    }
+  } catch (e) {
+    // 
+  }
+  return colorList;
+};
+
+const formatterXLabel = (step, value) => {
+  let returnValue = dayjs(value).format('HH:mm:ss');
+  if (step.includes('m')) {
+    returnValue = dayjs(value).format('HH:mm');
+  }
+  if (step.includes('h')) {
+    returnValue = dayjs(value).format('HH:mm');
+  }
+  if (step.includes('d')) {
+    returnValue = dayjs(value).format('MM/DD HH:mm');
+  }
+  return returnValue;
+};
+
+/**
+ * 封装方法
+ */
+export function birthOptions(time, xData, series, config = {}) {
+  let newLegend = [];
+  newLegend.map(item => {
+    if (item.includes('MAX')) {
+      newLegend.push({ name: item, icon: 'path://M934.4 490.666667h-51.2a25.6 25.6 0 1 0 0 51.2h51.2a25.6 25.6 0 1 0 0-51.2zM115.2 490.666667h-34.133333a25.6 25.6 0 1 0 0 51.2h34.133333a25.6 25.6 0 1 0 0-51.2zM388.266667 490.666667h-51.2a25.6 25.6 0 1 0 0 51.2h51.2a25.6 25.6 0 1 0 0-51.2zM251.733333 490.666667h-51.2a25.6 25.6 0 1 0 0 51.2h51.2a25.6 25.6 0 1 0 0-51.2zM524.8 490.666667h-51.2a25.6 25.6 0 1 0 0 51.2h51.2a25.6 25.6 0 1 0 0-51.2zM797.866667 490.666667h-51.2a25.6 25.6 0 1 0 0 51.2h51.2a25.6 25.6 0 1 0 0-51.2zM661.333333 490.666667h-51.2a25.6 25.6 0 1 0 0 51.2h51.2a25.6 25.6 0 1 0 0-51.2z' })
+    } else {
+      newLegend.push({ name: item, icon: 'path://M0 448h1024v128H0z' });
+    }
+  });
+  let options = {
+    xAxis: {
+      type: 'category',
+      axisLabel: {
+        formatter: value => formatterXLabel(time, value),
+      },
+      data: xData,
+    },
+    tooltip: {
+      trigger: 'axis',
+    },
+    legend: false,
+    yAxis: {
+      type: 'value',
+      ...config,
+    },
+    series,
+  };
+  return options;
+};
+
+const hashMap = {
+  cpu: { defaultName: 'MAX + PENDING', name: '', sub: '' },
+  nodeCpu: { defaultName: 'MAX', name: 'CPU Usage', sub: '（head）' },
+  manageMemory: { defaultName: 'MAX + PENDING', name: '', sub: '' },
+  nodeMemory: { defaultName: 'MAX', name: 'Memory Used', sub: '（head）' },
+  manageGpu: { defaultName: 'MAX + PENDING', name: '', sub: '' },
+  nodeGpu: { defaultName: 'MAX', name: 'GPU Usage', sub: '（head）' },
+  nodeGpuMemory: { defaultName: 'MAX', name: 'Memory Used', sub: '（head）' },
+  manageNpu: { defaultName: 'MAX + PENDING', name: '', sub: '' },
+  nodeNpu: { defaultName: 'MAX', name: 'NPU Usage', sub: '（head）' },
+  nodeNpuMemory: { defaultName: 'MAX', name: 'Memory Used', sub: '（head）' },
+};
+
+export function solveEchartsData(type, result, colorList = []) {
+  let series = [];
+  let xData = [];
+  let echartsSeries = [];
+  const colorMap = new Map(); // 映射表
+  if (result && result.length) {
+    let count = 0;
+    result.map((item, index) => {
+      let newSeries = [];
+      let metric = item.metric && Object.keys(item.metric).length ? `${hashMap[type].name}:${item.metric.instance}${hashMap[type].sub}` : hashMap[type].defaultName;
+      if (!colorMap.get(metric)) { // 防止替换颜色
+        colorMap.set(metric, colorList[count]);
+        count++;
+      }
+      item.values.map(([time, value]) => {
+        xData.push(time);
+        newSeries.push({
+          name: metric,
+          time,
+          value,
+        });
+      });
+      series = series.concat(newSeries);
+    });
+
+    xData = [...new Set(xData)];
+    xData.sort((a, b) => a - b);
+
+    // 处理数据
+    let aimList = [];
+    series.map(serieItem => {
+      aimList.push(serieItem.name);
+    });
+    aimList = [...new Set(aimList)];
+    aimList.map(aimItem => {
+      const needData = series.filter(seItem => aimItem === seItem.name);
+      let data = [];
+      needData.map(needItem => {
+        data.push([dayjs(needItem.time * 1000).format('YYYY-MM-DD HH:mm:ss'), needItem.value]);
+      });
+      echartsSeries.push({
+        name: aimItem,
+        type: 'line',
+        stack: 'Total',
+        data,
+        emphasis: {
+          focus: 'series', // 悬停时高亮整个系列
+        },
+        itemStyle: {
+          color: colorMap.get(aimItem),
+        },
+        lineStyle: {
+          type: 'solid',
+        },
+        showSymbol: false,
+      });
+    });
+  }
+  let legend = [];
+  colorMap.forEach((value, key) => {
+    legend.push({ color: value, name: key });
+  });
+  xData = xData.map(item => dayjs(item * 1000).format('YYYY-MM-DD HH:mm:ss'));
+  return { xData, series: echartsSeries, legend };
+}
+
+export const birthEmptyDayTime = (start, end) => {
+  let xAxis = [];
+  let count = (end - start) / 10;
+  let x = start;
+  while (x < end) {
+    xAxis.push(dayjs((x + count) * 1000).format('YYYY-MM-DD HH:mm:ss'));
+    x += count;
+  }
+  return xAxis;
+};
