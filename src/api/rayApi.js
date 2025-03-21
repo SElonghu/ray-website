@@ -16,7 +16,7 @@ function commonApiPrefix() {
   const clusterPrefix = clusterStore ? `/clusters/${clusterStore}` : '';
   let paramObj = {
     commonUrl: `${clusterPrefix}/rest/ray/rest/v1`,
-    grafanaUrl: `${clusterPrefix}/rest/ray/grafana/api/v1`,
+    grafanaUrl: `${clusterPrefix}/rest/ray/api/grafana/api/v1`,
   };
   return paramObj;
 }
