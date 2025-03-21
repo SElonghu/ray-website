@@ -259,7 +259,7 @@ export function solveDataAreaNumPalette(num) {
     // 
   }
   return colorList;
-};
+}
 
 const formatterXLabel = (step, value) => {
   let returnValue = dayjs(value).format('HH:mm:ss');
@@ -286,6 +286,7 @@ export function birthOptions(time, xData, series, config = {}) {
     } else {
       newLegend.push({ name: item, icon: 'path://M0 448h1024v128H0z' });
     }
+    return item;
   });
   let options = {
     xAxis: {
@@ -306,7 +307,7 @@ export function birthOptions(time, xData, series, config = {}) {
     series,
   };
   return options;
-};
+}
 
 const hashMap = {
   cpu: { defaultName: 'MAX + PENDING', name: '', sub: '' },
@@ -353,6 +354,7 @@ export function solveEchartsData(type, result, colorList = []) {
     let aimList = [];
     series.map(serieItem => {
       aimList.push(serieItem.name);
+      return serieItem;
     });
     aimList = [...new Set(aimList)];
     aimList.map(aimItem => {
@@ -360,6 +362,7 @@ export function solveEchartsData(type, result, colorList = []) {
       let data = [];
       needData.map(needItem => {
         data.push([dayjs(needItem.time * 1000).format('YYYY-MM-DD HH:mm:ss'), needItem.value]);
+        return needItem;
       });
       echartsSeries.push({
         name: aimItem,
@@ -377,6 +380,7 @@ export function solveEchartsData(type, result, colorList = []) {
         },
         showSymbol: false,
       });
+      return aimItem;
     });
   }
   let legend = [];
