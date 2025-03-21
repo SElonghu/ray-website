@@ -98,11 +98,11 @@ export default {
         target: 'http://192.168.100.209:30003', // 你的后端服务地址
         changeOrigin: true,
       },
-      '/rest/ray/api/grafana': {
+      '/rest/ray/prometheus': {
         target: 'http://192.168.100.198:30090',
         secure: false,
         changeOrigin: true,
-        rewrite: queryPath => queryPath.replace(/^\/rest\/ray\/api\/grafana/, ''),
+        rewrite: queryPath => queryPath.replace(/^\/rest\/ray\/prometheus/, ''),
       }
     },
   },
