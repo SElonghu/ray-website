@@ -86,7 +86,7 @@ export default {
             delete proxyRes.headers['X-Content-Type-Options'];
             delete proxyRes.headers['X-Frame-Options'];
             delete proxyRes.headers['X-Xss-Protection'];
-            
+
           })
         }
       },
@@ -97,6 +97,12 @@ export default {
       '/rest/ray/grafana': {
         target: 'http://192.168.100.209:30003', // 你的后端服务地址
         changeOrigin: true,
+      },
+      '/rest/ray/api/grafana': {
+        target: 'http://192.168.100.198:30090',
+        secure: false,
+        changeOrigin: true,
+        rewrite: queryPath => queryPath.replace(/^\/rest\/ray\/api\/grafana/, ''),
       }
     },
   },
