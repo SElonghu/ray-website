@@ -8,8 +8,7 @@ metadata:
 spec:
   #jobLabel: ray-head
   namespaceSelector:
-    matchNames:
-      - "{{ .Release.Namespace }}"
+    any: true
   selector:
     matchLabels:
       ray.io/node-type: head

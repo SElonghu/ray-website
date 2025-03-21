@@ -18,7 +18,7 @@ spec:
     imagePullPolicy: {{ .Values.pod.pullPolicy }}
     args: []
     ports:
-      - containerPort: {{ .Values.pod.containerPort }}
+      - containerPort: 12345
         name: http-web-svc
     volumeMounts:
       - name: varlog
@@ -42,5 +42,5 @@ spec:
   ports:
     - name: http
       protocol: TCP
-      port: {{ .Values.pod.containerPort }}
+      port: 12345
       targetPort: http-web-svc
