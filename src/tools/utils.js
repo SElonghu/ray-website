@@ -280,13 +280,12 @@ const formatterXLabel = (step, value) => {
  */
 export function birthOptions(time, xData, series, config = {}) {
   let newLegend = [];
-  newLegend.map(item => {
+  newLegend.forEach(item => {
     if (item.includes('MAX')) {
       newLegend.push({ name: item, icon: 'path://M934.4 490.666667h-51.2a25.6 25.6 0 1 0 0 51.2h51.2a25.6 25.6 0 1 0 0-51.2zM115.2 490.666667h-34.133333a25.6 25.6 0 1 0 0 51.2h34.133333a25.6 25.6 0 1 0 0-51.2zM388.266667 490.666667h-51.2a25.6 25.6 0 1 0 0 51.2h51.2a25.6 25.6 0 1 0 0-51.2zM251.733333 490.666667h-51.2a25.6 25.6 0 1 0 0 51.2h51.2a25.6 25.6 0 1 0 0-51.2zM524.8 490.666667h-51.2a25.6 25.6 0 1 0 0 51.2h51.2a25.6 25.6 0 1 0 0-51.2zM797.866667 490.666667h-51.2a25.6 25.6 0 1 0 0 51.2h51.2a25.6 25.6 0 1 0 0-51.2zM661.333333 490.666667h-51.2a25.6 25.6 0 1 0 0 51.2h51.2a25.6 25.6 0 1 0 0-51.2z' })
     } else {
       newLegend.push({ name: item, icon: 'path://M0 448h1024v128H0z' });
     }
-    return item;
   });
   let options = {
     xAxis: {
@@ -352,17 +351,15 @@ export function solveEchartsData(type, result, colorList = []) {
 
     // 处理数据
     let aimList = [];
-    series.map(serieItem => {
+    series.forEach(serieItem => {
       aimList.push(serieItem.name);
-      return serieItem;
     });
     aimList = [...new Set(aimList)];
-    aimList.map(aimItem => {
+    aimList.forEach(aimItem => {
       const needData = series.filter(seItem => aimItem === seItem.name);
       let data = [];
-      needData.map(needItem => {
+      needData.forEach(needItem => {
         data.push([dayjs(needItem.time * 1000).format('YYYY-MM-DD HH:mm:ss'), needItem.value]);
-        return needItem;
       });
       echartsSeries.push({
         name: aimItem,
@@ -380,7 +377,6 @@ export function solveEchartsData(type, result, colorList = []) {
         },
         showSymbol: false,
       });
-      return aimItem;
     });
   }
   let legend = [];

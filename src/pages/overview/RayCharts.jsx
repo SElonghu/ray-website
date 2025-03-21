@@ -66,7 +66,7 @@ export default function RayCharts() {
 
   const getGrafanaData = useCallback(() => {
     const keys = Object.keys(promethusExp);
-    keys.map(item => getOriginData(item, stepValue, stepList[stepValue], startTime, endTime));
+    keys.forEach(item => getOriginData(item, stepValue, stepList[stepValue], startTime, endTime));
   }, [stepValue, startTime, endTime]);
 
   useEffect(() => {
