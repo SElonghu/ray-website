@@ -76,14 +76,14 @@ export default function RayServiceDetail() {
         setTimeout(() => {
           history.push('/RayService');
         }, 500);
-      }else{
+      } else {
         let msg = '';
-        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
         messageApi.error(`${serviceName}启动失败,${msg}`);
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`${serviceName}启动失败,${msg}！`);
     }
   };
@@ -97,12 +97,12 @@ export default function RayServiceDetail() {
         }, 500);
       } else {
         let msg = '';
-        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
         messageApi.error(`${serviceName}终止失败,${msg}`);
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`${serviceName}终止失败,${msg}！`);
     }
   };
@@ -132,12 +132,12 @@ export default function RayServiceDetail() {
         setIsServiceDetailDelCheck(false);
       } else {
         let msg = '';
-        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
         messageApi.error(`${serviceName}删除失败,${msg}`);
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`${serviceName}删除失败,${msg}！`);
     }
   };

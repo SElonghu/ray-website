@@ -169,12 +169,9 @@ export const addFormDefault = {
   metadata: {
     name: "",
     namespace: "vcjob",
-    labels: {
-      "raycluster-createby": "openfuyao.com"
-    }
   },
   spec: {
-    rayVersion: "",
+    rayVersion: '',
     autoscalerOptions: {
       idleTimeoutSeconds: 120,
       imagePullPolicy: "IfNotPresent",
@@ -193,9 +190,9 @@ export const addFormDefault = {
     },
     enableInTreeAutoscaling: true,
     headGroupSpec: {
-      rayStartParams: {
-        "dashboard-host": "0.0.0.0",
-        "dashboard-port": "8265",
+      "rayStartParams": {
+        "dashboard-host": '0.0.0.0',
+        "dashboard-port": '8265',
         "num-cpus": "0",
       },
       serviceType: "NodePort",
@@ -215,7 +212,7 @@ export const addFormDefault = {
                   }
                 }
               },
-              name: "",
+              name: '',
               ports: [
                 {
                   "containerPort": 6379,
@@ -235,31 +232,17 @@ export const addFormDefault = {
               ],
               resources: {
                 limits: {
-                  cpu: '',
-                  memory: '',
+                  cpu: "",
+                  memory: "",
                 },
                 requests: {
-                  cpu: 1,
-                  memory: '',
+                  cpu: "",
+                  memory: "",
                 }
               },
               env: [],
-              volumeMounts: [
-                {
-                  mountPath: '/tmp-ms',
-                  name: 'host-pvc-vol',
-                }
-              ]
             }
           ],
-          volumes: [
-            {
-              name: 'host-pvc-vol',
-              persistentVolumeClaim: {
-                claimName: 'host-512m-pvc'
-              }
-            }
-          ]
         }
       }
     },
@@ -271,10 +254,8 @@ export const addFormWorkGroupData = {
   groupName: "small-group",
   maxReplicas: 0,
   minReplicas: 0,
-  rayStartParams: {},
-  numOfHosts: 1,
+  "rayStartParams": {},
   replicas: 0,
-  scaleStrategy: {},
   template: {
     spec: {
       containers: [
@@ -439,7 +420,6 @@ export const jobAddFormDefault = {
           }
         }
       },
-      workerGroupSpecs: []
     }
   }
 }
@@ -522,13 +502,6 @@ spec:
             limits:
               cpu: "300m"
               memory: "1000Mi"
-          volumeMounts:
-            - mountPath: /tmp-ms
-              name: host-pvc-vol
-        volumes:
-          - name: host-pvc-vol
-            persistentVolumeClaim:
-              claimName: host-512m-pvc
   workerGroupSpecs:
   - replicas: 0
     minReplicas: 0
@@ -546,10 +519,10 @@ spec:
                 command: ["/bin/sh","-c","ray stop"]
           resources:
             limits:
-              cpu: "4"
+              cpu: "1"
               memory: "4G"
             requests:
-              cpu: "4"
+              cpu: "1"
               memory: "4G"
 
 `
@@ -560,7 +533,7 @@ kind: RayJob
 metadata:
   name: rayjob-sample
 spec:
-  entrypoint: python13 -c "print('Hello Kubeary RayJob!', end=' ')"
+  entrypoint: python -c "print('Hello Kubeary RayJob!', end=' ')"
   rayClusterSpec:
     rayVersion: '2.41.0' 
     headGroupSpec:
@@ -671,10 +644,10 @@ spec:
               resources:
                 limits:
                   cpu: 2
-                  memory: 2Gi
+                  memory: 2G
                 requests:
                   cpu: 2
-                  memory: 2Gi
+                  memory: 2G
               ports:
                 - containerPort: 6379
                   name: gcs-server
@@ -698,10 +671,10 @@ spec:
                 resources:
                   limits:
                     cpu: "1"
-                    memory: "2Gi"
+                    memory: "2G"
                   requests:
                     cpu: "500m"
-                    memory: "2Gi"
+                    memory: "2G"
 
 `
 // 普罗表达式

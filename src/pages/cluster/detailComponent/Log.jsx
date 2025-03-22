@@ -40,7 +40,7 @@ export default function Log() {
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`获取${clusterName}详情失败,${msg}`);
     }
   };

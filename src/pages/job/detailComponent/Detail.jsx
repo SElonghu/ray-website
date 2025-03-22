@@ -71,7 +71,7 @@ export default function Detail() {
       render: (_, record) => record.cpu || '--',
     },
     {
-      title: '内存 (G)',
+      title: '内存 ',
       name: 'jobDetailMemory',
       dataIndex: 'memory',
       key: 'memory',
@@ -196,7 +196,7 @@ export default function Detail() {
         setJobDetailInfo(jobDetailInfo);
         let configData = yamlTojson(res.data.data.config_detail);
         const headGroupSpec = configData.spec.rayClusterSpec.headGroupSpec;
-        const workerGroupSpecs = configData.spec.rayClusterSpec.workerGroupSpecs;
+        const workerGroupSpecs = configData.spec.workerGroupSpecs;
         setJobImageName(headGroupSpec.template.spec.containers[0].image.split(":")[0]);
         setJobImageVersion(headGroupSpec.template.spec.containers[0].image.split(":")[1]);
         setJobHeadChangeWork(Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
@@ -269,7 +269,7 @@ export default function Detail() {
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`获取${jobName}详情失败,${msg}`);
     }
   };
@@ -324,7 +324,7 @@ export default function Detail() {
       <div className='detail_cluster_image'></div>
       <p className='detail_common_title2'>head节点规格配置</p>
       <Table columns={detailHeadConfigColumns} pagination={false} dataSource={jobHeadTableData} />
-      <Checkbox checked={jobHeadChangeWork} disabled >允许头节点处理工作负载</Checkbox>
+      <Checkbox checked={jobHeadChangeWork} disabled >允许head节点处理工作负载</Checkbox>
       <div className='detail_cluster_code'>
         <p className='detail_config_name'>volumes</p>
         <p className='detail_config_name'>volumeMounts</p>
