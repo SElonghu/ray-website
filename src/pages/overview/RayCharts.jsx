@@ -51,7 +51,8 @@ export default function RayCharts() {
           }
         }
       });
-      const { xData, series, legend } = solveEchartsData(type, finallyData, colorList);
+      const xData = birthEmptyDayTime(stepList[stepValue],start, end);
+      const { series, legend } = solveEchartsData(type, finallyData, colorList);
       // 封装指标
       setLegendData(oldLegendData => {
         return { ...oldLegendData, [type]: legend };
@@ -76,7 +77,7 @@ export default function RayCharts() {
 
 
   useEffect(() => {
-    let xData = birthEmptyDayTime(startTime, endTime);
+    let xData = birthEmptyDayTime(stepList[stepValue], startTime, endTime);
     setEmptyOptions(birthOptions(stepValue, xData, [], { min: 0, max: 500, interval: 100 }));
   }, [stepValue, startTime, endTime]);
 
