@@ -55,6 +55,7 @@ export default function Detail() {
       name: 'jobDetailName',
       dataIndex: 'name',
       key: 'name',
+      render: (_, record) => record.name !== '' ? record.name : '--',
     },
     {
       title: 'NPU (卡)',
@@ -196,7 +197,7 @@ export default function Detail() {
         setJobDetailInfo(jobDetailInfo);
         let configData = yamlTojson(res.data.data.config_detail);
         const headGroupSpec = configData.spec.rayClusterSpec.headGroupSpec;
-        const workerGroupSpecs = configData.spec.workerGroupSpecs;
+        const workerGroupSpecs = configData.spec.rayClusterSpec.workerGroupSpecs;
         setJobImageName(headGroupSpec.template.spec.containers[0].image.split(":")[0]);
         setJobImageVersion(headGroupSpec.template.spec.containers[0].image.split(":")[1]);
         setJobHeadChangeWork(Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));

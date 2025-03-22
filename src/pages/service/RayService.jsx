@@ -210,7 +210,9 @@ export default function RayService() {
   //终止、删除、启动后重置页面
   const resetServicePage = () => {
     setMultipleServiceDeleteList([]);
-    getServiceTable();
+    setTimeout(() => {
+      getServiceTable();
+    }, 1000);
     setSelectedRowKeys();
     setRayServicePage(DEFAULT_CURRENT_PAGE);
     serviceForm.setFieldsValue('service_name', '');
@@ -236,7 +238,7 @@ export default function RayService() {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${startServiceNameList[index]}启动成功！`);
+              messageApi.success(`${startServiceNameList[index]}启动成功，如果资源状态仍未变化，请稍后手动刷新！`);
             } else {
               let msg = '';
               msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
@@ -273,7 +275,7 @@ export default function RayService() {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${stopServiceNameList[index]}终止成功！`);
+              messageApi.success(`${stopServiceNameList[index]}终止成功，如果资源状态仍未变化，请稍后手动刷新！`);
             } else {
               let msg = '';
               msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
@@ -321,7 +323,7 @@ export default function RayService() {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${selectServiceNameList[index]}删除成功！`);
+              messageApi.success(`${selectServiceNameList[index]}删除成功，如果资源状态仍未变化，请稍后手动刷新！`);
             } else {
               let msg = '';
               msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;

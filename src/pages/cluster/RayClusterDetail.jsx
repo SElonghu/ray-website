@@ -71,7 +71,7 @@ export default function RayClusterDetail() {
     try {
       const res = await restartClusterList(clusterNameSpace, clusterName);
       if (res.data.code === ResponseCode.OK) {
-        messageApi.success(`${clusterName}启动成功！`);
+        messageApi.success(`${clusterName}启动成功，如果资源状态仍未变化，请稍后手动刷新！`);
         setTimeout(() => {
           history.push('/RayCluster');
         }, 500);
@@ -90,7 +90,7 @@ export default function RayClusterDetail() {
     try {
       const res = await stopClusterList(clusterNameSpace, clusterName);
       if (res.data.code === ResponseCode.OK) {
-        messageApi.success(`${clusterName}终止成功！`);
+        messageApi.success(`${clusterName}终止成功，如果资源状态仍未变化，请稍后手动刷新！`);
         setTimeout(() => {
           history.push('/RayCluster');
         }, 500);
@@ -123,7 +123,7 @@ export default function RayClusterDetail() {
     try {
       const res = await deleteClusterList(clusterNameSpace, clusterName);
       if (res.data.code === ResponseCode.OK) {
-        messageApi.success(`${clusterName}删除成功！`);
+        messageApi.success(`${clusterName}删除成功，如果资源状态仍未变化，请稍后手动刷新！`);
         setTimeout(() => {
           history.push('/RayCluster');
           setClusterDetailDelModalOpen(false);
