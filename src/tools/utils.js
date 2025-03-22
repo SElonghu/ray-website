@@ -278,7 +278,7 @@ const formatterXLabel = (step, value) => {
 /**
  * 封装方法
  */
-export function birthOptions(time, xData, series, config = {}) {
+export function birthOptions(time, xData, series = null, config = {}) {
   let newLegend = [];
   newLegend.forEach(item => {
     if (item.includes('MAX')) {
@@ -321,6 +321,17 @@ const hashMap = {
   nodeNpuMemory: { defaultName: 'MAX', name: 'Memory Used', sub: '（head）' },
 };
 
+export const birthEmptyDayTime = (step, start, end) => {
+  let xAxis = [];
+  let count = parseInt(step);
+  let x = start;
+  while (x < end) {
+    xAxis.push(dayjs((x + count) * 1000).format('YYYY-MM-DD HH:mm:ss'));
+    x += count;
+  }
+  return xAxis;
+};
+
 export function solveEchartsData(type, result, colorList = []) {
   let series = [];
   let xData = [];
@@ -330,7 +341,7 @@ export function solveEchartsData(type, result, colorList = []) {
     let count = 0;
     result.map((item, index) => {
       let newSeries = [];
-      let metric = item.metric && Object.keys(item.metric).length ? `${hashMap[type].name}:${item.metric.instance}${hashMap[type].sub}` : hashMap[type].defaultName;
+      let metric = item.metric && Object.keys(item.metric).length ? `${hashMap[type].name}:${item.metric.instance}@${item.metric.job}@${hashMap[type].sub}` : hashMap[type].defaultName;
       if (!colorMap.get(metric)) { // 防止替换颜色
         colorMap.set(metric, colorList[count]);
         count++;
@@ -346,9 +357,6 @@ export function solveEchartsData(type, result, colorList = []) {
       series = series.concat(newSeries);
     });
 
-    xData = [...new Set(xData)];
-    xData.sort((a, b) => a - b);
-
     // 处理数据
     let aimList = [];
     series.forEach(serieItem => {
@@ -362,7 +370,7 @@ export function solveEchartsData(type, result, colorList = []) {
         data.push([dayjs(needItem.time * 1000).format('YYYY-MM-DD HH:mm:ss'), needItem.value]);
       });
       echartsSeries.push({
-        name: aimItem,
+        name: aimItem.replace(/@[^@]+@/g, ''),
         type: 'line',
         stack: 'Total',
         data,
@@ -381,19 +389,7 @@ export function solveEchartsData(type, result, colorList = []) {
   }
   let legend = [];
   colorMap.forEach((value, key) => {
-    legend.push({ color: value, name: key });
+    legend.push({ color: value, name: key.replace(/@[^@]+@/g, ''), });
   });
-  xData = xData.map(item => dayjs(item * 1000).format('YYYY-MM-DD HH:mm:ss'));
   return { xData, series: echartsSeries, legend };
 }
-
-export const birthEmptyDayTime = (start, end) => {
-  let xAxis = [];
-  let count = (end - start) / 10;
-  let x = start;
-  while (x < end) {
-    xAxis.push(dayjs((x + count) * 1000).format('YYYY-MM-DD HH:mm:ss'));
-    x += count;
-  }
-  return xAxis;
-};
