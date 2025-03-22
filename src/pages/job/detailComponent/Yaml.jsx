@@ -27,14 +27,14 @@ export default function Yaml() {
       const res = await getJobDetail(jobNameSpace, jobName);
       if (res.data.code === ResponseCode.OK) {
         setYamlData(res.data.data.config_detail);
-      }else{
+      } else {
         let msg = '';
         msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
         messageApi.error(`获取${jobName}详情失败,${msg}`);
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`获取${jobName}详情失败,${msg}`);
     }
   };

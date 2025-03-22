@@ -31,14 +31,14 @@ export default function RayAddYaml() {
         setTimeout(() => {
           history.push('/RayService');
         }, 1500);
-      }else{
+      } else {
         let msg = '';
-        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
         messageApi.error(`RayService资源YAML创建失败,${msg}`);
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`RayService资源YAML创建失败,${msg}`);
     }
   };

@@ -177,13 +177,13 @@ export default function RayService() {
         }
       } else {
         let msg = '';
-        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
         messageApi.error(`获取RayService列表失败,${msg}`);
       }
     } catch (error) {
       setRayServiceTableData([]); // 数组为空
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`获取RayService列表失败,${msg}`);
     }
   };
@@ -239,12 +239,12 @@ export default function RayService() {
               messageApi.success(`${startServiceNameList[index]}启动成功！`);
             } else {
               let msg = '';
-              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
               messageApi.error(`${startServiceNameList[index]}启动失败,${msg}`);
             }
           }).catch((error) => {
             let msg = '';
-            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
             messageApi.error(`${startServiceNameList[index]}启动失败,${msg}`);
           });
         })
@@ -276,12 +276,12 @@ export default function RayService() {
               messageApi.success(`${stopServiceNameList[index]}终止成功！`);
             } else {
               let msg = '';
-              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
               messageApi.error(`${stopServiceNameList[index]}终止失败,${msg}`);
             }
           }).catch((error) => {
             let msg = '';
-            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
             messageApi.error(`${stopServiceNameList[index]}终止失败,${msg}`);
           });
         })
@@ -324,12 +324,12 @@ export default function RayService() {
               messageApi.success(`${selectServiceNameList[index]}删除成功！`);
             } else {
               let msg = '';
-              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
               messageApi.error(`${selectServiceNameList[index]}删除失败,${msg}`);
             }
           }).catch((error) => {
             let msg = '';
-            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
             messageApi.error(`${selectServiceNameList[index]}删除失败，${msg}！`);
           });
         })
@@ -373,12 +373,12 @@ export default function RayService() {
         getServiceTable();
       } else {
         let msg = '';
-        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
         messageApi.error(`创建失败,${msg}`);
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`创建失败，${msg}！`);
     }
   };

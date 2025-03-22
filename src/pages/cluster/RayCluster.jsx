@@ -213,7 +213,7 @@ export default function RayCluster() {
         }
       } else {
         let msg = '';
-        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
         messageApi.error(msg);
       }
     } catch (error) {
@@ -275,12 +275,12 @@ export default function RayCluster() {
               messageApi.success(`${startClusterNameList[index]}启动成功！`);
             } else {
               let msg = '';
-              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
               messageApi.error(`${startClusterNameList[index]}启动失败，${msg}`);
             }
           }).catch((error) => {
             let msg = '';
-            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
             messageApi.error(`${startClusterNameList[index]}启动失败，${msg}`);
           });
         })
@@ -313,12 +313,12 @@ export default function RayCluster() {
               messageApi.success(`${stopClusterNameList[index]}终止成功！`);
             } else {
               let msg = '';
-              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
               messageApi.error(`${stopClusterNameList[index]}终止失败，${msg}`);
             }
           }).catch((error) => {
             let msg = '';
-            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
             messageApi.error(`${stopClusterNameList[index]}终止失败，${msg}`);
           });
         })
@@ -361,12 +361,12 @@ export default function RayCluster() {
               messageApi.success(`${selectClusterNameList[index]}删除成功！`);
             } else {
               let msg = '';
-              msg = data.data.data ? `${data.data.msg}:${data.data.data}` : data.data.msg;
+              msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
               messageApi.error(`${selectClusterNameList[index]}删除失败,${msg}`);
             }
           }).catch((error) => {
             let msg = '';
-            msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+            msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
             messageApi.error(`${selectClusterNameList[index]}删除失败，${msg}`);
           });
         })
@@ -410,12 +410,12 @@ export default function RayCluster() {
         getClusterTable();
       } else {
         let msg = '';
-        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
         messageApi.error(msg);
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`创建失败，${msg}`);
     }
   };

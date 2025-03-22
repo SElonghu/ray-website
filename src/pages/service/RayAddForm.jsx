@@ -337,56 +337,56 @@ export default function RayAddForm() {
       title: '节点类型',
       key: 'serviceWorkType',
       dataIndex: 'nodeType',
-      render: (_, record) => record.nodeType || '请输入',
+      render: (_, record) => record.nodeType,
     },
     {
       title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>节点配置名称</p>,
       key: 'serviceWorkName',
       dataIndex: 'nodeConfigName',
       editable: true,
-      render: (_, record) => record.nodeConfigName || '请输入',
+      render: (_, record) => record.nodeConfigName,
     },
     {
       title: 'NPU （卡）',
       key: 'serviceWorkNpu',
       dataIndex: 'npu',
       editable: true,
-      render: (_, record) => record.npu || '请输入',
+      render: (_, record) => record.npu,
     },
     {
       title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'CPU (Core)'}</p>,
       key: 'serviceWorkCpu',
       dataIndex: 'cpu',
       editable: true,
-      render: (_, record) => record.cpu || '请输入',
+      render: (_, record) => record.cpu,
     },
     {
       title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'内存 (G)'}</p>,
       key: 'serviceWorkMemory',
       dataIndex: 'memory',
       editable: true,
-      render: (_, record) => record.memory || '请输入',
+      render: (_, record) => record.memory,
     },
     {
       title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'最大副本数'}</p>,
       key: 'serviceWorkMaxCopy',
       dataIndex: 'maxCopy',
       editable: true,
-      render: (_, record) => record.maxCopy || 8,
+      render: (_, record) => record.maxCopy,
     },
     {
       title: <p><span style={{ color: 'red', lineHeight: '22px', marginRight: '4px' }}>*</span>{'最小副本数'}</p>,
       key: 'serviceWorkMinCopy',
       dataIndex: 'minCopy',
       editable: true,
-      render: (_, record) => record.minCopy || 0,
+      render: (_, record) => record.minCopy,
     },
     {
       title: 'NPU类型',
       key: 'serviceWorkType',
       dataIndex: 'npuType',
       editable: true,
-      render: (_, record) => record.npuType || '请输入',
+      render: (_, record) => record.npuType,
     },
     {
       title: '操作',
@@ -498,7 +498,6 @@ export default function RayAddForm() {
       let serviceDefaultWorkSingleData = serviceAddFormWorkGroupData;
       serviceDefaultWorkSingleData.maxReplicas = Number(item.maxCopy);
       serviceDefaultWorkSingleData.minReplicas = Number(item.minCopy);
-      serviceDefaultWorkSingleData.rayStartParams['num-cpus'] = '0';
       serviceDefaultWorkSingleData.template.spec.containers[0].name = item.nodeConfigName;
       serviceDefaultWorkSingleData.template.spec.containers[0].image = `${addServiceForm.getFieldsValue().serviceImagename}:${addServiceForm.getFieldsValue().serviceImageversion}`;
       serviceDefaultWorkSingleData.template.spec.containers[0].resources['limits']['cpu'] = item.cpu;
@@ -533,12 +532,12 @@ export default function RayAddForm() {
         }, 500);
       } else {
         let msg = '';
-        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
         messageApi.error(`创建失败,${msg}`);
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`创建失败,${msg}`);
     }
   };

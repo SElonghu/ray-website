@@ -495,7 +495,6 @@ export default function RayClusterAddForm() {
       let defaultWorkSingleData = addFormWorkGroupData;
       defaultWorkSingleData.maxReplicas = Number(item.maxCopy);
       defaultWorkSingleData.minReplicas = Number(item.minCopy);
-      defaultWorkSingleData.rayStartParams['num-cpus'] = '0';
       defaultWorkSingleData.template.spec.containers[0].name = item.nodeConfigName;
       defaultWorkSingleData.template.spec.containers[0].image = `${addClusterForm.getFieldsValue().clusterImagename}:${addClusterForm.getFieldsValue().clusterImageversion}`;
       defaultWorkSingleData.template.spec.containers[0].resources['limits']['cpu'] = item.cpu;
@@ -535,7 +534,7 @@ export default function RayClusterAddForm() {
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`创建失败,${msg}`);
     }
   };

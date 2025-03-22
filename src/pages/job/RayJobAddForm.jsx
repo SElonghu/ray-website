@@ -463,7 +463,8 @@ export default function RayJobAddForm() {
     if (addJobForm.getFieldsValue().programEntryNum) {
       jobFormData.spec.entrypointNumCpus = addJobForm.getFieldsValue().programEntryNum;
     }
-    if (addJobForm.getFieldsValue().entryResource.length > 0) {
+    console.log(addJobForm.getFieldsValue())
+    if (addJobForm.getFieldsValue().entryResource && addJobForm.getFieldsValue().entryResource.length > 0) {
       let defultEntrypointResources = {};
       jobFormData.spec['entrypointResources'] = {};
       addJobForm.getFieldsValue().entryResource.map(item => {
@@ -484,7 +485,7 @@ export default function RayJobAddForm() {
     } else {
       jobFormData.spec.rayClusterSpec.headGroupSpec.rayStartParams['num-cpus'] = '0';
     }
-    jobFormData.spec.headGroupSpec.template.spec.containers[0].name = jobHeadTableData[0].nodeConfigName;
+    jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0].name = jobHeadTableData[0].nodeConfigName;
     jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0].image = `${addJobForm.getFieldsValue().jobImagename}:${addJobForm.getFieldsValue().jobImageversion}`;
     jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0].resources['limits']['cpu'] = jobHeadTableData[0].cpu;
     jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0].resources['limits']['memory'] = `${jobHeadTableData[0].memory}G`;
@@ -506,7 +507,6 @@ export default function RayJobAddForm() {
       let defaultWorkSingleData = jobAddFormWorkGroupData;
       defaultWorkSingleData.maxReplicas = Number(item.maxCopy);
       defaultWorkSingleData.minReplicas = Number(item.minCopy);
-      defaultWorkSingleData.rayStartParams['num-cpus'] = '0';
       defaultWorkSingleData.template.spec.containers[0].name = item.nodeConfigName;
       defaultWorkSingleData.template.spec.containers[0].image = `${addJobForm.getFieldsValue().jobImagename}:${addJobForm.getFieldsValue().jobImageversion}`;
       defaultWorkSingleData.template.spec.containers[0].resources['limits']['cpu'] = item.cpu;
@@ -541,12 +541,12 @@ export default function RayJobAddForm() {
         }, 500);
       } else {
         let msg = '';
-        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
         messageApi.error(`创建失败,${msg}`);
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`创建失败,${msg}`);
     }
   };

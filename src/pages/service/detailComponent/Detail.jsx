@@ -72,7 +72,7 @@ export default function Detail() {
       render: (_, record) => record.cpu || '--',
     },
     {
-      title: '内存 (G)',
+      title: '内存 ',
       name: 'serviceDetailMemory',
       dataIndex: 'memory',
       key: 'memory',
@@ -214,12 +214,12 @@ export default function Detail() {
         setIsGetDetail(true);
       } else {
         let msg = '';
-        msg = res.data.data ? `${res.data.msg}:${res.data.data}` : res.data.msg;
+        msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
         messageApi.error(`${serviceName}获取失败,${msg}`);
       }
     } catch (error) {
       let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}: ${error.response.data.data}` : error.response.data.msg;
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`${serviceName}获取失败,${msg}`);
     }
   }
@@ -270,7 +270,7 @@ export default function Detail() {
       <p className='split_line'></p>
       <p className='detail_common_title2'>head节点规格配置</p>
       <Table columns={detailHeadConfigColumns} pagination={false} dataSource={serviceHeadTableData} />
-      <Checkbox checked={serviceHeadChangeWork} disabled >允许头节点处理工作负载</Checkbox>
+      <Checkbox checked={serviceHeadChangeWork} disabled >允许head节点处理工作负载</Checkbox>
       <div className='detail_cluster_code'>
         <p className='detail_config_name'>volumes</p>
         <p className='detail_config_name'>volumeMounts</p>
