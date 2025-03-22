@@ -54,6 +54,7 @@ export default function Detail() {
       name: 'clusterDetailName',
       dataIndex: 'name',
       key: 'name',
+      render: (_, record) => record.name !== '' ? record.name : '--',
     },
     {
       title: 'NPU (卡)',

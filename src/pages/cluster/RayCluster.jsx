@@ -246,7 +246,9 @@ export default function RayCluster() {
   //终止、删除、启动后重置页面
   const resetClusterPage = () => {
     setMultipleDeleteList([]);
-    getClusterTable();
+    setTimeout(() => {
+      getClusterTable();
+    }, 1000);
     setSelectedRowKeys();
     setRayClusterPage(DEFAULT_CURRENT_PAGE);
     clusterForm.setFieldsValue('cluster_name', '');
@@ -272,7 +274,7 @@ export default function RayCluster() {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${startClusterNameList[index]}启动成功！`);
+              messageApi.success(`${startClusterNameList[index]}启动成功，如果资源状态仍未变化，请稍后手动刷新！`);
             } else {
               let msg = '';
               msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
@@ -310,7 +312,7 @@ export default function RayCluster() {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${stopClusterNameList[index]}终止成功！`);
+              messageApi.success(`${stopClusterNameList[index]}终止成功，如果资源状态仍未变化，请稍后手动刷新！`);
             } else {
               let msg = '';
               msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
@@ -358,7 +360,7 @@ export default function RayCluster() {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${selectClusterNameList[index]}删除成功！`);
+              messageApi.success(`${selectClusterNameList[index]}删除成功，如果资源状态仍未变化，请稍后手动刷新！`);
             } else {
               let msg = '';
               msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;

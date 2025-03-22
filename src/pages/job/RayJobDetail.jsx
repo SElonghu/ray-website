@@ -71,7 +71,7 @@ export default function RayJobDetail() {
     try {
       const res = await restartJobList(jobNameSpace, jobName);
       if (res.data.code === ResponseCode.OK) {
-        messageApi.success(`${jobName}启动成功！`);
+        messageApi.success(`${jobName}启动成功，如果资源状态仍未变化，请稍后手动刷新！`);
         setTimeout(() => {
           history.push('/RayJob');
         }, 500);
@@ -90,7 +90,7 @@ export default function RayJobDetail() {
     try {
       const res = await stopJobList(jobNameSpace, jobName);
       if (res.data.code === ResponseCode.OK) {
-        messageApi.success(`${jobName}终止成功！`);
+        messageApi.success(`${jobName}终止成功，如果资源状态仍未变化，请稍后手动刷新！`);
         setTimeout(() => {
           history.push('/RayJob');
         }, 500);
@@ -123,7 +123,7 @@ export default function RayJobDetail() {
     try {
       const res = await deleteJobList(jobNameSpace, jobName);
       if (res.data.code === ResponseCode.OK) {
-        messageApi.success(`${jobName}删除成功！`);
+        messageApi.success(`${jobName}删除成功，如果资源状态仍未变化，请稍后手动刷新！`);
         setTimeout(() => {
           history.push('/RayJob');
           setJobDetailDelModalOpen(false);

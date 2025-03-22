@@ -72,7 +72,7 @@ export default function RayServiceDetail() {
     try {
       const res = await restartServiceList(serviceNameSpace, serviceName);
       if (res.data.code === ResponseCode.OK) {
-        messageApi.success(`${serviceName}启动成功！`);
+        messageApi.success(`${serviceName}启动成功，如果资源状态仍未变化，请稍后手动刷新！`);
         setTimeout(() => {
           history.push('/RayService');
         }, 500);
@@ -91,7 +91,7 @@ export default function RayServiceDetail() {
     try {
       const res = await stopServiceList(serviceNameSpace, serviceName);
       if (res.data.code === ResponseCode.OK) {
-        messageApi.success(`${serviceName}终止成功！`);
+        messageApi.success(`${serviceName}终止成功，如果资源状态仍未变化，请稍后手动刷新！`);
         setTimeout(() => {
           history.push('/RayService');
         }, 500);
@@ -124,7 +124,7 @@ export default function RayServiceDetail() {
     try {
       const res = await deleteServiceList(serviceNameSpace, serviceName);
       if (res.data.code === ResponseCode.OK) {
-        messageApi.success(`${serviceName}删除成功！`);
+        messageApi.success(`${serviceName}删除成功，如果资源状态仍未变化，请稍后手动刷新！`);
         setTimeout(() => {
           history.push('/RayService');
           setServiceDetailDelModalOpen(false);

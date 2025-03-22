@@ -109,8 +109,8 @@ export default function RayJob() {
     {
       title: '集群IP地址',
       dataIndex: 'cluster_ip',
-      sorter: (a, b) => sorterFirstAlphabet(a.cluster_ip, b.cluster_ip),
-      render: (_, record) => record.cluster_ip || '-',
+      sorter: (a, b) => sorterFirstAlphabet(a.dashboard_address, b.dashboard_address),
+      render: (_, record) => record.dashboard_address || '-',
     },
     {
       title: '创建人',
@@ -222,7 +222,9 @@ export default function RayJob() {
   //终止、删除、启动后重置页面
   const resetJobPage = () => {
     setMultipleJobDeleteList([]);
-    getJobTable();
+    setTimeout(() => {
+      getJobTable();
+    }, 1000);
     setSelectedRowKeys();
     setRayJobPage(DEFAULT_CURRENT_PAGE);
     jobForm.setFieldsValue('job_name', '');
@@ -248,7 +250,7 @@ export default function RayJob() {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${startJobNameList[index]}启动成功！`);
+              messageApi.success(`${startJobNameList[index]}启动成功，如果资源状态仍未变化，请稍后手动刷新！`);
             } else {
               let msg = '';
               msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
@@ -285,7 +287,7 @@ export default function RayJob() {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${stopJobNameList[index]}终止成功！`);
+              messageApi.success(`${stopJobNameList[index]}终止成功，如果资源状态仍未变化，请稍后手动刷新！`);
             } else {
               let msg = '';
               msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
@@ -333,7 +335,7 @@ export default function RayJob() {
         res1.value.forEach((item, index) => {
           item.then((data) => {
             if (data.data.code == ResponseCode.OK) {
-              messageApi.success(`${selectJobNameList[index]}删除成功！`);
+              messageApi.success(`${selectJobNameList[index]}删除成功，如果资源状态仍未变化，请稍后手动刷新！`);
             } else {
               let msg = '';
               msg = JSON.stringify(data.data.data) !== '{}' ? `${data.data.msg + ':' + data.data.data}` : data.data.msg;
