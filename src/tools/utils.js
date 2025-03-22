@@ -298,6 +298,10 @@ export function birthOptions(time, xData, series = null, config = {}) {
     tooltip: {
       trigger: 'axis',
     },
+    grid: {
+      left: '5%',
+      containLabel: true,
+    },
     legend: false,
     yAxis: {
       type: 'value',
