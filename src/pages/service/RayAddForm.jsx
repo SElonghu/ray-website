@@ -467,10 +467,10 @@ export default function RayAddForm() {
       if (Object.prototype.hasOwnProperty.call(serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams, 'num-cpus')) {
         delete serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams['num-cpus'];
       }
-      if (serviceHeadTableData[0].npu !== '请输入') {
+      if (serviceHeadTableData[0].npu !== '请输入' && serviceHeadTableData[0].npu !== '') {
         serviceFormData.spec.rayClusterConfig.headGroupSpec.rayStartParams.resources = `{"NPU":${serviceHeadTableData[0].npu}}`;
       }
-      if (serviceHeadTableData[0].npuType !== '请输入') {
+      if (serviceHeadTableData[0].npuType !== '请输入' && serviceHeadTableData[0].npuType !== '') {
         serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0]['schedulerName'] = 'volcano';
       }
     } else {
@@ -488,7 +488,7 @@ export default function RayAddForm() {
     if (addServiceForm.getFieldsValue().headVolumeMounts) {
       serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0]['volumeMounts'] = [yamlTojson(addServiceForm.getFieldsValue().headVolumeMounts)];
     }
-    if (serviceHeadTableData[0].npu !== '请输入') {
+    if (serviceHeadTableData[0].npu !== '请输入' || serviceHeadTableData[0].npu !== '') {
       serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].resources['limits'][serviceHeadTableData[0].npuType] = serviceHeadTableData[0].npu;
       serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].resources['requests'][serviceHeadTableData[0].npuType] = serviceHeadTableData[0].npu;
     }
@@ -504,7 +504,7 @@ export default function RayAddForm() {
       serviceDefaultWorkSingleData.template.spec.containers[0].resources['limits']['memory'] = `${item.memory}G`;
       serviceDefaultWorkSingleData.template.spec.containers[0].resources['requests']['cpu'] = item.cpu;
       serviceDefaultWorkSingleData.template.spec.containers[0].resources['requests']['memory'] = `${item.memory}G`;
-      if (item.npu !== '请输入') {
+      if (item.npu !== '请输入' && item.npu !== '') {
         serviceDefaultWorkSingleData.template.spec.containers[0].resources['limits'][item.npuType] = item.npu;
         serviceDefaultWorkSingleData.template.spec.containers[0].resources['requests'][item.npuType] = item.npu;
       }
@@ -548,11 +548,12 @@ export default function RayAddForm() {
   useEffect(() => {
     let checkWorkvalueService = [];
     serviceWorkTableData.forEach(item => {
-      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' || item.minCopy == '请输入' || item.maxCopy == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
+      let value = (item.nodeConfigName !== '' && item.nodeConfigName !== '请输入') && (item.cpu !== '' && item.cpu !== '请输入') && (item.maxCopy !== '' && item.maxCopy !== '请输入') && (item.minCopy !== '' && item.minCopy !== '请输入') && (item.memory !== '' && item.memory !== '请输入') && ((item.npu !== '' || item.npu !== '请输入') && (item.npuType !== '' || item.npuType !== '请输入')) &&
+        ((item.npu === '' || item.npu === '请输入') && (item.npuType === '' || item.npuType === '请输入'));
       if (value) {
-        checkWorkvalueService.push('false');
-      } else {
         checkWorkvalueService.push('true');
+      } else {
+        checkWorkvalueService.push('false');
       }
     });
     if (checkWorkvalueService.includes('false')) {
@@ -564,11 +565,12 @@ export default function RayAddForm() {
   useEffect(() => {
     let checkHeadvalueService = [];
     serviceHeadTableData.forEach(item => {
-      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
+      let value = (item.nodeConfigName !== '' && item.nodeConfigName !== '请输入') && (item.cpu !== '' && item.cpu !== '请输入') && (item.memory !== '' && item.memory !== '请输入') && ((item.npu !== '' || item.npu !== '请输入') && (item.npuType !== '' || item.npuType !== '请输入')) &&
+        ((item.npu === '' || item.npu === '请输入') && (item.npuType === '' || item.npuType === '请输入'));
       if (value) {
-        checkHeadvalueService.push('false');
-      } else {
         checkHeadvalueService.push('true');
+      } else {
+        checkHeadvalueService.push('false');
       }
     });
     if (checkHeadvalueService.includes('false')) {

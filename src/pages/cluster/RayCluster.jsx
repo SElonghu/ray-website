@@ -20,6 +20,7 @@ import DeleteInfoModal from '@/components/DeleteInfoModal';
 import Dayjs from 'dayjs';
 import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayService.less';
+import { filterTypeList } from '@/common/constants.js'
 import { getClusterList, deleteClusterList, addCluster, stopClusterList, restartClusterList } from '@/api/rayApi.js';
 export default function RayCluster() {
   const [clusterForm] = Form.useForm();
@@ -45,6 +46,7 @@ export default function RayCluster() {
   const [filterVersion, setFilterVersion] = useState();
   const [filterVersionList, setFilterVersionList] = useState([]);
   const [filterCreator, setFilterCreator] = useState();
+  const [filterType, setFilterType] = useState();
   const [filterCreatorList, setFilterCreatorList] = useState([]);
   const [filterStatus, setFilterStatus] = useState();
   const [originalList, setOriginalList] = useState([]); // 原始数据
@@ -64,6 +66,7 @@ export default function RayCluster() {
       if (extra.action === 'filter') {
         setFilterVersion(filter.ray_version);
         setFilterCreator(filter.create_by);
+        setFilterType(filter.TemplateStatus);
         setFilterStatus(filter.cluster_status_zhcn);
       }
     },
@@ -92,6 +95,18 @@ export default function RayCluster() {
       sorter: (a, b) => sorterFirstAlphabet(a.ray_version, b.ray_version),
       onFilter: (value, record) => record.ray_version.toLowerCase() === value.toLowerCase(),
       render: (_, record) => record.ray_version || '-',
+    },
+    {
+      title: '类型',
+      dataIndex: 'ray_type',
+      filters: filterTypeList,
+      filterMultiple: false,
+      filterSearch: true,
+      filteredValue: filterType && filterType.length ? filterType : [],
+      sorter: (a, b) => sorterFirstAlphabet(a.TemplateStatus, b.TemplateStatus),
+      onFilter: (value, record) => record.TemplateStatus.toLowerCase() === value.toLowerCase(),
+      render: (_, record) => record.TemplateStatus || '-',
+      key: 'defaultRayCluster',
     },
     {
       title: '状态',
@@ -447,7 +462,7 @@ export default function RayCluster() {
               onOpenChange={handleChangeConfig}
               placement="bottom"
             >
-              <Button className='primary_btn'>创建{isShowConfig ? <UpOutlined /> : <DownOutlined />} </Button>
+              <Button className='primary_btn'>创建模板{isShowConfig ? <UpOutlined /> : <DownOutlined />} </Button>
             </Dropdown>
             <Button className='cancel_btn ml16' disabled={!multipleDeleteList.length} onClick={() => handleStartCluster(multipleDeleteList)}>启动</Button>
             <Button className='cancel_btn ml16' disabled={!multipleDeleteList.length} onClick={() => handleStopCluster(multipleDeleteList)}>终止</Button>

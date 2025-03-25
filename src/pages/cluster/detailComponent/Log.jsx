@@ -24,7 +24,7 @@ export default function Log() {
   const clusterNameSpace = location.state.namespace;
   const [clusterDetailLogData, setClusterDetailLogData] = useState([]);
   const [openClusterLog, setOpenClusterLog] = useState();
-  const [log, setLog] = useState('22222');
+  const [log, setLog] = useState('');
   const getClusterInfo = async () => {
     try {
       const res = await getClusterDetail(clusterNameSpace, clusterName);
@@ -45,7 +45,7 @@ export default function Log() {
     }
   };
   const exportClusterYaml = () => {
-    exportYamlOutPutLog(`${clusterName}`, '222');
+    exportYamlOutPutLog(`${clusterName}`, log);
     messageApi.success('导出成功');
   };
   useEffect(() => {

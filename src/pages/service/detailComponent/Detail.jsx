@@ -42,7 +42,7 @@ export default function Detail() {
   const [isHasServiceHeadEnv, setIsHasServiceHeadEnv] = useState(false);
   const [isHasServiceWorkEnv, setIsHasServiceWorkEnv] = useState(false);
   const [detailUrl, setDetailUrl] = useState();
-  const prefixUrl = window.location.protocol + window.location.hostname;
+  const prefixUrl = window.location.hostname;
   const detailHeadConfigColumns = [
     {
       title: '节点类型',
@@ -136,14 +136,14 @@ export default function Detail() {
     try {
       const res = await getServiceDetail(serviceNameSpace, serviceName);
       if (res.data.code === ResponseCode.OK) {
-        detailInfo[0].value = res.data.data.name;
-        detailInfo[1].value = res.data.data.cluster_status_zhcn;
-        detailInfo[2].value = res.data.data.dashboard_address;
-        detailInfo[3].value = res.data.data.create_by;
-        detailInfo[4].value = res.data.data.create_time;
-        detailInfo[5].value = res.data.data.update_time;
+        detailInfo[0].value = res.data.data.name || '-';
+        detailInfo[1].value = res.data.data.cluster_status_zhcn || '-';
+        detailInfo[2].value = res.data.data.dashboard_address || '-';
+        detailInfo[3].value = res.data.data.create_by || '-';
+        detailInfo[4].value = res.data.data.create_time || '-';
+        detailInfo[5].value = res.data.data.update_time || '-';
         setDetailInfo(detailInfo);
-        setDetailUrl(res.data.data.dashboard_address ? `${prefixUrl}:${res.data.data.dashboard_address.split(':')[0]}` : '');
+        setDetailUrl(res.data.data.dashboard_address ? `http://${prefixUrl}:${res.data.data.dashboard_address.split(':')[0]}` : '');
         let configData = yamlTojson(res.data.data.config_detail);
         setServerConfigData(configData.spec.serveConfigV2);
         const headGroupSpec = configData.spec.rayClusterConfig.headGroupSpec;
@@ -154,7 +154,7 @@ export default function Detail() {
           setIsHasServiceHeadEnv(true);
         }
         setServiceHeadEnv(isHasServiceHeadenv ? headGroupSpec.template.spec.containers[0].env : []);
-        setServiceHeadChangeWork(Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
+        setServiceHeadChangeWork(!Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
         if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec, 'volumes')) {
           setHeadVolumesData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.volumes)));
         }

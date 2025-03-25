@@ -448,6 +448,7 @@ export default function RayClusterAddForm() {
   });
 
   const onFinish = (data) => {
+    console.log(clusterHeadTableData, clusterWorkTableData)
     setIsStart(data);
     if (isWorkCreate && isHeadCreate) {
       submitAdd(data);
@@ -464,10 +465,10 @@ export default function RayClusterAddForm() {
       if (Object.prototype.hasOwnProperty.call(clustetFormData.spec.headGroupSpec.rayStartParams, 'num-cpus')) {
         delete clustetFormData.spec.headGroupSpec.rayStartParams['num-cpus'];
       }
-      if (clusterHeadTableData[0].npu !== '请输入') {
+      if (clusterHeadTableData[0].npu !== '请输入' && clusterHeadTableData[0].npu !== '') {
         clustetFormData.spec.headGroupSpec.rayStartParams[resources] = `{"NPU":${clusterHeadTableData[0].npu}}`;
       }
-      if (clusterHeadTableData[0].npuType !== '请输入') {
+      if (clusterHeadTableData[0].npuType !== '请输入' && clusterHeadTableData[0].npuType !== '') {
         clustetFormData.spec.headGroupSpec.template.spec.containers[0]['schedulerName'] = 'volcano';
       }
     } else {
@@ -485,7 +486,7 @@ export default function RayClusterAddForm() {
     if (addClusterForm.getFieldsValue().headVolumeMounts) {
       clustetFormData.spec.headGroupSpec.template.spec.containers[0]['volumeMounts'] = [yamlTojson(addClusterForm.getFieldsValue().headVolumeMounts)];
     }
-    if (clusterHeadTableData[0].npu !== '请输入') {
+    if (clusterHeadTableData[0].npu !== '请输入' && clusterHeadTableData[0].npu !== '') {
       clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['limits'][clusterHeadTableData[0].npuType] = clusterHeadTableData[0].npu;
       clustetFormData.spec.headGroupSpec.template.spec.containers[0].resources['requests'][clusterHeadTableData[0].npuType] = clusterHeadTableData[0].npu;
     }
@@ -501,7 +502,7 @@ export default function RayClusterAddForm() {
       defaultWorkSingleData.template.spec.containers[0].resources['limits']['memory'] = `${item.memory}G`;
       defaultWorkSingleData.template.spec.containers[0].resources['requests']['cpu'] = item.cpu;
       defaultWorkSingleData.template.spec.containers[0].resources['requests']['memory'] = `${item.memory}G`;
-      if (item.npu !== '请输入') {
+      if (item.npu !== '请输入' && item.npu !== '') {
         defaultWorkSingleData.template.spec.containers[0].resources['limits'][item.npuType] = item.npu;
         defaultWorkSingleData.template.spec.containers[0].resources['requests'][item.npuType] = item.npu;
       }
@@ -541,11 +542,12 @@ export default function RayClusterAddForm() {
   useEffect(() => {
     let checkWorkvalue = [];
     clusterWorkTableData.forEach(item => {
-      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' || item.minCopy == '请输入' || item.maxCopy == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
+      let value = (item.nodeConfigName !== '' && item.nodeConfigName !== '请输入') && (item.cpu !== '' && item.cpu !== '请输入') && (item.maxCopy !== '' && item.maxCopy !== '请输入') && (item.minCopy !== '' && item.minCopy !== '请输入') && (item.memory !== '' && item.memory !== '请输入') && ((item.npu !== '' || item.npu !== '请输入') && (item.npuType !== '' || item.npuType !== '请输入')) &&
+        ((item.npu === '' || item.npu === '请输入') && (item.npuType === '' || item.npuType === '请输入'));
       if (value) {
-        checkWorkvalue.push('false');
-      } else {
         checkWorkvalue.push('true');
+      } else {
+        checkWorkvalue.push('false');
       }
     });
     if (checkWorkvalue.includes('false')) {
@@ -557,11 +559,13 @@ export default function RayClusterAddForm() {
   useEffect(() => {
     let checkHeadvalue = [];
     clusterHeadTableData.forEach(item => {
-      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
+      let value = (item.nodeConfigName !== '' && item.nodeConfigName !== '请输入') && (item.cpu !== '' && item.cpu !== '请输入') && (item.memory !== '' && item.memory !== '请输入') && ((item.npu !== '' || item.npu !== '请输入') && (item.npuType !== '' || item.npuType !== '请输入')) &&
+        ((item.npu === '' || item.npu === '请输入') && (item.npuType === '' || item.npuType === '请输入'));
+      console.log((item.npu !== '' || item.npu !== '请输入'), (item.npuType !== '' || item.npuType !== '请输入'))
       if (value) {
-        checkHeadvalue.push('false');
-      } else {
         checkHeadvalue.push('true');
+      } else {
+        checkHeadvalue.push('flase');
       }
     });
     if (checkHeadvalue.includes('false')) {

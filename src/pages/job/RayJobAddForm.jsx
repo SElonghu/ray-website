@@ -476,10 +476,10 @@ export default function RayJobAddForm() {
       if (Object.prototype.hasOwnProperty.call(jobFormData.spec.rayClusterSpec.headGroupSpec.rayStartParams, 'num-cpus')) {
         delete jobFormData.spec.rayClusterSpec.headGroupSpec.rayStartParams['num-cpus'];
       }
-      if (jobHeadTableData[0].npu !== '请输入') {
+      if (jobHeadTableData[0].npu !== '请输入' && jobHeadTableData[0].npuType !== '') {
         jobFormData.spec.rayClusterSpec.headGroupSpec.rayStartParams.resources = `{"NPU":${jobHeadTableData[0].npu}}`;
       }
-      if (jobHeadTableData[0].npuType !== '请输入') {
+      if (jobHeadTableData[0].npuType !== '请输入' && jobHeadTableData[0].npuType !== '') {
         jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0]['schedulerName'] = 'volcano';
       }
     } else {
@@ -497,7 +497,7 @@ export default function RayJobAddForm() {
     if (addJobForm.getFieldsValue().headVolumeMounts) {
       jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0]['volumeMounts'] = [yamlTojson(addJobForm.getFieldsValue().headVolumeMounts)];
     }
-    if (jobHeadTableData[0].npu !== '请输入') {
+    if (jobHeadTableData[0].npu !== '请输入' && jobHeadTableData[0].npu !== '') {
       jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0].resources['limits'][jobHeadTableData[0].npuType] = jobHeadTableData[0].npu;
       jobFormData.spec.rayClusterSpec.headGroupSpec.template.spec.containers[0].resources['requests'][jobHeadTableData[0].npuType] = jobHeadTableData[0].npu;
     }
@@ -513,7 +513,7 @@ export default function RayJobAddForm() {
       defaultWorkSingleData.template.spec.containers[0].resources['limits']['memory'] = `${item.memory}G`;
       defaultWorkSingleData.template.spec.containers[0].resources['requests']['cpu'] = item.cpu;
       defaultWorkSingleData.template.spec.containers[0].resources['requests']['memory'] = `${item.memory}G`;
-      if (item.npu !== '请输入') {
+      if (item.npu !== '请输入' && item.npu !== '') {
         defaultWorkSingleData.template.spec.containers[0].resources['limits'][item.npuType] = item.npu;
         defaultWorkSingleData.template.spec.containers[0].resources['requests'][item.npuType] = item.npu;
       }
@@ -553,11 +553,12 @@ export default function RayJobAddForm() {
   useEffect(() => {
     let checkWorkvalue = [];
     jobWorkTableData.forEach(item => {
-      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' || item.minCopy == '请输入' || item.maxCopy == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
+      let value = (item.nodeConfigName !== '' && item.nodeConfigName !== '请输入') && (item.cpu !== '' && item.cpu !== '请输入') && (item.maxCopy !== '' && item.maxCopy !== '请输入') && (item.minCopy !== '' && item.minCopy !== '请输入') && (item.memory !== '' && item.memory !== '请输入') && ((item.npu !== '' || item.npu !== '请输入') && (item.npuType !== '' || item.npuType !== '请输入')) &&
+        ((item.npu === '' || item.npu === '请输入') && (item.npuType === '' || item.npuType === '请输入'));
       if (value) {
-        checkWorkvalue.push('false');
-      } else {
         checkWorkvalue.push('true');
+      } else {
+        checkWorkvalue.push('false');
       }
     });
     if (checkWorkvalue.includes('false')) {
@@ -569,11 +570,12 @@ export default function RayJobAddForm() {
   useEffect(() => {
     let checkHeadvalue = [];
     jobHeadTableData.forEach(item => {
-      let value = item.nodeConfigName == '请输入' || item.cpu == '请输入' || item.memory == '请输入' || (item.npu !== '请输入' && item.npuType === '请输入') || (item.npuType !== '请输入' && item.npu === '请输入');
+      let value = (item.nodeConfigName !== '' && item.nodeConfigName !== '请输入') && (item.cpu !== '' && item.cpu !== '请输入') && (item.memory !== '' && item.memory !== '请输入') && ((item.npu !== '' || item.npu !== '请输入') && (item.npuType !== '' || item.npuType !== '请输入')) &&
+        ((item.npu === '' || item.npu === '请输入') && (item.npuType === '' || item.npuType === '请输入'));
       if (value) {
-        checkHeadvalue.push('false');
-      } else {
         checkHeadvalue.push('true');
+      } else {
+        checkHeadvalue.push('false');
       }
     });
     if (checkHeadvalue.includes('false')) {

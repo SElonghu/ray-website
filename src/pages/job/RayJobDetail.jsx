@@ -72,9 +72,6 @@ export default function RayJobDetail() {
       const res = await restartJobList(jobNameSpace, jobName);
       if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${jobName}启动成功，如果资源状态仍未变化，请稍后手动刷新！`);
-        setTimeout(() => {
-          history.push('/RayJob');
-        }, 500);
       } else {
         let msg = '';
         msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
@@ -91,9 +88,6 @@ export default function RayJobDetail() {
       const res = await stopJobList(jobNameSpace, jobName);
       if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${jobName}终止成功，如果资源状态仍未变化，请稍后手动刷新！`);
-        setTimeout(() => {
-          history.push('/RayJob');
-        }, 500);
       } else {
         let msg = '';
         msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;

@@ -73,9 +73,6 @@ export default function RayServiceDetail() {
       const res = await restartServiceList(serviceNameSpace, serviceName);
       if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${serviceName}启动成功，如果资源状态仍未变化，请稍后手动刷新！`);
-        setTimeout(() => {
-          history.push('/RayService');
-        }, 500);
       } else {
         let msg = '';
         msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
@@ -92,9 +89,6 @@ export default function RayServiceDetail() {
       const res = await stopServiceList(serviceNameSpace, serviceName);
       if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${serviceName}终止成功，如果资源状态仍未变化，请稍后手动刷新！`);
-        setTimeout(() => {
-          history.push('/RayService');
-        }, 500);
       } else {
         let msg = '';
         msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
