@@ -9,9 +9,22 @@ ray-service:
 
     openFuyao: true
 
+    images:
+      core:
+        repository: harbor.openfuyao.com/openfuyao/ray-service
+        pullPolicy: Always
+
 ray-website:
   openFuyao: true
   enableOAuth: true
+
+  images:
+    core:
+      repository: harbor.openfuyao.com/openfuyao/ray-website
+      pullPolicy: Always
+    oauthProxy:
+      repository: harbor.openfuyao.com/openfuyao/oauth-proxy
+      pullPolicy: Always
 
   service:
     type: NodePort
