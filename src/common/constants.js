@@ -27,6 +27,16 @@ export const ResponseCode = {
 // 容器平台路由前缀
 export const containerRouterPrefix = 'ray';
 export const containerStylePrefix = 'ray-website'; // 样式前缀
+export const filterTypeList = [
+  {
+    text: '实例',
+    value: '实例',
+  },
+  {
+    text: '模板',
+    value: '模板',
+  },
+]
 export const timePeriodOptions = [
   {
     label: '近10分钟',

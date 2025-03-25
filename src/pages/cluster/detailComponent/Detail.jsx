@@ -40,7 +40,7 @@ export default function Detail() {
   const [clusterWorkVolumesData, setClusterWorkVolumesData] = useState();
   const [clusterWorkVolumeMountsData, setClusterWorkVolumeMountsData] = useState();
   const [isGetClusterDetail, setIsGetClusterDetail] = useState(false);
-  const prefixUrl = window.location.protocol + window.location.hostname;
+  const prefixUrl = window.location.hostname;
   const [detailUrl, setDetailUrl] = useState();
   const detailHeadConfigColumns = [
     {
@@ -150,23 +150,23 @@ export default function Detail() {
     try {
       const res = await getClusterDetail(clusterNameSpace, clusterName);
       if (res.data.code === ResponseCode.OK) {
-        detailInfo[0].value = res.data.data.name;
-        detailInfo[1].value = res.data.data.ray_version;
-        detailInfo[2].value = res.data.data.cluster_status_zhcn;
-        detailInfo[3].value = res.data.data.cluster_ip;
-        detailInfo[4].value = res.data.data.gcs_port;
-        detailInfo[5].value = res.data.data.dashboard_port;
-        detailInfo[6].value = res.data.data.create_by;
-        detailInfo[7].value = res.data.data.create_time;
-        detailInfo[8].value = res.data.data.update_time;
+        detailInfo[0].value = res.data.data.name || '-';
+        detailInfo[1].value = res.data.data.ray_version || '-';
+        detailInfo[2].value = res.data.data.cluster_status_zhcn || '-';
+        detailInfo[3].value = res.data.data.cluster_ip || '-';
+        detailInfo[4].value = res.data.data.gcs_port || '-';
+        detailInfo[5].value = res.data.data.dashboard_port || '-';
+        detailInfo[6].value = res.data.data.create_by || '-';
+        detailInfo[7].value = res.data.data.create_time || '-';
+        detailInfo[8].value = res.data.data.update_time || '-';
         setDetailInfo(detailInfo);
-        setDetailUrl(res.data.data.dashboard_port ? `${prefixUrl}:${res.data.data.dashboard_port}` : '');
+        setDetailUrl(res.data.data.dashboard_port ? `http://${prefixUrl}:${res.data.data.dashboard_port}` : '');
         let configData = yamlTojson(res.data.data.config_detail);
         const headGroupSpec = configData.spec.headGroupSpec;
         const workerGroupSpecs = configData.spec.workerGroupSpecs;
         setClusterImageName(headGroupSpec.template.spec.containers[0].image.split(":")[0]);
         setClusterImageVersion(headGroupSpec.template.spec.containers[0].image.split(":")[1]);
-        setClusterHeadChangeWork(Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
+        setClusterHeadChangeWork(!Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
         if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec, 'volumes')) {
           setClusterHeadVolumesData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.volumes)));
         }

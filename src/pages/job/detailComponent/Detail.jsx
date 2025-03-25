@@ -42,7 +42,7 @@ export default function Detail() {
   const [isGetJobDetail, setIsGetJobDetail] = useState(false);
   const [entrypointResource, setEntrypointResource] = useState([]);
   const [detailUrl, setDetailUrl] = useState();
-  const prefixUrl = window.location.protocol + window.location.hostname;
+  const prefixUrl = window.location.hostname;
   const detailHeadConfigColumns = [
     {
       title: '节点类型',
@@ -161,15 +161,15 @@ export default function Detail() {
     try {
       const res = await getJobDetail(jobNameSpace, jobName);
       if (res.data.code === ResponseCode.OK) {
-        jobDetailInfo[0].value = res.data.data.job_id || '--';
+        jobDetailInfo[0].value = res.data.data.job_id || '-';
         jobDetailInfo[1].value = res.data.data.name;
-        jobDetailInfo[2].value = res.data.data.raycluster_name || '--';
-        jobDetailInfo[3].value = res.data.data.dashboard_address || '--';
-        jobDetailInfo[4].value = res.data.data.cluster_status_zhcn;
-        jobDetailInfo[5].value = res.data.data.create_by;
-        jobDetailInfo[6].value = res.data.data.update_time;
-        jobDetailInfo[7].value = res.data.data.create_time;
-        setDetailUrl(res.data.data.dashboard_address ? `${prefixUrl}:${res.data.data.dashboard_address.split(':')[0]}` : '');
+        jobDetailInfo[2].value = res.data.data.raycluster_name || '-';
+        jobDetailInfo[3].value = res.data.data.dashboard_address || '-';
+        jobDetailInfo[4].value = res.data.data.cluster_status_zhcn || '-';
+        jobDetailInfo[5].value = res.data.data.create_by || '-';
+        jobDetailInfo[6].value = res.data.data.update_time || '-';
+        jobDetailInfo[7].value = res.data.data.create_time || '-';
+        setDetailUrl(res.data.data.dashboard_address ? `http://${prefixUrl}:${res.data.data.dashboard_address.split(':')[0]}` : '');
         if (Object.prototype.hasOwnProperty.call(res.data.data, 'submissionMode') && res.data.data.submissionMode) {
           jobDetailInfo[8].value = res.data.data.submissionMode;
         } else {
@@ -200,7 +200,7 @@ export default function Detail() {
         const workerGroupSpecs = configData.spec.rayClusterSpec.workerGroupSpecs;
         setJobImageName(headGroupSpec.template.spec.containers[0].image.split(":")[0]);
         setJobImageVersion(headGroupSpec.template.spec.containers[0].image.split(":")[1]);
-        setJobHeadChangeWork(Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
+        setJobHeadChangeWork(!Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
         if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec, 'volumes')) {
           setJobHeadVolumesData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.volumes)));
         }

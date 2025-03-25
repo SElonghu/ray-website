@@ -19,6 +19,7 @@ import { sorterFirstAlphabet, filterJobStatusValue } from '@/tools/utils';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayJob.less';
+import { filterTypeList } from '@/common/constants.js'
 import { getJobList, deleteJobList, addJob, stopJobList, restartJobList } from '@/api/rayApi.js';
 export default function RayJob() {
   const history = useHistory();
@@ -44,6 +45,7 @@ export default function RayJob() {
   const [filterJobCreator, setFilterJobCreator] = useState();
   const [filterCreatorJobList, setFilterCreatorJobList] = useState([]);
   const [filterJobStatus, setFilterJobStatus] = useState();
+  const [filterType, setFilterType] = useState();
   const [originalJobList, setOriginalJobList] = useState([]); // 原始数据
   const [rayJobTableData, setRayJobTableData] = useState([]);
   const [isJobDelCheck, setIsJobDelCheck] = useState(false); // 是否选中
@@ -60,6 +62,7 @@ export default function RayJob() {
     ) => {
       if (extra.action === 'filter') {
         setFilterJobCreator(filter.create_by);
+        setFilterType(filter.TemplateStatus);
         setFilterJobStatus(filter.cluster_status_zhcn);
       }
     },
@@ -90,6 +93,18 @@ export default function RayJob() {
       dataIndex: 'raycluster_name',
       sorter: (a, b) => sorterFirstAlphabet(a.raycluster_name, b.name),
       render: (_, record) => record.raycluster_name || '-',
+    },
+    {
+      title: '类型',
+      dataIndex: 'ray_type',
+      filters: filterTypeList,
+      filterMultiple: false,
+      key: 'defaultRayJob',
+      filterSearch: true,
+      filteredValue: filterType && filterType.length ? filterType : [],
+      sorter: (a, b) => sorterFirstAlphabet(a.TemplateStatus, b.TemplateStatus),
+      onFilter: (value, record) => record.TemplateStatus.toLowerCase() === value.toLowerCase(),
+      render: (_, record) => record.TemplateStatus || '-',
     },
     {
       title: '状态',
@@ -422,7 +437,7 @@ export default function RayJob() {
               onOpenChange={handleChangeConfig}
               placement="bottom"
             >
-              <Button className='primary_btn'>创建{isShowJobConfig ? <UpOutlined /> : <DownOutlined />} </Button>
+              <Button className='primary_btn'>创建模板{isShowJobConfig ? <UpOutlined /> : <DownOutlined />} </Button>
             </Dropdown>
             <Button className='cancel_btn ml16' disabled={!multipleJobDeleteList.length} onClick={() => handleStartJob(multipleJobDeleteList)}>启动</Button>
             <Button className='cancel_btn ml16' disabled={!multipleJobDeleteList.length} onClick={() => handleStopJob(multipleJobDeleteList)}>终止</Button>

@@ -19,6 +19,7 @@ import { sorterFirstAlphabet, filterServiceStatusValue } from '@/tools/utils';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayService.less';
+import { filterTypeList } from '@/common/constants.js'
 import { getServiceList, getClusterList, deleteServiceList, addService, stopServiceList, restartServiceList } from '@/api/rayApi.js';
 export default function RayService() {
   const history = useHistory();
@@ -60,6 +61,7 @@ export default function RayService() {
     ) => {
       if (extra.action === 'filter') {
         setFilterServiceCreator(filter.create_by);
+        setFilterType(filter.TemplateStatus);
         setFilterServiceStatus(filter.cluster_status_zhcn);
       }
     },
@@ -78,6 +80,18 @@ export default function RayService() {
           <Link style={{ wordBreak: 'break-all' }} to={{ pathname: `/RayService/detail`, state: { name: record.name, namespace: record.namespace, status: record.cluster_status_zhcn } }}>{record.name}</Link>
         </Space>
       ),
+    },
+    {
+      title: '类型',
+      dataIndex: 'ray_type',
+      filters: filterTypeList,
+      filterMultiple: false,
+      key: 'defaultRayService',
+      filterSearch: true,
+      filteredValue: filterType && filterType.length ? filterType : [],
+      sorter: (a, b) => sorterFirstAlphabet(a.TemplateStatus, b.TemplateStatus),
+      onFilter: (value, record) => record.TemplateStatus.toLowerCase() === value.toLowerCase(),
+      render: (_, record) => record.TemplateStatus || '-',
     },
     {
       title: '状态',
@@ -410,7 +424,7 @@ export default function RayService() {
               onOpenChange={handleChangeConfig}
               placement="bottom"
             >
-              <Button className='primary_btn'>创建{isShowServiceConfig ? <UpOutlined /> : <DownOutlined />} </Button>
+              <Button className='primary_btn'>创建模板{isShowServiceConfig ? <UpOutlined /> : <DownOutlined />} </Button>
             </Dropdown>
             <Button className='cancel_btn ml16' disabled={!multipleServiceDeleteList.length} onClick={() => handleStartService(multipleServiceDeleteList)}>启动</Button>
             <Button className='cancel_btn ml16' disabled={!multipleServiceDeleteList.length} onClick={() => handleStopService(multipleServiceDeleteList)}>终止</Button>
