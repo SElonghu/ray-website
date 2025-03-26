@@ -14,8 +14,8 @@ spec:
   serviceAccountName: rayservice-admission
   containers:
   - name: openfuyao-rayservice
-    image: {{ .Values.pod.image }}
-    imagePullPolicy: {{ .Values.pod.pullPolicy }}
+    image: '{{ list . "core" | include "helpers.image.name" }}'
+    imagePullPolicy: {{ .Values.images.core.pullPolicy }}
     args: []
     ports:
       - containerPort: 12345

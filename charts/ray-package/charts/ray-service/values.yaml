@@ -1,16 +1,17 @@
-  namespace:
-    backend: vcjob
+namespace:
+  backend: vcjob
 
-  pod:
-    image: harbor.openfuyao.com/openfuyao/ray-service:latest
+images:
+  core:
+    repository: harbor.openfuyao.com/openfuyao/ray-service
     pullPolicy: Always
 
-  grafana:
-      grafana.ini:
-          server:
-              domain: 192.168.100.144
+grafana:
+  grafana.ini:
+    server:
+      domain: 192.168.100.144
 
-      service:
-        nodePort: 30003
+  service:
+    nodePort: 30003
 
-      openFuyao: true
+  openFuyao: true
