@@ -206,7 +206,6 @@ export const addFormDefault = {
         "dashboard-port": '8265',
         "num-cpus": "0",
       },
-      serviceType: "NodePort",
       template: {
         spec: {
           containers: [
