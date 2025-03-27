@@ -66,7 +66,7 @@ export default function RayCluster() {
       if (extra.action === 'filter') {
         setFilterVersion(filter.ray_version);
         setFilterCreator(filter.create_by);
-        setFilterType(filter.TemplateStatus);
+        setFilterType(filter.template_status);
         setFilterStatus(filter.cluster_status_zhcn);
       }
     },
@@ -94,7 +94,7 @@ export default function RayCluster() {
       filteredValue: filterVersion && filterVersion.length ? filterVersion : [],
       sorter: (a, b) => sorterFirstAlphabet(a.ray_version, b.ray_version),
       onFilter: (value, record) => record.ray_version.toLowerCase() === value.toLowerCase(),
-      render: (_, record) => record.ray_version || '-',
+      render: (_, record) => <p style={{ wordBreak: 'break-all' }}>{record.ray_version || '-'}</p>,
     },
     {
       title: '类型',
@@ -103,9 +103,9 @@ export default function RayCluster() {
       filterMultiple: false,
       filterSearch: true,
       filteredValue: filterType && filterType.length ? filterType : [],
-      sorter: (a, b) => sorterFirstAlphabet(a.TemplateStatus, b.TemplateStatus),
-      onFilter: (value, record) => record.TemplateStatus.toLowerCase() === value.toLowerCase(),
-      render: (_, record) => record.TemplateStatus || '-',
+      sorter: (a, b) => sorterFirstAlphabet(a.template_status, b.template_status),
+      onFilter: (value, record) => record.template_status.toLowerCase() === value.toLowerCase(),
+      render: (_, record) => record.template_status || '-',
       key: 'defaultRayCluster',
     },
     {

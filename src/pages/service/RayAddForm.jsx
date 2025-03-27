@@ -16,7 +16,7 @@ import Inula, { useEffect, useState, createRef, useContext, useRef } from 'openi
 import { PlusCircleOutlined, DeleteOutlined, CopyOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import CodeMirrorEditor from '@/components/CodeMirrorEditor';
-import { workHeadConfigTh, jsonToYaml, yamlTojson } from '@/tools/utils';
+import { workHeadConfigTh, jsonToYaml, yamlTojson, validateName, validateImage } from '@/tools/utils';
 import { npuTypeOption, serviceAddFormDefault, serviceAddFormWorkGroupData } from '@/common/constants';
 import { addService } from '@/api/rayApi.js';
 import CodeMirror from '@uiw/react-codemirror';
@@ -89,7 +89,7 @@ export default function RayAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : validateHeadService }]}
+          rules={[{ validator: dataIndex.includes('nodeConfigName') ? validateName : (dataIndex.includes('npuType') ? '' : validateHeadService) }]}
         >
           {!dataIndex.includes('npuType') ? <Input ref={serviceHeadInputRef} onBlur={save} /> :
             <Select
@@ -280,7 +280,7 @@ export default function RayAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : validateWorkService }]}
+          rules={[{ validator: dataIndex.includes('nodeConfigName') ? validateName : (dataIndex.includes('npuType') ? '' : validateWorkService) }]}
         >
           {!dataIndex.includes('npuType') ? <Input ref={serviceWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
@@ -596,9 +596,9 @@ export default function RayAddForm() {
             <Form.Item
               label="Ray服务名称"
               name="serviceName"
-              rules={[{ required: true, message: '请输入服务名称!' }]}
+              rules={[{ required: true, message: '请输入服务名称!' }, { validator: validateName }]}
             >
-              <Input style={{ width: '100%' }} />
+              <Input showCount maxLength={253} style={{ width: '100%' }} />
             </Form.Item>
           </div>
         </div>
@@ -634,9 +634,9 @@ export default function RayAddForm() {
             <Form.Item
               label="镜像版本"
               name="serviceImageversion"
-              rules={[{ required: true, message: '请输入镜像版本!' }]}
+              rules={[{ required: true, message: '请输入镜像版本!' }, { validator: validateImage }]}
             >
-              <Input placeholder='请先输入镜像名称' style={{ width: '100%' }} />
+              <Input showCount maxLength={128}  placeholder='请先输入镜像名称' style={{ width: '100%' }} />
             </Form.Item>
           </div>
           <p className='rayAddForm_head' style={{ fontWeight: 'normal' }}>head节点规格配置</p>

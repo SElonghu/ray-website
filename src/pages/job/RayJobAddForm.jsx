@@ -14,7 +14,7 @@ import { useHistory } from 'inula-router';
 import Inula, { useEffect, useState, useContext, useRef } from 'openinula';
 import { PlusCircleOutlined, DeleteOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
-import { workHeadConfigTh, jsonToYaml, yamlTojson } from '@/tools/utils';
+import { workHeadConfigTh, jsonToYaml, yamlTojson, validateName, validateImage } from '@/tools/utils';
 import { npuTypeOption, jobAddFormDefault, jobAddFormWorkGroupData } from '@/common/constants';
 import { addJob } from '@/api/rayApi.js';
 import CodeMirror from '@uiw/react-codemirror';
@@ -88,7 +88,7 @@ export default function RayJobAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : jobValidateHead }]}
+          rules={[{ validator: dataIndex.includes('nodeConfigName') ? validateName : (dataIndex.includes('npuType') ? '' : jobValidateHead) }]}
         >
           {!dataIndex.includes('npuType') ? <Input ref={jobHeadInputRef} onBlur={save} /> :
             <Select
@@ -278,7 +278,7 @@ export default function RayJobAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : jobValidateWork }]}
+          rules={[{ validator: dataIndex.includes('nodeConfigName') ? validateName : (dataIndex.includes('npuType') ? '' : jobValidateWork) }]}
         >
           {!dataIndex.includes('npuType') ? <Input ref={jobWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
@@ -601,9 +601,9 @@ export default function RayJobAddForm() {
             <Form.Item
               label="集群名称"
               name="jobName"
-              rules={[{ required: true, message: '请输入!' }]}
+              rules={[{ required: true, message: '请输入!' }, { validator: validateName }]}
             >
-              <Input style={{ width: '100%' }} />
+              <Input showCount maxLength={253} style={{ width: '100%' }} />
             </Form.Item>
             <Form.Item
               label="程序入口"
@@ -696,9 +696,9 @@ export default function RayJobAddForm() {
             <Form.Item
               label="镜像版本"
               name="jobImageversion"
-              rules={[{ required: true, message: '请输入镜像版本!' }]}
+              rules={[{ required: true, message: '请输入镜像版本!' }, { validator: validateImage }]}
             >
-              <Input placeholder='请先输入镜像名称' style={{ width: '100%' }} />
+              <Input showCount maxLength={128} placeholder='请先输入镜像名称' style={{ width: '100%' }} />
             </Form.Item>
           </div>
           <p className='rayAddForm_head'>head节点规格配置</p>

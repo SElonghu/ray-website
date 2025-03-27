@@ -62,7 +62,7 @@ export default function RayJob() {
     ) => {
       if (extra.action === 'filter') {
         setFilterJobCreator(filter.create_by);
-        setFilterType(filter.TemplateStatus);
+        setFilterType(filter.template_status);
         setFilterJobStatus(filter.cluster_status_zhcn);
       }
     },
@@ -102,9 +102,9 @@ export default function RayJob() {
       key: 'defaultRayJob',
       filterSearch: true,
       filteredValue: filterType && filterType.length ? filterType : [],
-      sorter: (a, b) => sorterFirstAlphabet(a.TemplateStatus, b.TemplateStatus),
-      onFilter: (value, record) => record.TemplateStatus.toLowerCase() === value.toLowerCase(),
-      render: (_, record) => record.TemplateStatus || '-',
+      sorter: (a, b) => sorterFirstAlphabet(a.template_status, b.template_status),
+      onFilter: (value, record) => record.template_status.toLowerCase() === value.toLowerCase(),
+      render: (_, record) => record.template_status || '-',
     },
     {
       title: '状态',

@@ -211,6 +211,22 @@ export function filterTimeValue(data) {
   return timeArr;
 }
 
+export function validateName(_rule, value) {
+  const regex = /^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/;
+  if (value && !regex.test(value)) {
+    return Promise.reject(new Error('名称由小写字母、数字和.-组成，以字母或者数字开头且以字母或者数字结尾，不能超过253个字符！'));
+  } else {
+    return Promise.resolve();
+  }
+}
+export function validateImage(_rule, value) {
+  const regex = /[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}/;
+  if (value && !regex.test(value)) {
+    return Promise.reject(new Error('名称由字母、数字或_，后续可包含字母，数字和_.-，不能超过128个字符！'));
+  } else {
+    return Promise.resolve();
+  }
+}
 /**
  * 跳转加发送信息
  */
