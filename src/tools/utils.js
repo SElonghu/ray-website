@@ -218,7 +218,7 @@ export function validateName(_rule, value) {
   } else {
     return Promise.resolve();
   }
-};
+}
 export function validateImage(_rule, value) {
   const regex = /[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}/;
   if (value && !regex.test(value)) {
@@ -226,7 +226,7 @@ export function validateImage(_rule, value) {
   } else {
     return Promise.resolve();
   }
-};
+}
 /**
  * 跳转加发送信息
  */
