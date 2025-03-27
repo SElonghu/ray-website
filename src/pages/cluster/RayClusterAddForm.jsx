@@ -14,7 +14,7 @@ import { useHistory } from 'inula-router';
 import Inula, { useEffect, useState, useContext, useRef } from 'openinula';
 import { PlusCircleOutlined, DeleteOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
-import { workHeadConfigTh, jsonToYaml, yamlTojson } from '@/tools/utils';
+import { workHeadConfigTh, jsonToYaml, yamlTojson, validateName, validateImage } from '@/tools/utils';
 import { npuTypeOption, addFormDefault, addFormWorkGroupData } from '@/common/constants';
 import { addCluster } from '@/api/rayApi.js';
 import CodeMirror from '@uiw/react-codemirror';
@@ -88,7 +88,7 @@ export default function RayClusterAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : validateHead }]}
+          rules={[{ validator: dataIndex.includes('nodeConfigName') ? validateName : (dataIndex.includes('npuType') ? '' : validateHead) }]}
         >
           {!dataIndex.includes('npuType') ? <Input ref={clusterHeadInputRef} onBlur={save} /> :
             <Select
@@ -279,7 +279,7 @@ export default function RayClusterAddForm() {
         <Form.Item
           style={{ margin: 0 }}
           name={dataIndex}
-          rules={[{ validator: dataIndex.includes('nodeConfigName') || dataIndex.includes('npuType') ? '' : validateWork }]}
+          rules={[{ validator: dataIndex.includes('nodeConfigName') ? validateName : (dataIndex.includes('npuType') ? '' : validateWork) }]}
         >
           {!dataIndex.includes('npuType') ? <Input ref={clusterWorkInputRef} onPressEnter={save} onBlur={save} /> :
             <Select
@@ -590,16 +590,16 @@ export default function RayClusterAddForm() {
             <Form.Item
               label="集群名称"
               name="clusterName"
-              rules={[{ required: true, message: '请输入!' }]}
+              rules={[{ required: true, message: '请输入!' }, { validator: validateName }]}
             >
-              <Input style={{ width: '100%' }} />
+              <Input showCount maxLength={253} style={{ width: '100%' }} />
             </Form.Item>
             <Form.Item
               label="Ray版本"
               name="rayVersion"
-              rules={[{ required: true, message: '请输入!' }]}
+              rules={[{ required: true, message: '请输入!' }, { validator: validateImage }]}
             >
-              <Input style={{ width: '100%' }} />
+              <Input showCount maxLength={128} style={{ width: '100%' }} />
             </Form.Item>
           </div>
         </div>
@@ -616,9 +616,9 @@ export default function RayClusterAddForm() {
             <Form.Item
               label="镜像版本"
               name="clusterImageversion"
-              rules={[{ required: true, message: '请输入镜像版本!' }]}
+              rules={[{ required: true, message: '请输入镜像版本!' }, { validator: validateImage }]}
             >
-              <Input placeholder='请先输入镜像名称' style={{ width: '100%' }} />
+              <Input showCount maxLength={128} placeholder='请先输入镜像名称' style={{ width: '100%' }} />
             </Form.Item>
           </div>
         </div>

@@ -200,6 +200,7 @@ export const addFormDefault = {
     },
     enableInTreeAutoscaling: true,
     headGroupSpec: {
+      serviceType: 'NodePort',
       "rayStartParams": {
         "dashboard-host": '0.0.0.0',
         "dashboard-port": '8265',
@@ -309,6 +310,7 @@ export const serviceAddFormDefault = {
     rayClusterConfig: {
       rayVersion: "",
       headGroupSpec: {
+        serviceType: 'NodePort',
         rayStartParams: {
           "num-cpus": "0",
         },
@@ -396,6 +398,7 @@ export const jobAddFormDefault = {
     rayClusterSpec: {
       rayVersion: "",
       headGroupSpec: {
+        serviceType: 'NodePort',
         rayStartParams: {},
         template: {
           spec: {
@@ -484,7 +487,7 @@ spec:
         cpu: "500m"
         memory: "512Mi"
   headGroupSpec:
-    serviceType: NodePort
+    serviceType: 'NodePort'
     rayStartParams:
       num-cpus: "0"
       dashboard-host: '0.0.0.0'
@@ -537,7 +540,7 @@ spec:
 
 `
 
-export const jobSample =`
+export const jobSample = `
 apiVersion: ray.io/v1
 kind: RayJob
 metadata:
@@ -547,6 +550,7 @@ spec:
   rayClusterSpec:
     rayVersion: '2.41.0' 
     headGroupSpec:
+      serviceType: 'NodePort',
       rayStartParams: {}
       template:
         spec:
@@ -584,7 +588,7 @@ spec:
 
 `
 
-export const serviceSample =`
+export const serviceSample = `
 apiVersion: ray.io/v1
 kind: RayService
 metadata:
@@ -645,6 +649,7 @@ spec:
   rayClusterConfig:
     rayVersion: '2.41.0'
     headGroupSpec:
+      serviceType: 'NodePort',
       rayStartParams: {}
       template:
         spec:
