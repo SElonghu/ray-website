@@ -76,7 +76,10 @@ p {
       .overview_top_oneseletor:hover:nth-child(4){
         border: none;
         box-shadow: none;
-        cursor: none;
+        cursor: default;
+        .overview_top_oneseletor_title{
+          cursor: text;
+        }
       }
     }
   }
@@ -107,6 +110,16 @@ p {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       margin-top: 20px;
+      min-height: 276px;
+      .empty_data_tip{
+        text-align: center;
+        display: flex;
+        height: 100%;
+        justify-content: center;
+        align-items: center;
+        color: rgba(36, 41, 46, 0.75);
+        font-size: 18px;
+      }
       .overview_echart2_one{
         width: 100%;
         // height: 314px;
@@ -115,6 +128,12 @@ p {
         padding: 20px 24px 0 20px;
         .overview_echart2_one_top{
           display: flex;
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+          .overview_echart2_one_top_sub{
+            display: flex;
+            align-items: center;
           .overview_tootip{
             margin-left: 6px;
             color: #89939b;
@@ -123,6 +142,7 @@ p {
             color: #346ac4;
             cursor: pointer;
           }
+        }
         }
         .overview_echart2_one_legend_Lists{
           position: absolute;
@@ -161,4 +181,12 @@ p {
       grid-template-columns: repeat(3, 1fr) !important;
     }
   }
+}
+.empty_text_pop_area_sub{
+  position: absolute;
+  font-weight: 400;
+  font-size: 14px;
+  left: 45%;
+  top: 52%;
+  color :#89939B;
 }

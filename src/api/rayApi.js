@@ -16,6 +16,7 @@ function commonApiPrefix() {
   const clusterPrefix = clusterStore ? `/clusters/${clusterStore}` : '';
   let paramObj = {
     commonUrl: `${clusterPrefix}/rest/ray/rest/v1`,
+    grafanaUrl: `${clusterPrefix}/rest/ray/prometheus/api/v1`,
   };
   return paramObj;
 }
@@ -141,7 +142,7 @@ export function getJobList() {
 }
 
 // 启动Job接口
-export function restartJobList(namespace, name) { 
+export function restartJobList(namespace, name) {
   const url = qs.stringifyUrl({
     url: `${commonApiPrefix().commonUrl}/rayjob/restart/${namespace}/${name}`,
   });
@@ -178,4 +179,17 @@ export function addJob(data) {
     url: `${commonApiPrefix().commonUrl}/rayjob/create`,
   });
   return POST(url, data);
+}
+
+// 查询普罗表达式数据
+export function getExpressQuery(rawQuery, step, start, end) {
+  const encodedQuery = encodeURIComponent(rawQuery);
+  const url = qs.stringifyUrl({
+    url: `${commonApiPrefix().grafanaUrl}/query_range?query=${encodedQuery}`, query: {
+      step,
+      start,
+      end,
+    }
+  });
+  return GET(url);
 }

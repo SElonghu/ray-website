@@ -692,4 +692,69 @@ spec:
                     memory: "2G"
 
 `
+// 普罗表达式
+export const promethusExp = {
+  cpu: ['sum(ray_resources{Name="CPU",SessionName=~".+",})'],
+  nodeCpu: [
+    'ray_node_cpu_utilization{instance=~".+", IsHeadNode="false", SessionName=~".+",} * ray_node_cpu_count{instance=~".+",SessionName=~".+",} / 100',
+    'ray_node_cpu_utilization{instance=~".+", IsHeadNode="true", SessionName=~".+",} * ray_node_cpu_count{instance=~".+",SessionName=~".+",} / 100',
+    'sum(ray_node_cpu_count{SessionName=~".+",})',
+  ],
+  manageMemory: ['sum(ray_resources{Name="memory",SessionName=~".+",})'],
+  nodeMemory: [
+    'ray_node_mem_used{instance=~".+", IsHeadNode="false", SessionName=~".+",}',
+    'ray_node_mem_used{instance=~".+", IsHeadNode="true", SessionName=~".+",}',
+    'sum(ray_node_mem_total{SessionName=~".+",})',
+  ],
+  manageGpu: [
+    'sum(ray_resources{Name="CPU",SessionName=~".+",})',
+  ],
+  nodeGpu: [
+    'ray_node_gpus_utilization{instance=~".+", IsHeadNode="false", SessionName=~".+",} / 100',
+    'ray_node_gpus_utilization{instance=~".+", IsHeadNode="true", SessionName=~".+",} / 100',
+    'sum(ray_node_gpus_available{SessionName=~".+",})',
+  ],
+  nodeGpuMemory: [
+    'ray_node_gram_used{instance=~".+",SessionName=~".+",} * 1024 * 1024',
+    '(sum(ray_node_gram_available{SessionName=~".+",}) + sum(ray_node_gram_used{SessionName=~".+",})) * 1024 * 1024',
+  ],
+  manageNpu: [
+    'sum(ray_resources{Name="NPU",SessionName=~".+",})',
+  ],
+  nodeNpu: [
+    'ray_node_npus_utilization{instance=~".+",SessionName=~".+",} / 100',
+    'sum(ray_node_npus_available{SessionName=~".+",})',
+    'sum(ray_node_npus_utilization{SessionName=~".+"} / 100)',
+  ],
+  nodeNpuMemory: [
+    'ray_node_hbm_used{instance=~".+",SessionName=~".+",}',
+    '(sum(ray_node_hbm_available{SessionName=~".+",}) + sum(ray_node_hbm_used{SessionName=~".+",}))',
+    'sum(ray_node_hbm_used{SessionName=~".+",})',
+  ]
+};
+
+export const chineseChartType = {
+  cpu: '托管CPU',
+  nodeCpu: 'CPU使用率',
+  manageMemory: '托管内存',
+  nodeMemory: '内存使用率',
+  manageGpu: '托管GPU',
+  nodeGpu: 'GPU使用率',
+  nodeGpuMemory: 'GRAM使用率',
+  manageNpu: '托管NPU',
+  nodeNpu: 'NPU使用率',
+  nodeNpuMemory: 'HBM使用率',
+};
+
+export const stepList = {
+  '10m': '2s',
+  '30m': '6s',
+  '1h': '14s',
+  '3h': '72s',
+  '6h': '86s',
+  '1d': '345s',
+  '3d': '1035s',
+  '7d': '2419s',
+  '14d': '4838s',
+}; // 基于prometheus 5min-1s
 

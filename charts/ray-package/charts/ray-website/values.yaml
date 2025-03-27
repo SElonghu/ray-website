@@ -4,7 +4,6 @@ images:
     pullPolicy: Always
   oauthProxy:
     repository: harbor.openfuyao.com/openfuyao/oauth-proxy
-    tag: latest
     pullPolicy: Always
 
 replicaCount: 1

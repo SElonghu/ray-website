@@ -78,5 +78,9 @@ data:
                     return 204;
                 }
             }
+            location ^~ /rest/ray/prometheus {
+                rewrite ^/rest/ray/prometheus(.*)$ $1 break;
+                proxy_pass {{ .Values.backend.monitoring }};
+            }
         }
     }
