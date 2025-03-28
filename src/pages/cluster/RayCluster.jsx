@@ -462,7 +462,7 @@ export default function RayCluster() {
               onOpenChange={handleChangeConfig}
               placement="bottom"
             >
-              <Button className='primary_btn'>创建模板{isShowConfig ? <UpOutlined /> : <DownOutlined />} </Button>
+              <Button className='primary_btn'>创建{isShowConfig ? <UpOutlined /> : <DownOutlined />} </Button>
             </Dropdown>
             <Button className='cancel_btn ml16' disabled={!multipleDeleteList.length} onClick={() => handleStartCluster(multipleDeleteList)}>启动</Button>
             <Button className='cancel_btn ml16' disabled={!multipleDeleteList.length} onClick={() => handleStopCluster(multipleDeleteList)}>终止</Button>

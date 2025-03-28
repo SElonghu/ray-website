@@ -437,7 +437,7 @@ export default function RayJob() {
               onOpenChange={handleChangeConfig}
               placement="bottom"
             >
-              <Button className='primary_btn'>创建模板{isShowJobConfig ? <UpOutlined /> : <DownOutlined />} </Button>
+              <Button className='primary_btn'>创建{isShowJobConfig ? <UpOutlined /> : <DownOutlined />} </Button>
             </Dropdown>
             <Button className='cancel_btn ml16' disabled={!multipleJobDeleteList.length} onClick={() => handleStartJob(multipleJobDeleteList)}>启动</Button>
             <Button className='cancel_btn ml16' disabled={!multipleJobDeleteList.length} onClick={() => handleStopJob(multipleJobDeleteList)}>终止</Button>
