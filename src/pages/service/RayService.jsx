@@ -39,6 +39,7 @@ export default function RayService() {
       label: <div onClick={() => setIsServiceUpload(true)}>上传配置</div>,
     },
   ];
+  const [filterType, setFilterType] = useState();
   const [rayServicePage, setRayServicePage] = useState(DEFAULT_CURRENT_PAGE);
   const [isServiceUpload, setIsServiceUpload] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
@@ -424,7 +425,7 @@ export default function RayService() {
               onOpenChange={handleChangeConfig}
               placement="bottom"
             >
-              <Button className='primary_btn'>创建模板{isShowServiceConfig ? <UpOutlined /> : <DownOutlined />} </Button>
+              <Button className='primary_btn'>创建{isShowServiceConfig ? <UpOutlined /> : <DownOutlined />} </Button>
             </Dropdown>
             <Button className='cancel_btn ml16' disabled={!multipleServiceDeleteList.length} onClick={() => handleStartService(multipleServiceDeleteList)}>启动</Button>
             <Button className='cancel_btn ml16' disabled={!multipleServiceDeleteList.length} onClick={() => handleStopService(multipleServiceDeleteList)}>终止</Button>
