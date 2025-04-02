@@ -117,6 +117,7 @@ export default function RayOverview() {
       { title: '概览', path: `/` },
     ]} />
     <div className="overview_content">
+      {contextHolder}
       <div className="overview_top">
         <p className='overview_top_begin' onClick={() => setIsQuickstart(true)}>快速开始</p>
         <p className="overview_top_title">欢迎使用openFuyao Ray管理您的Ray集群与作业</p>
