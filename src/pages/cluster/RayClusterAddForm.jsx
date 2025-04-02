@@ -802,7 +802,7 @@ export default function RayClusterAddForm() {
         </div>
         <div className='rayAddFormButtons'>
           <Button className='cancel_btn'>取消</Button>
-          <Button className='primary_btn ml' htmlType='submit' 创建onClick={() => onFinish(false)}>创建模板</Button>
+          <Button className='primary_btn ml' htmlType='submit' onClick={() => onFinish(false)}>创建模板</Button>
           <Button className='primary_btn ml' htmlType='submit' onClick={() => onFinish(true)}>创建并启动</Button>
         </div>
       </Form>
