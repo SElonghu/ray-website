@@ -549,7 +549,7 @@ spec:
   rayClusterSpec:
     rayVersion: '2.41.0' 
     headGroupSpec:
-      serviceType: 'NodePort',
+      serviceType: 'NodePort'
       rayStartParams: {}
       template:
         spec:
@@ -648,7 +648,7 @@ spec:
   rayClusterConfig:
     rayVersion: '2.41.0'
     headGroupSpec:
-      serviceType: 'NodePort',
+      serviceType: 'NodePort'
       rayStartParams: {}
       template:
         spec:

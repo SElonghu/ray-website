@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from 'openinula';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import QuickStart from '@/components/QuickStart';
 import '@/styles/rayOverview.less';
+import { message } from 'antd';
 import rayclusters from '@/assets/images/rayclusters.png';
 import raycluster from '@/assets/images/raycluster.png';
 import rayjob from '@/assets/images/rayjob.png';
@@ -23,6 +24,7 @@ import { skipSendMainMsg } from '@/tools/utils';
 import RayCharts from '@/pages/overview/RayCharts';
 export default function RayOverview() {
   const history = useHistory();
+  const [messageApi, contextHolder] = message.useMessage();
   const [isQuickstart, setIsQuickstart] = useState(false);
   const [overviewSeletor, setOverviewSeletor] = useState(
     [

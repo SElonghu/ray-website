@@ -99,7 +99,7 @@ export default function RayJob() {
       dataIndex: 'ray_type',
       filters: filterTypeList,
       filterMultiple: false,
-      key: 'defaultRayJob',
+      key: 'template_status',
       filterSearch: true,
       filteredValue: filterType && filterType.length ? filterType : [],
       sorter: (a, b) => sorterFirstAlphabet(a.template_status, b.template_status),
@@ -137,7 +137,7 @@ export default function RayJob() {
       sorter: (a, b) => sorterFirstAlphabet(a.create_by, b.create_by),
       onFilter: (value, record) => record.create_by.toLowerCase() === value.toLowerCase(),
       render: (_, record) => record.create_by || '-',
-      key: 'defultRayJob',
+      key: 'create_by',
     },
     {
       title: '创建时间',

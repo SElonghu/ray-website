@@ -18,7 +18,7 @@ import '@/styles/rayServiceDetail.less';
 import Detail from '@/pages/cluster/detailComponent/Detail';
 import Yaml from '@/pages/cluster/detailComponent/Yaml';
 import Log from '@/pages/cluster/detailComponent/Log';
-import { deleteClusterList, stopClusterList, restartClusterList } from '@/api/rayApi.js';
+import { deleteClusterList, stopClusterList, restartClusterList, getClusterDetail } from '@/api/rayApi.js';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 export default function RayClusterDetail() {
   const location = useLocation();
@@ -28,7 +28,7 @@ export default function RayClusterDetail() {
   const [isShowClusterDetailOperation, setIsShowClusterDetailOperation] = useState(false);
   const clusterName = location.state.name;
   const clusterNameSpace = location.state.namespace;
-  const clusterStatus = location.state.status;
+  const [clusterStatus, setClusterStatus] = useState('');
   const [clusterDetailDelModalOpen, setClusterDetailDelModalOpen] = useState(false);
   const [isClusterDetailDelCheck, setIsClusterDetailDelCheck] = useState(false); // 是否选中
 
@@ -72,6 +72,7 @@ export default function RayClusterDetail() {
       const res = await restartClusterList(clusterNameSpace, clusterName);
       if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${clusterName}启动成功，如果资源状态仍未变化，请稍后手动刷新！`);
+        getClusterStatus();
       } else {
         let msg = '';
         msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
@@ -88,6 +89,7 @@ export default function RayClusterDetail() {
       const res = await stopClusterList(clusterNameSpace, clusterName);
       if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${clusterName}终止成功，如果资源状态仍未变化，请稍后手动刷新！`);
+        getClusterStatus();
       } else {
         let msg = '';
         msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
@@ -134,6 +136,25 @@ export default function RayClusterDetail() {
       messageApi.error(`${clusterName}删除失败,${msg}`);
     }
   };
+  const getClusterStatus = async () => {
+    const res = await getClusterDetail(clusterNameSpace, clusterName);
+    try {
+      if (res.data.code === ResponseCode.OK) {
+        setClusterStatus(res.data.data.cluster_status_zhcn);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
+        messageApi.error(msg);
+      }
+    } catch (error) {
+      let msg = '';
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`获取${clusterName}详情失败,${msg}`);
+    }
+  };
+  useEffect(() => {
+    getClusterStatus();
+  }, [])
   useEffect(() => {
   }, [currentTheme]);
   return <div className="child_content service_detail">

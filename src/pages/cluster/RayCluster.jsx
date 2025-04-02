@@ -106,7 +106,7 @@ export default function RayCluster() {
       sorter: (a, b) => sorterFirstAlphabet(a.template_status, b.template_status),
       onFilter: (value, record) => record.template_status.toLowerCase() === value.toLowerCase(),
       render: (_, record) => record.template_status || '-',
-      key: 'defaultRayCluster',
+      key: 'template_status',
     },
     {
       title: '状态',
@@ -151,7 +151,7 @@ export default function RayCluster() {
       sorter: (a, b) => sorterFirstAlphabet(a.create_by, b.create_by),
       onFilter: (value, record) => record.create_by.toLowerCase() === value.toLowerCase(),
       render: (_, record) => record.create_by || '-',
-      key: 'defaultRayCluster',
+      key: 'create_by',
     },
     {
       title: '创建时间',

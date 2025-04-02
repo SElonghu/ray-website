@@ -18,7 +18,7 @@ import '@/styles/rayServiceDetail.less';
 import Detail from '@/pages/job/detailComponent/Detail';
 import Yaml from '@/pages/job/detailComponent/Yaml';
 import Log from '@/pages/job/detailComponent/Log';
-import { deleteJobList, stopJobList, restartJobList } from '@/api/rayApi.js';
+import { deleteJobList, stopJobList, restartJobList, getJobDetail } from '@/api/rayApi.js';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 export default function RayJobDetail() {
   const location = useLocation();
@@ -28,7 +28,7 @@ export default function RayJobDetail() {
   const [isShowJobDetailOperation, setIsShowJobDetailOperation] = useState(false);
   const jobName = location.state.name;
   const jobNameSpace = location.state.namespace;
-  const jobStatus = location.state.status;
+  const [jobStatus, setJobStatus] = useState('');
   const [jobDetailDelModalOpen, setJobDetailDelModalOpen] = useState(false);
   const [isJobDetailDelCheck, setIsJobDetailDelCheck] = useState(false); // 是否选中
 
@@ -72,6 +72,7 @@ export default function RayJobDetail() {
       const res = await restartJobList(jobNameSpace, jobName);
       if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${jobName}启动成功，如果资源状态仍未变化，请稍后手动刷新！`);
+        getJobStatus();
       } else {
         let msg = '';
         msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
@@ -88,6 +89,7 @@ export default function RayJobDetail() {
       const res = await stopJobList(jobNameSpace, jobName);
       if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${jobName}终止成功，如果资源状态仍未变化，请稍后手动刷新！`);
+        getJobStatus();
       } else {
         let msg = '';
         msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
@@ -134,6 +136,25 @@ export default function RayJobDetail() {
       messageApi.error(`${jobName}删除失败,${msg}`);
     }
   };
+  const getJobStatus = async () => {
+    const res = await getJobDetail(jobNameSpace, jobName);
+    try {
+      if (res.data.code === ResponseCode.OK) {
+        setJobStatus(res.data.data.cluster_status_zhcn);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
+        messageApi.error(msg);
+      }
+    } catch (error) {
+      let msg = '';
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`获取${jobName}详情失败,${msg}`);
+    }
+  };
+  useEffect(() => {
+    getJobStatus();
+  }, [])
   useEffect(() => {
   }, [currentTheme]);
   return <div className="child_content service_detail">
