@@ -171,7 +171,7 @@ export default function Detail() {
         serviceHeadTableSource.push(
           {
             type: 'head',
-            name: '',
+            name: headGroupSpec.template.spec.containers[0].name,
             npu: headNpuKeyArr.length ? headGroupSpec.template.spec.containers[0].resources.limits[headNpuKeyArr[0]] : '',
             cpu: headGroupSpec.template.spec.containers[0].resources.limits.cpu,
             memory: headGroupSpec.template.spec.containers[0].resources.limits.memory,
