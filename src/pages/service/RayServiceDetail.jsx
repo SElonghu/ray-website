@@ -18,7 +18,7 @@ import '@/styles/rayServiceDetail.less';
 import Detail from '@/pages/service/detailComponent/Detail';
 import Yaml from '@/pages/service/detailComponent/Yaml';
 import Log from '@/pages/service/detailComponent/Log';
-import { deleteServiceList, stopServiceList, restartServiceList } from '@/api/rayApi.js';
+import { deleteServiceList, stopServiceList, restartServiceList, getServiceDetail } from '@/api/rayApi.js';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 export default function RayServiceDetail() {
   const location = useLocation();
@@ -28,7 +28,7 @@ export default function RayServiceDetail() {
   const [isShowServiceDetailOperation, setIsShowServiceDetailOperation] = useState(false);
   const serviceName = location.state.name;
   const serviceNameSpace = location.state.namespace;
-  const serviceStatus = location.state.status;
+  const [serviceStatus, setServiceStatus] = useState('');
   const [serviceDetailDelModalOpen, setServiceDetailDelModalOpen] = useState(false);
   const [isServiceDetailDelCheck, setIsServiceDetailDelCheck] = useState(false); // 是否选中
   const items = [
@@ -73,6 +73,7 @@ export default function RayServiceDetail() {
       const res = await restartServiceList(serviceNameSpace, serviceName);
       if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${serviceName}启动成功，如果资源状态仍未变化，请稍后手动刷新！`);
+        getServiceStatus();
       } else {
         let msg = '';
         msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
@@ -89,6 +90,7 @@ export default function RayServiceDetail() {
       const res = await stopServiceList(serviceNameSpace, serviceName);
       if (res.data.code === ResponseCode.OK) {
         messageApi.success(`${serviceName}终止成功，如果资源状态仍未变化，请稍后手动刷新！`);
+        getServiceStatus();
       } else {
         let msg = '';
         msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
@@ -135,6 +137,25 @@ export default function RayServiceDetail() {
       messageApi.error(`${serviceName}删除失败,${msg}！`);
     }
   };
+  const getServiceStatus = async () => {
+    const res = await getServiceDetail(serviceNameSpace, serviceName);
+    try {
+      if (res.data.code === ResponseCode.OK) {
+        setServiceStatus(res.data.data.cluster_status_zhcn);
+      } else {
+        let msg = '';
+        msg = res.data.data ? `${res.data.msg}: ${res.data.data}` : res.data.msg;
+        messageApi.error(msg);
+      }
+    } catch (error) {
+      let msg = '';
+      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+      messageApi.error(`获取${serviceName}详情失败,${msg}`);
+    }
+  };
+  useEffect(() => {
+    getServiceStatus();
+  }, [])
   useEffect(() => {
   }, [currentTheme]);
   return <div className="child_content service_detail">
