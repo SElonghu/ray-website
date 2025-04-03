@@ -41,7 +41,7 @@ export default function Detail() {
   const [jobWorkVolumeMountsData, setJobWorkVolumeMountsData] = useState();
   const [isGetJobDetail, setIsGetJobDetail] = useState(false);
   const [entrypointResource, setEntrypointResource] = useState([]);
-  const [detailUrl, setDetailUrl] = useState();
+  const [detailUrl, setDetailUrl] = useState('');
   const prefixUrl = window.location.hostname;
   const detailHeadConfigColumns = [
     {
@@ -169,7 +169,7 @@ export default function Detail() {
         jobDetailInfo[5].value = res.data.data.create_by || '-';
         jobDetailInfo[6].value = res.data.data.update_time || '-';
         jobDetailInfo[7].value = res.data.data.create_time || '-';
-        setDetailUrl(res.data.data.dashboard_address ? `http://${prefixUrl}:${res.data.data.dashboard_address.split(':')[0]}` : '');
+        setDetailUrl(res.data.data.dashboard_address ? `http://${prefixUrl}:${res.data.data.dashboard_address.split(':')[1]}` : '');
         if (Object.prototype.hasOwnProperty.call(res.data.data, 'submissionMode') && res.data.data.submissionMode) {
           jobDetailInfo[8].value = res.data.data.submissionMode;
         } else {

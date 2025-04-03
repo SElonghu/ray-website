@@ -41,7 +41,7 @@ export default function Detail() {
   const [isGetDetail, setIsGetDetail] = useState(false);
   const [isHasServiceHeadEnv, setIsHasServiceHeadEnv] = useState(false);
   const [isHasServiceWorkEnv, setIsHasServiceWorkEnv] = useState(false);
-  const [detailUrl, setDetailUrl] = useState();
+  const [detailUrl, setDetailUrl] = useState('');
   const prefixUrl = window.location.hostname;
   const detailHeadConfigColumns = [
     {
@@ -143,7 +143,7 @@ export default function Detail() {
         detailInfo[4].value = res.data.data.create_time || '-';
         detailInfo[5].value = res.data.data.update_time || '-';
         setDetailInfo(detailInfo);
-        setDetailUrl(res.data.data.dashboard_address ? `http://${prefixUrl}:${res.data.data.dashboard_address.split(':')[0]}` : '');
+        setDetailUrl(res.data.data.dashboard_address ? `http://${prefixUrl}:${res.data.data.dashboard_address.split(':')[1]}` : '');
         let configData = yamlTojson(res.data.data.config_detail);
         setServerConfigData(configData.spec.serveConfigV2);
         const headGroupSpec = configData.spec.rayClusterConfig.headGroupSpec;

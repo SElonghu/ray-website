@@ -488,7 +488,7 @@ export default function RayAddForm() {
     if (addServiceForm.getFieldsValue().headVolumeMounts) {
       serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0]['volumeMounts'] = [yamlTojson(addServiceForm.getFieldsValue().headVolumeMounts)];
     }
-    if (serviceHeadTableData[0].npu !== '请输入' || serviceHeadTableData[0].npu !== '') {
+    if (serviceHeadTableData[0].npu !== '请输入' && serviceHeadTableData[0].npu !== '') {
       serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].resources['limits'][serviceHeadTableData[0].npuType] = serviceHeadTableData[0].npu;
       serviceFormData.spec.rayClusterConfig.headGroupSpec.template.spec.containers[0].resources['requests'][serviceHeadTableData[0].npuType] = serviceHeadTableData[0].npu;
     }
@@ -636,7 +636,7 @@ export default function RayAddForm() {
               name="serviceImageversion"
               rules={[{ required: true, message: '请输入镜像版本!' }, { validator: validateImage }]}
             >
-              <Input showCount maxLength={128}  placeholder='请先输入镜像名称' style={{ width: '100%' }} />
+              <Input showCount maxLength={128} placeholder='请先输入镜像名称' style={{ width: '100%' }} />
             </Form.Item>
           </div>
           <p className='rayAddForm_head' style={{ fontWeight: 'normal' }}>head节点规格配置</p>
