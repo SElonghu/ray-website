@@ -527,7 +527,7 @@ export default function RayJobAddForm() {
       }
       jobWorkGroupSpecs.push(defaultWorkSingleData);
     });
-    jobFormData.spec.workerGroupSpecs = jobWorkGroupSpecs;
+    jobFormData.spec.rayClusterSpec.workerGroupSpecs = jobWorkGroupSpecs;
     const appFormData = new FormData();
     appFormData.append("config", jsonToYaml(JSON.stringify(jobFormData)));
     appFormData.append("createBy", creator);

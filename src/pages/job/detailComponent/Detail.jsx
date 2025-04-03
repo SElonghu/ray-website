@@ -200,7 +200,11 @@ export default function Detail() {
         const workerGroupSpecs = configData.spec.rayClusterSpec.workerGroupSpecs;
         setJobImageName(headGroupSpec.template.spec.containers[0].image.split(":")[0]);
         setJobImageVersion(headGroupSpec.template.spec.containers[0].image.split(":")[1]);
-        setJobHeadChangeWork(!Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
+        if (Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus') && headGroupSpec.rayStartParams['num-cpus'] === '0') {
+          setJobHeadChangeWork(false)
+        } else {
+          setJobHeadChangeWork(true)
+        }
         if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec, 'volumes')) {
           setJobHeadVolumesData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.volumes)));
         }

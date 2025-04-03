@@ -166,7 +166,11 @@ export default function Detail() {
         const workerGroupSpecs = configData.spec.workerGroupSpecs;
         setClusterImageName(headGroupSpec.template.spec.containers[0].image.split(":")[0]);
         setClusterImageVersion(headGroupSpec.template.spec.containers[0].image.split(":")[1]);
-        setClusterHeadChangeWork(!Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
+        if (Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus') && headGroupSpec.rayStartParams['num-cpus'] === '0') {
+          setClusterHeadChangeWork(false)
+        } else {
+          setClusterHeadChangeWork(true)
+        }
         if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec, 'volumes')) {
           setClusterHeadVolumesData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.volumes)));
         }
