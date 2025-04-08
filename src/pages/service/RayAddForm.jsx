@@ -545,6 +545,9 @@ export default function RayAddForm() {
     copy(addServiceForm.getFieldsValue().serviceConfig);
     messageApi.success('复制成功！');
   };
+  const goBack = () => {
+    history.push('/RayService');
+  };
   useEffect(() => {
     let checkWorkvalueService = [];
     serviceWorkTableData.forEach(item => {
@@ -819,7 +822,7 @@ export default function RayAddForm() {
       </Form>
     </div>
     <div className='rayAddFormButtons'>
-      <Button className='cancel_btn'>取消</Button>
+      <Button className='cancel_btn' onClick={() => goBack()}>取消</Button>
       <Button className='primary_btn ml' htmlType='submit' onClick={() => onFinish(false)}>创建模板</Button>
       <Button className='primary_btn ml' htmlType='submit' onClick={() => onFinish(true)}>创建并启动</Button>
     </div>

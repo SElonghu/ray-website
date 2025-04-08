@@ -527,7 +527,7 @@ export default function RayJobAddForm() {
       }
       jobWorkGroupSpecs.push(defaultWorkSingleData);
     });
-    jobFormData.spec.workerGroupSpecs = jobWorkGroupSpecs;
+    jobFormData.spec.rayClusterSpec.workerGroupSpecs = jobWorkGroupSpecs;
     const appFormData = new FormData();
     appFormData.append("config", jsonToYaml(JSON.stringify(jobFormData)));
     appFormData.append("createBy", creator);
@@ -549,6 +549,9 @@ export default function RayJobAddForm() {
       msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
       messageApi.error(`创建失败,${msg}`);
     }
+  };
+  const goBack = () => {
+    history.push('/RayJob');
   };
   useEffect(() => {
     let checkWorkvalue = [];
@@ -880,9 +883,9 @@ export default function RayJobAddForm() {
       </Form>
     </div>
     <div className='rayAddFormButtons'>
-      <Button className='cancel_btn'>取消</Button>
+      <Button className='cancel_btn' onClick={() => goBack()}> 取消</Button>
       <Button className='primary_btn ml' htmlType='submit' onClick={() => onFinish(false)}>创建模板</Button>
       <Button className='primary_btn ml' htmlType='submit' onClick={() => onFinish(true)}>创建并启动</Button>
     </div>
-  </div>;
+  </div >;
 }

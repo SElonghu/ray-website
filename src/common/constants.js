@@ -494,7 +494,7 @@ spec:
     template:
       spec:
         containers:
-        - name: ''
+        - name: 'head'
           image: docker.io/rayproject/ray:2.41.0 
           ports:
           - containerPort: 6379
@@ -554,7 +554,7 @@ spec:
       template:
         spec:
           containers:
-            - name: ''
+            - name: 'head'
               image: docker.io/rayproject/ray:2.41.0
               ports:
                 - containerPort: 6379
@@ -653,7 +653,7 @@ spec:
       template:
         spec:
           containers:
-            - name: ''
+            - name: 'head'
               image: docker.io/rayproject/ray:2.41.0
               resources:
                 limits:

@@ -170,8 +170,8 @@ export default function Detail() {
         jobDetailInfo[6].value = res.data.data.update_time || '-';
         jobDetailInfo[7].value = res.data.data.create_time || '-';
         setDetailUrl(res.data.data.dashboard_address ? `http://${prefixUrl}:${res.data.data.dashboard_address.split(':')[1]}` : '');
-        if (Object.prototype.hasOwnProperty.call(res.data.data, 'submissionMode') && res.data.data.submissionMode) {
-          jobDetailInfo[8].value = res.data.data.submissionMode;
+        if (Object.prototype.hasOwnProperty.call(yamlTojson(res.data.data.config_detail).spec, 'submissionMode') && (yamlTojson(res.data.data.config_detail).spec.submissionMode)) {
+          jobDetailInfo[8].value = yamlTojson(res.data.data.config_detail).spec.submissionMode;
         } else {
           jobDetailInfo[8].value = 'k8sJobMode';
         }
@@ -200,7 +200,11 @@ export default function Detail() {
         const workerGroupSpecs = configData.spec.rayClusterSpec.workerGroupSpecs;
         setJobImageName(headGroupSpec.template.spec.containers[0].image.split(":")[0]);
         setJobImageVersion(headGroupSpec.template.spec.containers[0].image.split(":")[1]);
-        setJobHeadChangeWork(!Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
+        if (Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus') && headGroupSpec.rayStartParams['num-cpus'] === '0') {
+          setJobHeadChangeWork(false)
+        } else {
+          setJobHeadChangeWork(true)
+        }
         if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec, 'volumes')) {
           setJobHeadVolumesData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.volumes)));
         }

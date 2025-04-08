@@ -154,7 +154,11 @@ export default function Detail() {
           setIsHasServiceHeadEnv(true);
         }
         setServiceHeadEnv(isHasServiceHeadenv ? headGroupSpec.template.spec.containers[0].env : []);
-        setServiceHeadChangeWork(!Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus'));
+        if (Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus') && headGroupSpec.rayStartParams['num-cpus'] === '0') {
+          setServiceHeadChangeWork(false)
+        } else {
+          setServiceHeadChangeWork(true)
+        }
         if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec, 'volumes')) {
           setHeadVolumesData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.volumes)));
         }
@@ -167,7 +171,7 @@ export default function Detail() {
         serviceHeadTableSource.push(
           {
             type: 'head',
-            name: '',
+            name: headGroupSpec.template.spec.containers[0].name,
             npu: headNpuKeyArr.length ? headGroupSpec.template.spec.containers[0].resources.limits[headNpuKeyArr[0]] : '',
             cpu: headGroupSpec.template.spec.containers[0].resources.limits.cpu,
             memory: headGroupSpec.template.spec.containers[0].resources.limits.memory,
