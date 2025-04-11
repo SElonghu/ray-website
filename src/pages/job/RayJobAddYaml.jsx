@@ -26,7 +26,7 @@ export default function RayJobAddYaml() {
     appFormData.append("isStart", isStart);
     try {
       const res = await addJob(appFormData);
-      if (res.status === ResponseCode.OK) {
+      if (res.data.code === ResponseCode.OK) {
         messageApi.success(`RayJob资源YAML创建成功！`);
         setTimeout(() => {
           history.push('/RayJob');

@@ -25,7 +25,7 @@ export default function Yaml() {
   const getServiceInfo = async () => {
     try {
       const res = await getServiceDetail(serviceNameSpace, serviceName);
-      if (res.status === ResponseCode.OK) {
+      if (res.data.code === ResponseCode.OK) {
         setServiceDetailYamlData(res.data.data.config_detail)
       } else {
         let msg = '';

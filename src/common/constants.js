@@ -332,7 +332,7 @@ export const serviceAddFormDefault = {
                 ports: [
                   {
                     containerPort: 6379,
-                    name: "gcs-server",
+                    name: "gcs",
                   },
                   {
                     containerPort: 8265,
@@ -408,7 +408,7 @@ export const jobAddFormDefault = {
                 ports: [
                   {
                     "containerPort": 6379,
-                    "name": "gcs-server"
+                    "name": "gcs"
                   },
                   {
                     "containerPort": 8265,
@@ -558,7 +558,7 @@ spec:
               image: docker.io/rayproject/ray:2.41.0
               ports:
                 - containerPort: 6379
-                  name: gcs-server
+                  name: gcs
                 - containerPort: 8265
                   name: dashboard
                 - containerPort: 10001
@@ -596,35 +596,6 @@ metadata:
 spec:
   serveConfigV2: |
     applications:
-      - name: fruit_app
-        import_path: fruit.deployment_graph
-        route_prefix: /fruit
-        runtime_env:
-          working_dir: "https://github.com/ray-project/test_dag/archive/78b4a5da38796123d9f9ffff59bab2792a043e95.zip"
-        deployments:
-          - name: MangoStand
-            num_replicas: 2
-            max_replicas_per_node: 1
-            user_config:
-              price: 3
-            ray_actor_options:
-              num_cpus: 0.1
-          - name: OrangeStand
-            num_replicas: 1
-            user_config:
-              price: 2
-            ray_actor_options:
-              num_cpus: 0.1
-          - name: PearStand
-            num_replicas: 1
-            user_config:
-              price: 1
-            ray_actor_options:
-              num_cpus: 0.1
-          - name: FruitMarket
-            num_replicas: 1
-            ray_actor_options:
-              num_cpus: 0.1
       - name: math_app
         import_path: conditional_dag.serve_dag
         route_prefix: /calc
@@ -657,14 +628,14 @@ spec:
               image: docker.io/rayproject/ray:2.41.0
               resources:
                 limits:
-                  cpu: 2
+                  cpu: 1
                   memory: 2G
                 requests:
-                  cpu: 2
+                  cpu: 1
                   memory: 2G
               ports:
                 - containerPort: 6379
-                  name: gcs-server
+                  name: gcs
                 - containerPort: 8265
                   name: dashboard
                 - containerPort: 10001
@@ -756,4 +727,3 @@ export const stepList = {
   '7d': '2419s',
   '14d': '4838s',
 }; // 基于prometheus 5min-1s
-

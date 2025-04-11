@@ -173,7 +173,7 @@ export default function Detail() {
         if (Object.prototype.hasOwnProperty.call(yamlTojson(res.data.data.config_detail).spec, 'submissionMode') && (yamlTojson(res.data.data.config_detail).spec.submissionMode)) {
           jobDetailInfo[8].value = yamlTojson(res.data.data.config_detail).spec.submissionMode;
         } else {
-          jobDetailInfo[8].value = 'k8sJobMode';
+          jobDetailInfo[8].value = 'K8sJobMode';
         }
         jobDetailInfo[9].value = yamlTojson(res.data.data.config_detail).spec.entrypoint || '--';
         if (Object.prototype.hasOwnProperty.call(res.data.data, 'entrypointNumCpus') && res.data.data.entrypointNumCpus) {
