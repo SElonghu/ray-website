@@ -403,7 +403,7 @@ export default function RayJob() {
       } else {
         let msg = '';
         msg = JSON.stringify(res.data.data) !== '{}' ? `${res.data.msg + ':' + res.data.data}` : res.data.msg;
-        messageApi.error(`创建失败，${msg}`);
+        messageApi.error(`创建失败,${msg}`);
       }
     } catch (error) {
       let msg = '';

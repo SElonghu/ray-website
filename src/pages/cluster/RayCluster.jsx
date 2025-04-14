@@ -433,7 +433,7 @@ export default function RayCluster() {
     } catch (error) {
       let msg = '';
       msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`创建失败，${msg}`);
+      messageApi.error(`创建失败,${msg}`);
     }
   };
   useEffect(() => {
