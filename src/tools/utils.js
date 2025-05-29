@@ -13,8 +13,7 @@
  */
 import jsYaml from 'js-yaml';
 import dayjs from 'dayjs';
-import { containerRouterPrefix } from '@/common/constants';
-import { CompassOutlined } from '@ant-design/icons';
+import { containerRouterPrefix, lokiResultWord } from '@/common/constants';
 
 // 去重过滤value
 export function filterRepeatVolume(arr) {
@@ -277,10 +276,10 @@ export function solveDataAreaNumPalette(num) {
   return colorList;
 }
 
-const formatterXLabel = (step, value) => {
+const formatterXLabel = (step, value, type = '') => {
   let returnValue = dayjs(value).format('HH:mm:ss');
   if (step.includes('m')) {
-    returnValue = dayjs(value).format('HH:mm');
+    returnValue = type ? dayjs(value).format('HH:mm') : dayjs(value).format('HH:mm');
   }
   if (step.includes('h')) {
     returnValue = dayjs(value).format('HH:mm');
@@ -294,7 +293,7 @@ const formatterXLabel = (step, value) => {
 /**
  * 封装方法
  */
-export function birthOptions(time, xData, series = null, config = {}) {
+export function birthOptions(time, xData = [], series = null, config = {}, type = '') {
   let newLegend = [];
   newLegend.forEach(item => {
     if (item.includes('MAX')) {
@@ -305,9 +304,9 @@ export function birthOptions(time, xData, series = null, config = {}) {
   });
   let options = {
     xAxis: {
-      type: 'category',
+      type: series && series.length ? 'time' : 'category',
       axisLabel: {
-        formatter: value => formatterXLabel(time, value),
+        formatter: value => formatterXLabel(time, value, type),
       },
       data: xData,
     },
@@ -316,6 +315,8 @@ export function birthOptions(time, xData, series = null, config = {}) {
     },
     grid: {
       left: '5%',
+      top: '10%',
+      bottom: '5%',
       containLabel: true,
     },
     legend: false,
@@ -412,4 +413,146 @@ export function solveEchartsData(type, result, colorList = []) {
     legend.push({ color: value, name: key.replace(/@[^@]+@/g, ''), });
   });
   return { xData, series: echartsSeries, legend };
-}
+};
+
+const gcsHashMap = {
+  gcsStateTotal: 'GCS Global State Total Count',
+  gcsStateActive: 'GCS Global State Active Total Count',
+  gcsQueueTime: 'GCS Event Queueing Time',
+};
+
+const lokiHashMap = {
+  gcsStateTotal: 'GCS Global State Total Count',
+  gcsStateActive: 'GCS Global State Active Total Count',
+  gcsQueueTime: 'GCS Event Queueing Time',
+  gcsHealthyCheck: 'GCS health',
+  gcsRayLet: 'Raylet health',
+  jobGet: 'GET /api/jobs/-',
+  jobPost: 'POST /api/jobs/-',
+  jobDelete: 'DELETE /api/jobs/-',
+  jobLogGet: 'GET /api/jobs/-/logs',
+  jobLogDelete: 'DELETE /api/jobs/-/logs',
+  dashboardNode: 'GET /nodes',
+  dashboardLog: 'GET /logical/actors',
+  dashboardJob: 'GET /api/jobs/',
+};
+
+const dashboardHashMap = {
+  dashboardNode: 0,
+  dashboardLog: 1,
+  dashboardJob: 2,
+};
+
+export function solveLokiEchartsData(type, result, colorList = []) {
+  let series = [];
+  let xData = [];
+  let echartsSeries = [];
+  const colorMap = new Map(); // 映射表
+  let max = 500;
+  let min = 0;
+  if (result && result.length) {
+    let count = 0;
+
+    result.map((item, index) => {
+      let newSeries = [];
+      let metric = lokiHashMap[type];
+      if (!colorMap.get(metric)) { // 防止替换颜色
+        if (type === 'dashboardNode' || type === 'dashboardLog' || type == 'dashboardJob') {
+          colorMap.set(metric, colorList[dashboardHashMap[type]]);
+        } else {
+          colorMap.set(metric, colorList[count]);
+          count++;
+        }
+      }
+      item.values.map(([time, value]) => {
+        if (!xData.filter(xitem => xitem === Math.trunc(time / 1000000)).length) {
+          xData.push(Math.trunc(time / 1000000));
+        }
+        newSeries.push({
+          name: metric,
+          time,
+          value: Object.keys(gcsHashMap).includes(type) ? JSON.parse(value)[lokiResultWord.gcs[type]] : value,
+        });
+      });
+      series = series.concat(newSeries);
+    });
+    // 处理数据
+    let aimList = [];
+    series.forEach(serieItem => {
+      aimList.push(serieItem.name);
+    });
+    aimList = [...new Set(aimList)];
+    aimList.forEach(aimItem => {
+      const needData = series.filter(seItem => aimItem === seItem.name);
+      let data = [];
+      needData.forEach(needItem => {
+        // 判断重复塞值
+        const [isExist, ...resets] = data.filter(([oldTime, oldValue]) => oldTime === dayjs(Math.trunc(needItem.time / 1000000)).format('YYYY-MM-DD HH:mm:ss'));
+        if (isExist) {
+          data.map(item => {
+            if (item[0] === isExist[0]) {
+              if (!item[1]) {
+                item[1] = needItem.value || '';
+              }
+            }
+          })
+        } else {
+          data.push([dayjs(Math.trunc(needItem.time / 1000000)).format('YYYY-MM-DD HH:mm:ss'), needItem.value || '']);
+        }
+      });
+      data.sort((a, b) => a[0].localeCompare(b[0]));
+      if (type === 'gcsRayLet') {
+        data = data.map(([timestamp, value]) => [
+          timestamp,
+          value === '' ? 0 : value,
+        ]);
+      }
+      const validValues = data
+        .map(item => item[1])
+        .filter(value => value !== null && value !== undefined && value !== '' && !isNaN(value));
+      if (validValues.length) {
+        max = Math.max(...validValues);
+        min = Math.min(...validValues);
+      }
+      echartsSeries.push({
+        name: aimItem,
+        type: 'line',
+        stack: 'Total',
+        data,
+        emphasis: {
+          focus: 'series', // 悬停时高亮整个系列
+        },
+        itemStyle: {
+          color: colorMap.get(aimItem),
+        },
+        lineStyle: {
+          type: 'solid',
+        },
+        showSymbol: false,
+        connectNulls: true,
+      });
+    });
+  }
+  xData.sort((a, b) => a - b);
+  let legend = [];
+  colorMap.forEach((value, key) => {
+    legend.push({ color: value, name: key, });
+  });
+  return { xData, series: echartsSeries, legend, config: { max, min } };
+};
+
+export const birthLokiDayTime = (step, start, end) => {
+  let xAxis = [];
+  let count = parseInt(step);
+  let x = start;
+  while (x < end) {
+    xAxis.push((x + count) * 1000);
+    x += count;
+  }
+  return xAxis;
+};
+
+
+export const mergeOptions = (dashboardNode, dashboardLog, dashboardJob) => {
+
+};

@@ -33,7 +33,7 @@ export default function OverviewEcharts({
   useEffect(() => {
     const chart = chartRef.current;
     if (chart && overOption) {
-      let newOption = overOption;
+      let newOption = { ...overOption };
       if (currentTheme === 'dark') {
         newOption = {
           ...newOption, tooltip: {

@@ -18,6 +18,7 @@ import '@/styles/rayServiceDetail.less';
 import Detail from '@/pages/cluster/detailComponent/Detail';
 import Yaml from '@/pages/cluster/detailComponent/Yaml';
 import Log from '@/pages/cluster/detailComponent/Log';
+import Monitor from '@/pages/cluster/detailComponent/Monitor';
 import { deleteClusterList, stopClusterList, restartClusterList, getClusterDetail } from '@/api/rayApi.js';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 export default function RayClusterDetail() {
@@ -61,6 +62,11 @@ export default function RayClusterDetail() {
       key: '3',
       label: '日志',
       children: <Log className='defaultRayClusterDetail' />,
+    },
+    {
+      key: '4',
+      label: '集群健康信息',
+      children: <Monitor cluster={clusterName} />,
     },
   ];
   const handleClusterDetailOperation = (open) => {

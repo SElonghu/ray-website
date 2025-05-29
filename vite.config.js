@@ -76,7 +76,7 @@ export default {
     port: 7777,
     proxy: {
       '/rest/ray/rest/v1': {
-        target: 'http://192.168.100.144:30001',
+        target: 'http://192.168.100.126:30045',
         changeOrigin: true,
         secure: false,
         rewrite: queryPath => queryPath.replace(/^\/rest\/ray\/rest\/v1/, '/rest/v1/'),
@@ -103,6 +103,12 @@ export default {
         secure: false,
         changeOrigin: true,
         rewrite: queryPath => queryPath.replace(/^\/rest\/ray\/prometheus/, ''),
+      },
+      '/rest/ray/loki':{
+        target: 'http://192.168.100.126:30077',
+        secure: false,
+        changeOrigin: true,
+        rewrite: queryPath => queryPath.replace(/^\/rest\/ray/, ''),  
       }
     },
   },
