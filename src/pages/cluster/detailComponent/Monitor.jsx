@@ -102,7 +102,7 @@ export default function Monitor({ clusterName = '' }) {
   };
 
   const judgeIsExist = (options) => {
-    if (options.dashboardNode?.series?.length || options.dashboardLog?.series?.length || options.dashboardJob?.series?.length) {
+    if (options?.dashboardNode?.series?.length || options?.dashboardLog?.series?.length || options?.dashboardJob?.series?.length) {
       return true;
     }
     return false;
@@ -135,7 +135,7 @@ export default function Monitor({ clusterName = '' }) {
               <p>global state total</p>
               <DataDisplayList data={legendData?.gcsStateTotal} />
             </div>
-            {allOptions && allOptions.gcsStateTotal && allOptions.gcsStateTotal.series.length ? <OverviewEcharts id={'gcsStateTotal'} overOption={allOptions?.gcsStateTotal} /> : <EmptyArea options={emptyOptions} />}
+            {allOptions?.gcsStateTotal?.series.length ? <OverviewEcharts id={'gcsStateTotal'} overOption={allOptions?.gcsStateTotal} /> : <EmptyArea options={emptyOptions} />}
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
@@ -144,14 +144,14 @@ export default function Monitor({ clusterName = '' }) {
               </div>
               <DataDisplayList data={legendData?.gcsStateActive} />
             </div>
-            {allOptions && allOptions.gcsStateActive && allOptions.gcsStateActive.series.length ? <OverviewEcharts id={'gcsStateActive'} overOption={allOptions?.gcsStateActive} /> : <EmptyArea options={emptyOptions} />}
+            {allOptions?.gcsStateActive?.series.length ? <OverviewEcharts id={'gcsStateActive'} overOption={allOptions?.gcsStateActive} /> : <EmptyArea options={emptyOptions} />}
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>queueing time</p>
               <DataDisplayList data={legendData?.gcsQueueTime} />
             </div>
-            {allOptions && allOptions.gcsQueueTime && allOptions.gcsQueueTime.series.length ? <OverviewEcharts id={'gcsQueueTime'} overOption={allOptions?.gcsQueueTime} /> : <EmptyArea options={emptyOptions} />}
+            {allOptions?.gcsQueueTime?.series.length ? <OverviewEcharts id={'gcsQueueTime'} overOption={allOptions?.gcsQueueTime} /> : <EmptyArea options={emptyOptions} />}
           </div>
         </div>
       </div>
@@ -164,7 +164,7 @@ export default function Monitor({ clusterName = '' }) {
               <p>GCS</p>
               <DataDisplayList data={legendData?.gcsHealthyCheck} />
             </div>
-            {(allOptions && allOptions.gcsHealthyCheck && allOptions.gcsHealthyCheck.series.length)
+            {(allOptions?.gcsHealthyCheck?.series.length)
               ? <OverviewEcharts overOption={allOptions?.gcsHealthyCheck} />
               : <EmptyArea options={emptyOptions} />}
           </div>
@@ -175,7 +175,7 @@ export default function Monitor({ clusterName = '' }) {
               </div>
               <DataDisplayList data={legendData?.gcsRayLet} />
             </div>
-            {allOptions && allOptions.gcsRayLet && allOptions.gcsRayLet.series.length
+            {allOptions?.gcsRayLet?.series.length
               ? <OverviewEcharts overOption={allOptions?.gcsRayLet} />
               : <EmptyArea options={emptyOptions} />}
           </div>
@@ -190,7 +190,7 @@ export default function Monitor({ clusterName = '' }) {
               <p>Job Get</p>
               <DataDisplayList data={legendData?.jobGet} />
             </div>
-            {allOptions && allOptions.jobGet && allOptions.jobGet.series.length
+            {allOptions?.jobGet?.series.length
               ? <OverviewEcharts overOption={allOptions?.jobGet} />
               : <EmptyArea options={emptyOptions} />}
           </div>
@@ -201,7 +201,7 @@ export default function Monitor({ clusterName = '' }) {
               </div>
               <DataDisplayList data={legendData?.jobPost} />
             </div>
-            {allOptions && allOptions.jobPost && allOptions.jobPost.series.length
+            {allOptions?.jobPost?.series.length
               ? <OverviewEcharts overOption={allOptions?.jobPost} />
               : <EmptyArea options={emptyOptions} />}
           </div>
@@ -210,7 +210,7 @@ export default function Monitor({ clusterName = '' }) {
               <p>Job Delete</p>
               <DataDisplayList data={legendData?.jobDelete} />
             </div>
-            {allOptions && allOptions.jobDelete && allOptions.jobDelete.series.length
+            {allOptions?.jobDelete?.series.length
               ? <OverviewEcharts overOption={allOptions?.jobDelete} />
               : <EmptyArea options={emptyOptions} />}
           </div>
@@ -221,7 +221,7 @@ export default function Monitor({ clusterName = '' }) {
               </div>
               <DataDisplayList data={legendData?.jobLogGet} />
             </div>
-            {allOptions && allOptions.jobLogGet && allOptions.jobLogGet.series.length
+            {allOptions?.jobLogGet?.series.length
               ? <OverviewEcharts overOption={allOptions?.jobLogGet} />
               : <EmptyArea options={emptyOptions} />}
           </div>
@@ -232,7 +232,7 @@ export default function Monitor({ clusterName = '' }) {
               </div>
               <DataDisplayList data={legendData?.jobLogDelete} />
             </div>
-            {allOptions && allOptions.jobLogDelete && allOptions.jobLogDelete.series.length
+            {allOptions?.jobLogDelete?.series.length
               ? <OverviewEcharts overOption={allOptions?.jobLogDelete} />
               : <EmptyArea options={emptyOptions} />}
           </div>
@@ -247,7 +247,7 @@ export default function Monitor({ clusterName = '' }) {
               <p>Dashboard</p>
               <DataDisplayList data={renderDashboard(legendData)} />
             </div>
-            {allOptions && judgeIsExist(allOptions)
+            {judgeIsExist(allOptions)
               ? <OverviewEcharts overOption={mergeSeries(allOptions.dashboardNode, allOptions.dashboardLog, allOptions.dashboardJob)} />
               : <EmptyArea options={emptyOptions} />}
           </div>
