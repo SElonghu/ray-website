@@ -727,3 +727,106 @@ export const stepList = {
   '7d': '2419s',
   '14d': '4838s',
 }; // 基于prometheus 5min-1s
+
+export const lokiExp = {
+  // gcs: ['{filename="/tmp/ray/session_latest/logs/gcs_server.out"} | json'],
+  gcsStateTotal: ['{filename="/tmp/ray/session_latest/logs/gcs_server.out"} | json'],
+  gcsStateActive: ['{filename="/tmp/ray/session_latest/logs/gcs_server.out"} | json'],
+  gcsQueueTime: ['{filename="/tmp/ray/session_latest/logs/gcs_server.out"} | json'],
+  gcsHealthyCheck: [[
+    '{filename="/tmp/ray/session_latest/logs/dashboard.log"}',
+    '  |~ `GET\\s+(/api/gcs_healthz)\\s` ',
+    '  | regexp `.*(GET\\s+(?P<path>/api/gcs_healthz)).*bytes\\s+(?P<response_time>\\d+\.?\\d*)\\s+[a-z]+.*`',
+    '  | label_format path="{{.path}}" ',
+    '  | line_format "{{.response_time}}"',
+  ].join('')],
+  gcsRayLet: [[
+    '{filename="/tmp/ray/session_latest/logs/dashboard_agent.log"} | json',
+    '  |~ `GET\\s+(/api/local_raylet_healthz)\\s`',
+    '  | regexp `.*(GET\\s+(?P<path>/api/local_raylet_healthz)).*bytes\\s+(?P<response_time>\\d+\\.?\\d*)\\s+[a-z]+.*`',
+    '  | label_format path="{{.path}}"',
+    '  | line_format "{{.response_time}}"',
+  ].join('')],
+  jobGet: [[
+    '{filename="/tmp/ray/session_latest/logs/dashboard.log"}',
+    '  |~ `GET\\s+/api/jobs/\\S+`',
+    '  | regexp `.*bytes\\s+(?P<response_time>\\d+\\.?\\d*)\\s+[a-z]+.*`',
+    '  | line_format `{{.response_time}}`',
+  ].join('')],
+  jobPost: [[
+    '{filename="/tmp/ray/session_latest/logs/dashboard.log"}',
+    '  |~ `POST\\s+/api/jobs/\\s`',
+    '  | regexp `.*bytes\\s+(?P<response_time>\\d+\\.?\\d*)\\s+[a-z]+.*`',
+    '  | line_format `{{.response_time}}`',
+  ].join('')],
+  jobDelete: [[
+    '{filename="/tmp/ray/session_latest/logs/dashboard.log"}',
+    '  |~ `DELETE\\s+/api/jobs/[^/]+\\s`',
+    '  | regexp `.*bytes\\s+(?P<response_time>\\d+\\.?\\d*)\\s+[a-z]+.*`',
+    '  | line_format `{{.response_time}}`',
+  ].join('')],
+  jobLogGet: [[
+    '{filename="/tmp/ray/session_latest/logs/dashboard.log"}',
+    '  |~ `GET\\s+/api/jobs/[^/]+/logs\\b`',
+    '  | regexp `.*bytes\\s+(?P<response_time>\\d+\\.?\\d*)\\s+[a-z]+.*` ',
+    '  | line_format `{{.response_time}}`',
+  ].join('')],
+  jobLogDelete: [[
+    '{filename="/tmp/ray/session_latest/logs/dashboard.log"}',
+    '  |~ `DELETE\\s+/api/jobs/[^/]+/logs\\b`',
+    '  | regexp `.*bytes\\s+(?P<response_time>\\d+\\.?\\d*)\\s+[a-z]+.*` ',
+    '  | line_format `{{.response_time}}`',
+  ].join('')],
+  dashboardNode: [
+    [
+      '{filename="/tmp/ray/session_latest/logs/dashboard.log"}',
+      '|~ `GET\\s+(/nodes\\?view=summary)\\s`',
+      '| regexp `.*(GET\\s+(?P<path>/nodes\\?view=summary)).*bytes\\s+(?P<response_time>\\d+\\.?\\d*)\\s+[a-z]+.*`',
+      '| label_format path="{{.path}}"',
+      '| line_format "{{.response_time}}"',
+    ].join(''),
+  ],
+  dashboardLog: [
+    [
+      '{filename="/tmp/ray/session_latest/logs/dashboard.log"}',
+      '|~ `GET\\s+(/logical/actors)\\s` ',
+      '| regexp `.*(GET\\s+(?P<path>/logical/actors)).*bytes\\s+(?P<response_time>\\d+\\.?\\d*)\\s+[a-z]+.*`',
+      '| label_format path="{{.path}}"',
+      '| line_format "{{.response_time}}"',
+    ].join(''),
+  ],
+  dashboardJob: [
+    [
+      '{filename="/tmp/ray/session_latest/logs/dashboard.log"}',
+      '|~ `GET\s+(/api/jobs/)\s` ',
+      '| regexp `.*(GET\\s+(?P<path>/api/jobs/)).*bytes\\s+(?P<response_time>\\d+\\.?\\d*)\\s+[a-z]+.*` ',
+      '| label_format path="{{.path}}"',
+      '| line_format "{{.response_time}}"',
+    ].join(''),
+  ]
+};
+
+export const chineseLokiType = {
+  gcsStateTotal: 'GCS事件压力（state total）',
+  gcsStateActive: 'GCS事件压力（state active）',
+  gcsQueueTime: 'GCS事件压力（queue time）',
+  gcsHealthyCheck: '节点健康检查（GCS）',
+  gcsRayLet: '节点健康检查（Raylet）',
+  jobGet: 'Job事件压力（Job Get）',
+  jobPost: 'Job事件压力（Job Post）',
+  jobDelete: 'Job事件压力（Job Delete）',
+  jobLogGet: 'Job事件压力（Log Get）',
+  jobLogDelete: 'Job事件压力（Log Delete）',
+  dashboardNode: 'Dashboard压力',
+  dashboardLog: 'Dashboard压力',
+  dashboardJob: 'Dashboard压力'
+};
+
+export const lokiResultWord = {
+  gcs: {
+    gcsStateTotal: 'result',
+    gcsStateActive: 'result1',
+    gcsQueueTime: 'result2',
+  },
+
+};
