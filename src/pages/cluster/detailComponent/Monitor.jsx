@@ -34,7 +34,6 @@ export default function Monitor({ clusterName = '' }) {
     setEndTime(filterTimeValue(e)[1]);
   };
 
-
   const getOriginData = async (type, selectStep, step, start, end) => {
     const urls = lokiExp[type];
     const insertText = clusterName ? `job = "${clusterName}",` : '';
@@ -62,7 +61,7 @@ export default function Monitor({ clusterName = '' }) {
         return { ...oldLegendData, [type]: legend };
       });
       setAllOptions(old => {
-        return { ...old, [type]: birthOptions(selectStep, xData, series, config, 'loki') }
+        return { ...old, [type]: birthOptions(selectStep, xData, series, config, 'loki') };
       });
     } catch (error) {
       messageApi.error(`获取${chineseLokiType[type]}指标失败！`);
@@ -110,10 +109,8 @@ export default function Monitor({ clusterName = '' }) {
   };
 
   useEffect(() => {
-    //todo
     getGrafanaData();
   }, [getGrafanaData]);
-
 
   useEffect(() => {
     let xData = birthEmptyDayTime(stepList[stepValue], startTime, endTime);
@@ -167,7 +164,9 @@ export default function Monitor({ clusterName = '' }) {
               <p>GCS</p>
               <DataDisplayList data={legendData?.gcsHealthyCheck} />
             </div>
-            {(allOptions && allOptions.gcsHealthyCheck && allOptions.gcsHealthyCheck.series.length) ? <OverviewEcharts overOption={allOptions?.gcsHealthyCheck} /> : <EmptyArea options={emptyOptions} />}
+            {(allOptions && allOptions.gcsHealthyCheck && allOptions.gcsHealthyCheck.series.length)
+              ? <OverviewEcharts overOption={allOptions?.gcsHealthyCheck} />
+              : <EmptyArea options={emptyOptions} />}
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
@@ -176,7 +175,9 @@ export default function Monitor({ clusterName = '' }) {
               </div>
               <DataDisplayList data={legendData?.gcsRayLet} />
             </div>
-            {allOptions && allOptions.gcsRayLet && allOptions.gcsRayLet.series.length ? <OverviewEcharts overOption={allOptions?.gcsRayLet} /> : <EmptyArea options={emptyOptions} />}
+            {allOptions && allOptions.gcsRayLet && allOptions.gcsRayLet.series.length
+              ? <OverviewEcharts overOption={allOptions?.gcsRayLet} />
+              : <EmptyArea options={emptyOptions} />}
           </div>
         </div>
       </div>
@@ -189,7 +190,9 @@ export default function Monitor({ clusterName = '' }) {
               <p>Job Get</p>
               <DataDisplayList data={legendData?.jobGet} />
             </div>
-            {allOptions && allOptions.jobGet && allOptions.jobGet.series.length ? <OverviewEcharts overOption={allOptions?.jobGet} /> : <EmptyArea options={emptyOptions} />}
+            {allOptions && allOptions.jobGet && allOptions.jobGet.series.length
+              ? <OverviewEcharts overOption={allOptions?.jobGet} />
+              : <EmptyArea options={emptyOptions} />}
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
@@ -198,14 +201,18 @@ export default function Monitor({ clusterName = '' }) {
               </div>
               <DataDisplayList data={legendData?.jobPost} />
             </div>
-            {allOptions && allOptions.jobPost && allOptions.jobPost.series.length ? <OverviewEcharts overOption={allOptions?.jobPost} /> : <EmptyArea options={emptyOptions} />}
+            {allOptions && allOptions.jobPost && allOptions.jobPost.series.length
+              ? <OverviewEcharts overOption={allOptions?.jobPost} />
+              : <EmptyArea options={emptyOptions} />}
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <p>Job Delete</p>
               <DataDisplayList data={legendData?.jobDelete} />
             </div>
-            {allOptions && allOptions.jobDelete && allOptions.jobDelete.series.length ? <OverviewEcharts overOption={allOptions?.jobDelete} /> : <EmptyArea options={emptyOptions} />}
+            {allOptions && allOptions.jobDelete && allOptions.jobDelete.series.length
+              ? <OverviewEcharts overOption={allOptions?.jobDelete} />
+              : <EmptyArea options={emptyOptions} />}
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
@@ -214,7 +221,9 @@ export default function Monitor({ clusterName = '' }) {
               </div>
               <DataDisplayList data={legendData?.jobLogGet} />
             </div>
-            {allOptions && allOptions.jobLogGet && allOptions.jobLogGet.series.length ? <OverviewEcharts overOption={allOptions?.jobLogGet} /> : <EmptyArea options={emptyOptions} />}
+            {allOptions && allOptions.jobLogGet && allOptions.jobLogGet.series.length
+              ? <OverviewEcharts overOption={allOptions?.jobLogGet} />
+              : <EmptyArea options={emptyOptions} />}
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
@@ -223,7 +232,9 @@ export default function Monitor({ clusterName = '' }) {
               </div>
               <DataDisplayList data={legendData?.jobLogDelete} />
             </div>
-            {allOptions && allOptions.jobLogDelete && allOptions.jobLogDelete.series.length ? <OverviewEcharts overOption={allOptions?.jobLogDelete} /> : <EmptyArea options={emptyOptions} />}
+            {allOptions && allOptions.jobLogDelete && allOptions.jobLogDelete.series.length
+              ? <OverviewEcharts overOption={allOptions?.jobLogDelete} />
+              : <EmptyArea options={emptyOptions} />}
           </div>
         </div>
       </div>

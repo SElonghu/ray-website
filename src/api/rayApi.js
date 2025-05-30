@@ -195,14 +195,14 @@ export function getExpressQuery(rawQuery, step, start, end) {
   return GET(url);
 }
 
-export function getLokiQuery(rawQuery, step, start, end){
+export function getLokiQuery(rawQuery, step, start, end) {
   const encodedQuery = encodeURIComponent(rawQuery);
   const url = qs.stringifyUrl({
     url: `${commonApiPrefix().lokiUrl}/query_range?query=${encodedQuery}`, query: {
       step,
       start,
       end,
-    }
+    },
   });
   return GET(url);
 };

@@ -457,7 +457,7 @@ export function solveLokiEchartsData(type, result, colorList = []) {
       let newSeries = [];
       let metric = lokiHashMap[type];
       if (!colorMap.get(metric)) { // 防止替换颜色
-        if (type === 'dashboardNode' || type === 'dashboardLog' || type == 'dashboardJob') {
+        if (type === 'dashboardNode' || type === 'dashboardLog' || type === 'dashboardJob') {
           colorMap.set(metric, colorList[dashboardHashMap[type]]);
         } else {
           colorMap.set(metric, colorList[count]);
@@ -495,7 +495,7 @@ export function solveLokiEchartsData(type, result, colorList = []) {
                 item[1] = needItem.value || '';
               }
             }
-          })
+          });
         } else {
           data.push([dayjs(Math.trunc(needItem.time / 1000000)).format('YYYY-MM-DD HH:mm:ss'), needItem.value || '']);
         }
@@ -536,7 +536,7 @@ export function solveLokiEchartsData(type, result, colorList = []) {
   xData.sort((a, b) => a - b);
   let legend = [];
   colorMap.forEach((value, key) => {
-    legend.push({ color: value, name: key, });
+    legend.push({ color: value, name: key });
   });
   return { xData, series: echartsSeries, legend, config: { max, min } };
 };
