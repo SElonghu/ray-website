@@ -132,7 +132,7 @@ export default function Monitor({ clusterName = '' }) {
         <div className='overview_echart2 overview_echart3'>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
-              <p>global state total</p>
+              <p>GCS待处理事件总数</p>
               <DataDisplayList data={legendData?.gcsStateTotal} />
             </div>
             {allOptions?.gcsStateTotal?.series.length ? <OverviewEcharts id={'gcsStateTotal'} overOption={allOptions?.gcsStateTotal} /> : <EmptyArea options={emptyOptions} />}
@@ -140,7 +140,7 @@ export default function Monitor({ clusterName = '' }) {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <div className='overview_echart2_one_top_sub'>
-                <p>global state active</p>
+                <p>GCS正在处理事件数量</p>
               </div>
               <DataDisplayList data={legendData?.gcsStateActive} />
             </div>
@@ -148,7 +148,7 @@ export default function Monitor({ clusterName = '' }) {
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
-              <p>queueing time</p>
+              <p>GCS时间排队用时</p>
               <DataDisplayList data={legendData?.gcsQueueTime} />
             </div>
             {allOptions?.gcsQueueTime?.series.length ? <OverviewEcharts id={'gcsQueueTime'} overOption={allOptions?.gcsQueueTime} /> : <EmptyArea options={emptyOptions} />}
@@ -161,7 +161,7 @@ export default function Monitor({ clusterName = '' }) {
         <div className='overview_echart2'>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
-              <p>GCS</p>
+              <p>GCS健康检查用时</p>
               <DataDisplayList data={legendData?.gcsHealthyCheck} />
             </div>
             {(allOptions?.gcsHealthyCheck?.series.length)
@@ -171,7 +171,7 @@ export default function Monitor({ clusterName = '' }) {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <div className='overview_echart2_one_top_sub'>
-                <p>Raylet</p>
+                <p>raylet健康检查用时</p>
               </div>
               <DataDisplayList data={legendData?.gcsRayLet} />
             </div>
@@ -187,7 +187,7 @@ export default function Monitor({ clusterName = '' }) {
         <div className='overview_echart2 overview_echart3'>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
-              <p>Job Get</p>
+              <p>获取任务接口用时</p>
               <DataDisplayList data={legendData?.jobGet} />
             </div>
             {allOptions?.jobGet?.series.length
@@ -197,7 +197,7 @@ export default function Monitor({ clusterName = '' }) {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <div className='overview_echart2_one_top_sub'>
-                <p>Job Post</p>
+                <p>提交任务接口用时</p>
               </div>
               <DataDisplayList data={legendData?.jobPost} />
             </div>
@@ -207,7 +207,7 @@ export default function Monitor({ clusterName = '' }) {
           </div>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
-              <p>Job Delete</p>
+              <p>删除任务接口用时</p>
               <DataDisplayList data={legendData?.jobDelete} />
             </div>
             {allOptions?.jobDelete?.series.length
@@ -217,7 +217,7 @@ export default function Monitor({ clusterName = '' }) {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <div className='overview_echart2_one_top_sub'>
-                <p>LOG Get</p>
+                <p>获取任务日志接口用时</p>
               </div>
               <DataDisplayList data={legendData?.jobLogGet} />
             </div>
@@ -228,7 +228,7 @@ export default function Monitor({ clusterName = '' }) {
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
               <div className='overview_echart2_one_top_sub'>
-                <p>LOG Post</p>
+                <p>删除任务日志接口用时</p>
               </div>
               <DataDisplayList data={legendData?.jobLogDelete} />
             </div>
@@ -244,7 +244,7 @@ export default function Monitor({ clusterName = '' }) {
         <div className='overview_echart'>
           <div className='overview_echart2_one'>
             <div className='overview_echart2_one_top'>
-              <p>Dashboard</p>
+              <p>dashboard接口用时</p>
               <DataDisplayList data={renderDashboard(legendData)} />
             </div>
             {judgeIsExist(allOptions)

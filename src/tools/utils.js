@@ -437,6 +437,22 @@ const lokiHashMap = {
   dashboardJob: 'GET /api/jobs/',
 };
 
+const yNameMap = {
+  gcsStateTotal: '',
+  gcsStateActive: '',
+  gcsQueueTime: '排队用时(ms)',
+  gcsHealthyCheck: '接口用时(ms)',
+  gcsRayLet: '接口用时(ms)',
+  jobGet: '接口用时(ms)',
+  jobPost: '接口用时(ms)',
+  jobDelete: '接口用时(ms)',
+  jobLogGet: '接口用时(ms)',
+  jobLogDelete: '接口用时(ms)',
+  dashboardNode: '接口用时(ms)',
+  dashboardLog: '接口用时(ms)',
+  dashboardJob: '接口用时(ms)',
+};
+
 const dashboardHashMap = {
   dashboardNode: 0,
   dashboardLog: 1,
@@ -538,7 +554,13 @@ export function solveLokiEchartsData(type, result, colorList = []) {
   colorMap.forEach((value, key) => {
     legend.push({ color: value, name: key });
   });
-  return { xData, series: echartsSeries, legend, config: { max, min } };
+  const yName = yNameMap[type];
+  return {
+    xData,
+    series: echartsSeries,
+    legend,
+    config: { max, min, name: yName, nameLocation: 'center', nameRoate: '90', nameGap: 30, nameTextStyle: { padding: [500, 0, 0, 50] } },
+  };
 };
 
 export const birthLokiDayTime = (step, start, end) => {
