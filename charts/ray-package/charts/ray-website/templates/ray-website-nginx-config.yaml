@@ -82,5 +82,9 @@ data:
                 rewrite ^/rest/ray/prometheus(.*)$ $1 break;
                 proxy_pass {{ .Values.backend.monitoring }};
             }
+            location ^~ /rest/ray/loki {
+                rewrite ^/rest/ray/loki(.*)$ $1 break;
+                proxy_pass {{ .Values.backend.loki }};
+            }
         }
     }
