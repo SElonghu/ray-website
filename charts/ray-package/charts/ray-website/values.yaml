@@ -34,5 +34,6 @@ oauthProxy:
 backend:
   ray: "http://openfuyao-rayservice-svc.vcjob.svc:12345"
   monitoring: "http://prometheus-k8s.monitoring.svc:9090"
+  loki: "http://ray-loki.ray.svc:3100"
 
 openFuyao: true
