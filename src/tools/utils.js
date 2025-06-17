@@ -574,7 +574,10 @@ export const birthLokiDayTime = (step, start, end) => {
   return xAxis;
 };
 
-
-export const mergeOptions = (dashboardNode, dashboardLog, dashboardJob) => {
-
+export function forbiddenMsg(message, errorMsg) {
+  if (errorMsg.response.data.message.includes('User') || errorMsg.response.data.message.includes('user')) {
+    return message.error('操作失败，当前用户没有操作权限，请联系管理员添加权限!');
+  } else {
+    return message.error('请求被服务端拒绝，建议修改该请求!');
+  }
 };

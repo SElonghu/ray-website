@@ -8,6 +8,9 @@ EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 import ir from 'inula-request';
+import { message } from 'antd';
+import { ResponseCode } from '@/common/constants';
+import { forbiddenMsg } from '@/tools/utils';
 
 /**
  * get请求
@@ -23,8 +26,12 @@ export function GET(url, headers = { 'Content-Type': 'application/json' }) {
         resolve(response);
       })
       .catch(error => {
-        // 请求失败,处理错误
-        reject(error);
+        if (error.response && error.response.status === ResponseCode.Forbidden) {
+          forbiddenMsg(message, error);
+          resolve(null);
+        } else {
+          reject(error);
+        }
       });
   }
   );
@@ -42,8 +49,12 @@ export function POST(url, data, headers = {}) {
       resolve(response);
     })
       .catch(error => {
-        // 请求失败,处理错误
-        reject(error);
+        if (error.response && error.response.status === ResponseCode.Forbidden) {
+          forbiddenMsg(message, error);
+          resolve(null);
+        } else {
+          reject(error);
+        }
       });
   });
 }
@@ -62,8 +73,12 @@ export function DELETE(url, headers = { 'Content-Type': 'application/json' }) {
         resolve(response);
       })
       .catch(error => {
-        // 请求失败,处理错误
-        reject(error);
+        if (error.response && error.response.status === ResponseCode.Forbidden) {
+          forbiddenMsg(message, error);
+          resolve(null);
+        } else {
+          reject(error);
+        }
       });
   });
 }
@@ -81,8 +96,12 @@ export function PUT(url, data, headers = { 'Content-Type': 'application/json' })
       resolve(response);
     })
       .catch(error => {
-        // 请求失败,处理错误
-        reject(error);
+        if (error.response && error.response.status === ResponseCode.Forbidden) {
+          forbiddenMsg(message, error);
+          resolve(null);
+        } else {
+          reject(error);
+        }
       });
   });
 }
@@ -100,8 +119,12 @@ export function PATCH(url, data, headers = { 'Content-Type': 'application/json' 
       resolve(response);
     })
       .catch(error => {
-        // 请求失败,处理错误
-        reject(error);
+        if (error.response && error.response.status === ResponseCode.Forbidden) {
+          forbiddenMsg(message, error);
+          resolve(null);
+        } else {
+          reject(error);
+        }
       });
   });
 }
