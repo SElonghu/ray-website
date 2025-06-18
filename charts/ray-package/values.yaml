@@ -33,4 +33,4 @@ ray-website:
 
   backend:
     monitoring: "http://prometheus-k8s.monitoring.svc:9090"
-    loki: "http://ray-loki.ray.svc:3100"
+    loki: "http://ray-loki.monitoring.svc:3100"

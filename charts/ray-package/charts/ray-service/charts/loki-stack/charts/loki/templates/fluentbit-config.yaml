@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: fluentbit-config
-  namespace: default
+  namespace: monitoring
 data:
   script.lua: |-
     function process_log(tag, timestamp, record)
