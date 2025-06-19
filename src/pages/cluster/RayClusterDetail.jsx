@@ -85,9 +85,11 @@ export default function RayClusterDetail() {
         messageApi.error(`${clusterName}启动失败,${msg}`);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`${clusterName}启动失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`${clusterName}启动失败,${msg}`);
+      }
     }
   };
   const handleStopClusterDetail = async () => {
@@ -102,9 +104,11 @@ export default function RayClusterDetail() {
         messageApi.error(`${clusterName}终止失败,${msg}`);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`${clusterName}终止失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`${clusterName}终止失败,${msg}`);
+      }
     }
   };
 
@@ -137,9 +141,11 @@ export default function RayClusterDetail() {
         messageApi.error(`${clusterName}删除失败,${msg}`);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`${clusterName}删除失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`${clusterName}删除失败,${msg}`);
+      }
     }
   };
   const getClusterStatus = async () => {
@@ -153,9 +159,11 @@ export default function RayClusterDetail() {
         messageApi.error(msg);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`获取${clusterName}详情失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`获取${clusterName}详情失败,${msg}`);
+      }
     }
   };
   useEffect(() => {

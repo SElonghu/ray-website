@@ -233,9 +233,11 @@ export default function RayCluster() {
       }
     } catch (error) {
       setRayClusterTableData([]); // 数组为空
-      let msg = '';
-      msg = error.response.data.data ? `${error.response.data.msg}:${error.response.data.data}` : `${error.response.data.msg}`;
-      messageApi.error(msg);
+      if (error) {
+        let msg = '';
+        msg = error.response.data.data ? `${error.response.data.msg}:${error.response.data.data}` : `${error.response.data.msg}`;
+        messageApi.error(msg);
+      }
     }
   };
 
@@ -296,9 +298,11 @@ export default function RayCluster() {
               messageApi.error(`${startClusterNameList[index]}启动失败，${msg}`);
             }
           }).catch((error) => {
-            let msg = '';
-            msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-            messageApi.error(`${startClusterNameList[index]}启动失败，${msg}`);
+            if (error) {
+              let msg = '';
+              msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+              messageApi.error(`${startClusterNameList[index]}启动失败，${msg}`);
+            }
           });
         })
       });
@@ -431,9 +435,11 @@ export default function RayCluster() {
         messageApi.error(msg);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`创建失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`创建失败,${msg}`);
+      }
     }
   };
   useEffect(() => {

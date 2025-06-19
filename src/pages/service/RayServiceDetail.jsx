@@ -80,9 +80,11 @@ export default function RayServiceDetail() {
         messageApi.error(`${serviceName}启动失败,${msg}`);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`${serviceName}启动失败,${msg}！`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`${serviceName}启动失败,${msg}！`);
+      }
     }
   };
   const handleStopServiceDetail = async () => {
@@ -97,9 +99,11 @@ export default function RayServiceDetail() {
         messageApi.error(`${serviceName}终止失败,${msg}`);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`${serviceName}终止失败,${msg}！`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`${serviceName}终止失败,${msg}！`);
+      }
     }
   };
 
@@ -132,9 +136,11 @@ export default function RayServiceDetail() {
         messageApi.error(`${serviceName}删除失败,${msg}`);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`${serviceName}删除失败,${msg}！`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`${serviceName}删除失败,${msg}！`);
+      }
     }
   };
   const getServiceStatus = async () => {
@@ -148,9 +154,11 @@ export default function RayServiceDetail() {
         messageApi.error(msg);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`获取${serviceName}详情失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`获取${serviceName}详情失败,${msg}`);
+      }
     }
   };
   useEffect(() => {

@@ -209,9 +209,11 @@ export default function RayJob() {
       }
     } catch (error) {
       setRayJobTableData([]); // 数组为空
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`获取RayJob列表失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`获取RayJob列表失败,${msg}`);
+      }
     }
   };
 
@@ -272,9 +274,11 @@ export default function RayJob() {
               messageApi.error(`${startJobNameList[index]}启动失败，${msg}`);
             }
           }).catch((error) => {
-            let msg = '';
-            msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-            messageApi.error(`${startJobNameList[index]}启动失败，${msg}`);
+            if (error) {
+              let msg = '';
+              msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+              messageApi.error(`${startJobNameList[index]}启动失败，${msg}`);
+            }
           });
         })
       });
@@ -309,9 +313,11 @@ export default function RayJob() {
               messageApi.error(`${stopJobNameList[index]}终止失败，${msg}`);
             }
           }).catch((error) => {
-            let msg = '';
-            msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-            messageApi.error(`${stopJobNameList[index]}终止失败，${msg}`);
+            if (error) {
+              let msg = '';
+              msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+              messageApi.error(`${stopJobNameList[index]}终止失败，${msg}`);
+            }
           });
         })
       });
@@ -357,9 +363,11 @@ export default function RayJob() {
               messageApi.error(`${selectJobNameList[index]}删除失败，${msg}`);
             }
           }).catch((error) => {
-            let msg = '';
-            msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-            messageApi.error(`${selectJobNameList[index]}删除失败,${msg}`);
+            if (error) {
+              let msg = '';
+              msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+              messageApi.error(`${selectJobNameList[index]}删除失败,${msg}`);
+            }
           });
         })
       });
@@ -406,9 +414,11 @@ export default function RayJob() {
         messageApi.error(`创建失败,${msg}`);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`创建失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`创建失败,${msg}`);
+      }
     }
   };
   useEffect(() => {
