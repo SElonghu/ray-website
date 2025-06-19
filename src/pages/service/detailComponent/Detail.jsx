@@ -222,9 +222,11 @@ export default function Detail() {
         messageApi.error(`${serviceName}获取失败,${msg}`);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`${serviceName}获取失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`${serviceName}获取失败,${msg}`);
+      }
     }
   }
   useEffect(() => {

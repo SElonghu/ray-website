@@ -39,9 +39,11 @@ export default function Log() {
         messageApi.error(`获取${jobName}详情失败,${msg}`);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`获取${jobName}详情失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`获取${jobName}详情失败,${msg}`);
+      }
     }
   };
   const exportJobYaml = () => {

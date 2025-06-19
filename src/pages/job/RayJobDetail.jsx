@@ -79,9 +79,11 @@ export default function RayJobDetail() {
         messageApi.error(`${jobName}启动失败,${msg}`);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`${jobName}启动失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`${jobName}启动失败,${msg}`);
+      }
     }
   };
   const handleStopJobDetail = async () => {
@@ -96,9 +98,11 @@ export default function RayJobDetail() {
         messageApi.error(`${jobName}终止失败,${msg}`);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`${jobName}终止失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`${jobName}终止失败,${msg}`);
+      }
     }
   };
 
@@ -131,9 +135,11 @@ export default function RayJobDetail() {
         messageApi.error(`${jobName}删除失败,${msg}`);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`${jobName}删除失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`${jobName}删除失败,${msg}`);
+      }
     }
   };
   const getJobStatus = async () => {
@@ -147,9 +153,11 @@ export default function RayJobDetail() {
         messageApi.error(msg);
       }
     } catch (error) {
-      let msg = '';
-      msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
-      messageApi.error(`获取${jobName}详情失败,${msg}`);
+      if (error) {
+        let msg = '';
+        msg = JSON.stringify(error.response.data.data) !== '{}' ? `${error.response.data.msg + ':' + error.response.data.data}` : error.response.data.msg;
+        messageApi.error(`获取${jobName}详情失败,${msg}`);
+      }
     }
   };
   useEffect(() => {
