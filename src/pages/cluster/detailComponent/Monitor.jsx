@@ -12,13 +12,14 @@ import '@/styles/rayOverview.less';
 import { Select, message } from 'antd';
 import dayjs from 'dayjs';
 import OverviewEcharts from '@/components/OverviewEcharts';
-import { filterTimeValue, birthOptions, solveLokiEchartsData, solveDataAreaNumPalette, birthLokiDayTime, birthEmptyDayTime, mergeOptions } from '@/tools/utils';
+import { filterTimeValue, birthOptions, solveLokiEchartsData, solveDataAreaNumPalette, birthLokiDayTime, birthEmptyDayTime } from '@/tools/utils';
 import { getLokiQuery } from '@/api/rayApi';
 import { useState, useEffect, useCallback } from 'openinula';
 import DataDisplayList from '@/components/DataDisplayList';
 import EmptyArea from '@/components/EmptyArea';
 
 const colorList = solveDataAreaNumPalette(10000);
+let errorList = [];
 export default function Monitor({ clusterName = '' }) {
   const [startTime, setStartTime] = useState(dayjs().subtract(10, 'minute').unix());
   const [endTime, setEndTime] = useState(dayjs().unix());
@@ -64,13 +65,30 @@ export default function Monitor({ clusterName = '' }) {
         return { ...old, [type]: birthOptions(selectStep, xData, series, config, 'loki') };
       });
     } catch (error) {
-      messageApi.error(`获取${chineseLokiType[type]}指标失败！`);
+      errorList.push(chineseLokiType[type]);
     }
   };
 
-  const getGrafanaData = useCallback(() => {
+  const getGrafanaData = useCallback(async () => {
     const keys = Object.keys(lokiExp);
-    keys.forEach(item => getOriginData(item, stepValue, stepList[stepValue], startTime, endTime));
+    errorList = [];
+    messageApi.open({
+      key: 'loading',
+      type: 'loading',
+      content: 'loading...',
+      duration: 0,
+    });
+    for (const item of keys) {
+      await getOriginData(item, stepValue, stepList[stepValue], startTime, endTime);
+    }
+    setTimeout(messageApi.destroy('loading'));
+    if (errorList.length === keys.length) {
+      messageApi.error(`该功能需要先创建相关ConfigMap资源fluentbit-config,且ConfigMap和raycluster资源在相同的namespace下，请参考用户指南进行配置`);
+    } else {
+      errorList.map(errorItem => {
+        messageApi.error(`获取${errorItem}指标失败！`);
+      });
+    }
   }, [stepValue, startTime, endTime]);
 
   const renderDashboard = (legendTotal) => {

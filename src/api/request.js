@@ -28,7 +28,7 @@ export function GET(url, headers = { 'Content-Type': 'application/json' }) {
       .catch(error => {
         if (error.response && error.response.status === ResponseCode.Forbidden) {
           forbiddenMsg(message, error);
-          reject(null);
+          resolve({ status: ResponseCode.Forbidden, data: null });
         } else {
           reject(error);
         }
@@ -51,7 +51,7 @@ export function POST(url, data, headers = {}) {
       .catch(error => {
         if (error.response && error.response.status === ResponseCode.Forbidden) {
           forbiddenMsg(message, error);
-          reject(null);
+          resolve({ status: ResponseCode.Forbidden, data: null });
         } else {
           reject(error);
         }
@@ -75,7 +75,7 @@ export function DELETE(url, headers = { 'Content-Type': 'application/json' }) {
       .catch(error => {
         if (error.response && error.response.status === ResponseCode.Forbidden) {
           forbiddenMsg(message, error);
-          reject(null);
+          resolve({ status: ResponseCode.Forbidden, data: null });
         } else {
           reject(error);
         }
@@ -98,7 +98,7 @@ export function PUT(url, data, headers = { 'Content-Type': 'application/json' })
       .catch(error => {
         if (error.response && error.response.status === ResponseCode.Forbidden) {
           forbiddenMsg(message, error);
-          reject(null);
+          resolve({ status: ResponseCode.Forbidden, data: null });
         } else {
           reject(error);
         }
@@ -121,7 +121,7 @@ export function PATCH(url, data, headers = { 'Content-Type': 'application/json' 
       .catch(error => {
         if (error.response && error.response.status === ResponseCode.Forbidden) {
           forbiddenMsg(message, error);
-          reject(null);
+          resolve({ status: ResponseCode.Forbidden, data: null });
         } else {
           reject(error);
         }

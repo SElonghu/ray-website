@@ -122,7 +122,7 @@ export default function Detail() {
         type: 'cluster',
       },
       {
-        label: 'GSC端口：',
+        label: 'GCS端口：',
         value: '',
         type: '',
       },
@@ -150,22 +150,23 @@ export default function Detail() {
     try {
       const res = await getClusterDetail(clusterNameSpace, clusterName);
       if (res.data.code === ResponseCode.OK) {
+        let configData = yamlTojson(res.data.data.config_detail);
+        const headGroupSpec = configData.spec.headGroupSpec;
+        const rayHead = headGroupSpec.template.spec.containers.filter((item) => item.name !== 'fluentbit');
         detailInfo[0].value = res.data.data.name || '-';
         detailInfo[1].value = res.data.data.ray_version || '-';
         detailInfo[2].value = res.data.data.cluster_status_zhcn || '-';
         detailInfo[3].value = res.data.data.cluster_ip || '-';
-        detailInfo[4].value = res.data.data.gcs_port || '-';
+        detailInfo[4].value = rayHead[0].ports.filter(item => item.name === 'gcs-server' || item.name === 'gcs')?.[0]?.containerPort || res.data.data.gcs_port || '-';
         detailInfo[5].value = res.data.data.dashboard_port || '-';
         detailInfo[6].value = res.data.data.create_by || '-';
         detailInfo[7].value = res.data.data.create_time || '-';
         detailInfo[8].value = res.data.data.update_time || '-';
         setDetailInfo(detailInfo);
         setDetailUrl(res.data.data.dashboard_port ? `http://${prefixUrl}:${res.data.data.dashboard_port}` : '');
-        let configData = yamlTojson(res.data.data.config_detail);
-        const headGroupSpec = configData.spec.headGroupSpec;
         const workerGroupSpecs = configData.spec.workerGroupSpecs;
-        setClusterImageName(headGroupSpec.template.spec.containers[0].image.split(":")[0]);
-        setClusterImageVersion(headGroupSpec.template.spec.containers[0].image.split(":")[1]);
+        setClusterImageName(rayHead[0].image.split(":")[0]);
+        setClusterImageVersion(rayHead[0].image.split(":")[1]);
         if (Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus') && headGroupSpec.rayStartParams['num-cpus'] === '0') {
           setClusterHeadChangeWork(false)
         } else {
@@ -174,25 +175,25 @@ export default function Detail() {
         if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec, 'volumes')) {
           setClusterHeadVolumesData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.volumes)));
         }
-        if (Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0], 'volumeMounts')) {
-          setClusterHeadVolumeMountsData(jsonToYaml(JSON.stringify(headGroupSpec.template.spec.containers[0].volumeMounts)));
+        if (Object.prototype.hasOwnProperty.call(rayHead[0], 'volumeMounts')) {
+          setClusterHeadVolumeMountsData(jsonToYaml(JSON.stringify(rayHead[0].volumeMounts)));
         }
-        const isHasHeadenv = Object.prototype.hasOwnProperty.call(headGroupSpec.template.spec.containers[0], 'env');
-        if (isHasHeadenv && headGroupSpec.template.spec.containers[0].env.length > 0) {
+        const isHasHeadenv = Object.prototype.hasOwnProperty.call(rayHead[0], 'env');
+        if (isHasHeadenv && rayHead[0].env.length > 0) {
           setIsHasClusterHeadEnv(true);
         }
-        setClusterHeadEnv(isHasHeadenv ? headGroupSpec.template.spec.containers[0].resources.env : []);
+        setClusterHeadEnv(isHasHeadenv ? rayHead[0].resources.env : []);
         let clusterHeadTableSource = [];
-        const headLimitsKeys = Object.keys(headGroupSpec.template.spec.containers[0].resources.limits);
+        const headLimitsKeys = Object.keys(rayHead[0].resources.limits);
         const headNpuKeyArr = headLimitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
 
         clusterHeadTableSource.push(
           {
             type: 'head',
-            name: headGroupSpec.template.spec.containers[0].name,
-            npu: headNpuKeyArr.length ? headGroupSpec.template.spec.containers[0].resources.limits[headNpuKeyArr[0]] : '',
-            cpu: headGroupSpec.template.spec.containers[0].resources.limits.cpu,
-            memory: headGroupSpec.template.spec.containers[0].resources.limits.memory,
+            name: rayHead[0].name,
+            npu: headNpuKeyArr.length ? rayHead[0].resources.limits[headNpuKeyArr[0]] : '',
+            cpu: rayHead[0].resources.limits.cpu,
+            memory: rayHead[0].resources.limits.memory,
             maxCopy: headGroupSpec.maxReplicas,
             minCopy: headGroupSpec.minReplicas,
             npuType: headNpuKeyArr.length ? headNpuKeyArr[0] : '',
@@ -204,27 +205,28 @@ export default function Detail() {
           if (Object.prototype.hasOwnProperty.call(item.template.spec, 'volumes')) {
             setClusterWorkVolumesData(jsonToYaml(JSON.stringify(item.template.spec.volumes)));
           }
-          if (Object.prototype.hasOwnProperty.call(item.template.spec.containers[0], 'volumeMounts')) {
-            setClusterWorkVolumeMountsData(jsonToYaml(JSON.stringify(item.template.spec.containers[0].volumeMounts)));
+          const rayWorker = item.template.spec.containers.filter((item) => item.name !== 'fluentbit');
+          if (Object.prototype.hasOwnProperty.call(rayWorker[0], 'volumeMounts')) {
+            setClusterWorkVolumeMountsData(jsonToYaml(JSON.stringify(rayWorker[0].volumeMounts)));
           }
-          const limitsKeys = Object.keys(item.template.spec.containers[0].resources.limits);
+          const limitsKeys = Object.keys(rayWorker[0].resources.limits);
           const npuKeyArr = limitsKeys.filter(item => item !== 'npu' && item !== 'cpu' && item !== 'memory');
           workTableSourece.push(
             {
               type: 'worker',
-              name: item.template.spec.containers[0].name,
-              npu: npuKeyArr.length ? item.template.spec.containers[0].resources.limits[npuKeyArr[0]] : '',
-              cpu: item.template.spec.containers[0].resources.limits.cpu,
-              memory: item.template.spec.containers[0].resources.limits.memory,
+              name: rayWorker[0].name,
+              npu: npuKeyArr.length ? rayWorker[0].resources.limits[npuKeyArr[0]] : '',
+              cpu: rayWorker[0].resources.limits.cpu,
+              memory: rayWorker[0].resources.limits.memory,
               maxCopy: item.maxReplicas,
               minCopy: item.minReplicas,
               npuType: npuKeyArr.length ? npuKeyArr[0] : '',
             }
           )
           // 获取workenv
-          const isHasWodkenv = Object.prototype.hasOwnProperty.call(item.template.spec.containers[0], 'resources') && Object.prototype.hasOwnProperty.call(item.template.spec.containers[0].resources, 'env');
+          const isHasWodkenv = Object.prototype.hasOwnProperty.call(rayWorker[0], 'resources') && Object.prototype.hasOwnProperty.call(rayWorker[0].resources, 'env');
           if (isHasWodkenv) {
-            workEnvData = workEnvData.concat(item.template.spec.containers[0].resources.env);
+            workEnvData = workEnvData.concat(rayWorker[0].resources.env);
           }
         })
         if (workEnvData.length > 0) {
