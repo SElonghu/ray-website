@@ -122,7 +122,7 @@ export default function Detail() {
         type: 'cluster',
       },
       {
-        label: 'GSC端口：',
+        label: 'GCS端口：',
         value: '',
         type: '',
       },
@@ -150,21 +150,21 @@ export default function Detail() {
     try {
       const res = await getClusterDetail(clusterNameSpace, clusterName);
       if (res.data.code === ResponseCode.OK) {
+        let configData = yamlTojson(res.data.data.config_detail);
+        const headGroupSpec = configData.spec.headGroupSpec;
+        const rayHead = headGroupSpec.template.spec.containers.filter((item) => item.name !== 'fluentbit');
         detailInfo[0].value = res.data.data.name || '-';
         detailInfo[1].value = res.data.data.ray_version || '-';
         detailInfo[2].value = res.data.data.cluster_status_zhcn || '-';
         detailInfo[3].value = res.data.data.cluster_ip || '-';
-        detailInfo[4].value = res.data.data.gcs_port || '-';
+        detailInfo[4].value = rayHead[0].ports.filter(item => item.name === 'gcs-server' || item.name === 'gcs')?.[0]?.containerPort || res.data.data.gcs_port || '-';
         detailInfo[5].value = res.data.data.dashboard_port || '-';
         detailInfo[6].value = res.data.data.create_by || '-';
         detailInfo[7].value = res.data.data.create_time || '-';
         detailInfo[8].value = res.data.data.update_time || '-';
         setDetailInfo(detailInfo);
         setDetailUrl(res.data.data.dashboard_port ? `http://${prefixUrl}:${res.data.data.dashboard_port}` : '');
-        let configData = yamlTojson(res.data.data.config_detail);
-        const headGroupSpec = configData.spec.headGroupSpec;
         const workerGroupSpecs = configData.spec.workerGroupSpecs;
-        const rayHead = headGroupSpec.template.spec.containers.filter((item) => item.name !== 'fluentbit');
         setClusterImageName(rayHead[0].image.split(":")[0]);
         setClusterImageVersion(rayHead[0].image.split(":")[1]);
         if (Object.prototype.hasOwnProperty.call(headGroupSpec.rayStartParams, 'num-cpus') && headGroupSpec.rayStartParams['num-cpus'] === '0') {

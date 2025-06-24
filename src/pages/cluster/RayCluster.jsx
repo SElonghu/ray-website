@@ -15,13 +15,13 @@ import { Input, Space, Button, Dropdown, Table, Popover, ConfigProvider, message
 import { DownOutlined, UpOutlined, MoreOutlined } from '@ant-design/icons';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import UploadConfigInfoModal from '@/components/UploadConfig';
-import { sorterFirstAlphabet, filterClusterStatusValue } from '@/tools/utils';
+import { sorterFirstAlphabet, filterClusterStatusValue, yamlTojson } from '@/tools/utils';
 import DeleteInfoModal from '@/components/DeleteInfoModal';
 import Dayjs from 'dayjs';
 import zhCN from 'antd/es/locale/zh_CN';
 import '@/styles/rayService.less';
 import { filterTypeList } from '@/common/constants.js'
-import { getClusterList, deleteClusterList, addCluster, stopClusterList, restartClusterList } from '@/api/rayApi.js';
+import { getClusterList, deleteClusterList, addCluster, stopClusterList, restartClusterList, getClusterDetail } from '@/api/rayApi.js';
 export default function RayCluster() {
   const [clusterForm] = Form.useForm();
   const history = useHistory();
@@ -74,6 +74,13 @@ export default function RayCluster() {
   );
   const goAddConig = () => {
     history.push('/RayCluster/addConfig');
+  };
+
+  const solveGcsData = (data) => {
+    let configData = yamlTojson(data.config_detail);
+    const headGroupSpec = configData.spec.headGroupSpec;
+    const rayHead = headGroupSpec.template.spec.containers.filter((item) => item.name !== 'fluentbit');
+    return rayHead[0].ports.filter(item => item.name === 'gcs-server' || item.name === 'gcs')?.[0]?.containerPort;
   };
   const rayClusterColumns = [
     {
@@ -130,10 +137,10 @@ export default function RayCluster() {
       render: (_, record) => record.cluster_ip || '-',
     },
     {
-      title: 'GSC端口',
+      title: 'GCS端口',
       dataIndex: 'gcs_port',
       sorter: (a, b) => sorterFirstAlphabet(a.gcs_port, b.gcs_port),
-      render: (_, record) => record.gcs_port || '-',
+      render: (_, record) => solveGcsData(record) || record.gcs_port || '-',
     },
     {
       title: 'Dashboard端口',
@@ -202,6 +209,12 @@ export default function RayCluster() {
           let creatorArr = [];
           let creatorOption = {};
           let _data = res.data.data.items;
+          for (let item of _data) {
+            const extraResponse = await getClusterDetail(item.namespace, item.name);
+            if (extraResponse.data.code === ResponseCode.OK) {
+              item.config_detail = extraResponse.data.data.config_detail;
+            }
+          }
           _data.map((item, index) => {
             item.key = index;
             if (!Object.keys(versionOption).includes(item.ray_version)) {
