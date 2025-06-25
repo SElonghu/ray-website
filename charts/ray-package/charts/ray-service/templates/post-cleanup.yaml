@@ -21,9 +21,8 @@ spec:
         - name: cleanup-hostpath
           image: alpine:3.18.3
           securityContext:
-            privileged: true
-            runAsUser: 0
-            runAsGroup: 0
+            runAsUser: 0 #65532
+            runAsGroup: 0 #65532
           command:
             - /bin/sh
             - -c
