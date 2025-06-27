@@ -18,7 +18,7 @@ import { useState, useEffect, useCallback } from 'openinula';
 import DataDisplayList from '@/components/DataDisplayList';
 import EmptyArea from '@/components/EmptyArea';
 
-const colorList = solveDataAreaNumPalette(10000);
+const colorList = solveDataAreaNumPalette(100);
 export default function RayCharts() {
   const [startTime, setStartTime] = useState(dayjs().subtract(10, 'minute').unix());
   const [endTime, setEndTime] = useState(dayjs().unix());
