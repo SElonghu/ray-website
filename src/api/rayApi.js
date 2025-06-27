@@ -38,7 +38,7 @@ export function getClusterList() {
   const url = qs.stringifyUrl({
     url: `${commonApiPrefix().commonUrl}/raycluster/list`,
   });
-  return POST(url);
+  return GET(url);
 }
 
 // 启动cluster
@@ -89,7 +89,7 @@ export function getServiceList() {
   const url = qs.stringifyUrl({
     url: `${commonApiPrefix().commonUrl}/rayservice/list`,
   });
-  return POST(url);
+  return GET(url);
 }
 
 // 启动service接口
@@ -139,7 +139,7 @@ export function getJobList() {
   const url = qs.stringifyUrl({
     url: `${commonApiPrefix().commonUrl}/rayjob/list`,
   });
-  return POST(url);
+  return GET(url);
 }
 
 // 启动Job接口
