@@ -255,19 +255,6 @@ export function solveDataAreaNumPalette(num) {
           (window.crypto.getRandomValues(new Uint8Array(1))[0] / 256) * 255
         ),
       ].join(',')})`;
-      while (colorList.some((i) => i === color)) {
-        color = `rgb( ${[
-          Math.round(
-            (window.crypto.getRandomValues(new Uint8Array(1))[0] / 256) * 255
-          ), // 替换math.random()
-          Math.round(
-            (window.crypto.getRandomValues(new Uint8Array(1))[0] / 256) * 255
-          ),
-          Math.round(
-            (window.crypto.getRandomValues(new Uint8Array(1))[0] / 256) * 255
-          ),
-        ].join(',')})`;
-      }
       colorList.push(color);
     }
   } catch (e) {
