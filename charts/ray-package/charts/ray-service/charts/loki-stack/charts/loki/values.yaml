@@ -1,3 +1,6 @@
+nameOverride: ray-loki
+fullnameOverride: ray-loki
+
 image:
   repository: grafana/loki
   tag: 2.6.1
