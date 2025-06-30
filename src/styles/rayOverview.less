@@ -180,6 +180,9 @@ p {
   .overview_echart3{
     display: grid;
     grid-template-columns: repeat(3, 1fr) !important;
+    @media screen and (max-width: 1679px) {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
   }
   .overview_box{
     margin-top: 20px;
@@ -209,4 +212,9 @@ p {
   left: 45%;
   top: 52%;
   color :#89939B;
+}
+.overviewEcharts{
+  canvas{
+    min-width: auto;
+  }
 }

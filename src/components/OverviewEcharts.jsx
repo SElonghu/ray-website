@@ -17,14 +17,22 @@ export default function OverviewEcharts({
 }) {
   const [currentTheme, setCurrentTheme] = useLocalStorage('theme', 'light');
   const chartRef = useRef(null);
+
+  function debounce(fn, delay) {
+    let timer;
+    return function () {
+      clearTimeout(timer);
+      timer = setTimeout(fn, delay);
+    };
+  }
   useEffect(() => {
     const chartInstance = echarts.init(chartRef.current);
     chartRef.current = chartInstance;
-    window.addEventListener('resize', () => {
+    window.addEventListener('resize', debounce(() => {
       if (chartInstance) {
         chartInstance.resize();
       }
-    });
+    }));
     return () => {
       chartInstance.dispose(); // 清理chart实例
     };

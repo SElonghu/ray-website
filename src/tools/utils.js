@@ -272,10 +272,24 @@ const formatterXLabel = (step, value, type = '') => {
     returnValue = dayjs(value).format('HH:mm');
   }
   if (step.includes('d')) {
-    returnValue = dayjs(value).format('MM/DD HH:mm');
+    returnValue = dayjs(value).format('MM/DD\nHH:mm');
   }
   return returnValue;
 };
+
+function getUniformSamples(sortedArray, count = 8) {
+  if (sortedArray.length <= count) return [...sortedArray];
+  
+  const result = [];
+  const step = (sortedArray.length - 1) / (count - 1);
+  
+  for (let i = 0; i < count; i++) {
+    const index = Math.round(i * step);
+    result.push(sortedArray[index]);
+  }
+  
+  return result;
+}
 
 /**
  * 封装方法
@@ -292,6 +306,9 @@ export function birthOptions(time, xData = [], series = null, config = {}, type 
   let options = {
     xAxis: {
       type: series && series.length ? 'time' : 'category',
+      min: xData[0],
+      max: xData[xData.length - 1],
+      splitNumber: 5,
       axisLabel: {
         formatter: value => formatterXLabel(time, value, type),
       },
