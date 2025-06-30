@@ -301,7 +301,7 @@ export function birthOptions(time, xData = [], series = null, config = {}, type 
       trigger: 'axis',
     },
     grid: {
-      left: '5%',
+      left: '12%',
       top: '10%',
       bottom: '5%',
       containLabel: true,
@@ -546,7 +546,7 @@ export function solveLokiEchartsData(type, result, colorList = []) {
     xData,
     series: echartsSeries,
     legend,
-    config: { max, min, name: yName, nameLocation: 'center', nameRoate: '90', nameGap: 30, nameTextStyle: { padding: [500, 0, 0, 50] } },
+    config: { max, min, name: yName, nameLocation: 'center', nameRoate: '90', nameGap: 70, nameTextStyle: { padding: [500, 0, 0, 50] } },
   };
 };
 
