@@ -37,7 +37,7 @@ export default function Monitor({ clusterName = '' }) {
 
   const getOriginData = async (type, selectStep, step, start, end) => {
     const urls = lokiExp[type];
-    const insertText = clusterName ? `job = "${clusterName}",` : '';
+    const insertText = clusterName ? `job =~ "^${clusterName}.*",` : '';
     try {
       let finallyData = []; // s->ns
       let responses = [];

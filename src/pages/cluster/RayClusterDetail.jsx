@@ -66,7 +66,7 @@ export default function RayClusterDetail() {
     {
       key: '4',
       label: '集群健康信息',
-      children: <Monitor cluster={clusterName} />,
+      children: <Monitor clusterName={clusterName} />,
     },
   ];
   const handleClusterDetailOperation = (open) => {
