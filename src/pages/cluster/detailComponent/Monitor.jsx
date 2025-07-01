@@ -43,7 +43,7 @@ export default function Monitor({ clusterName = '' }) {
       let responses = [];
       if (urls.length) {
         responses = await Promise.allSettled(
-          urls.map(url => getLokiQuery(url.replace(/{/, `{${insertText}`), step, start * 1000000000, end * 1000000000, 1000))
+          urls.map(url => getLokiQuery(url.replace(/{/, `{${insertText}`), step, start * 1000000000, end * 1000000000, 5000))
         );
       }
       responses.map(item => {

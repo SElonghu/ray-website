@@ -110,6 +110,7 @@ p {
   .overview_echart2,.overview_echart{
     display: grid;
     grid-template-columns: repeat(2, 1fr);
+    min-width: 0;
     margin-top: 20px;
     min-height: 276px;
     .empty_data_tip{
@@ -179,7 +180,11 @@ p {
   }
   .overview_echart3{
     display: grid;
+    min-width: 0;
     grid-template-columns: repeat(3, 1fr) !important;
+    @media screen and (max-width: 1679px) {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
   }
   .overview_box{
     margin-top: 20px;
@@ -191,6 +196,7 @@ p {
     }
     .overview_echart{
       display: grid;
+      min-width: 0;
       grid-template-columns: repeat(1, 1fr) !important;
     }
     .overview_echart2,.overview_echart{
@@ -209,4 +215,25 @@ p {
   left: 45%;
   top: 52%;
   color :#89939B;
+}
+@media screen and (width: 1440px) {
+  .overviewEcharts{
+    div {
+      min-width: 448px !important;
+    }
+  }
+}
+@media screen and (max-width: 1440px) {
+  .overviewEcharts{
+    div {
+      width: 448px !important;
+    }
+  }
+}
+@media screen and (width: 1680px) {
+  .overviewEcharts{
+    div {
+      width: 500px !important;
+    }
+  }
 }
