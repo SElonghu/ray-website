@@ -277,17 +277,17 @@ const formatterXLabel = (step, value, type = '') => {
   return returnValue;
 };
 
-function getUniformSamples(sortedArray, count = 8) {
+function getUniformSamples(sortedArray, count = 5) {
   if (sortedArray.length <= count) return [...sortedArray];
-  
+
   const result = [];
   const step = (sortedArray.length - 1) / (count - 1);
-  
+
   for (let i = 0; i < count; i++) {
     const index = Math.round(i * step);
     result.push(sortedArray[index]);
   }
-  
+
   return result;
 }
 
@@ -305,7 +305,7 @@ export function birthOptions(time, xData = [], series = null, config = {}, type 
   });
   let options = {
     xAxis: {
-      type: series && series.length ? 'time' : 'category',
+      type: series && series.length ? 'time' : 'time',
       min: xData[0],
       max: xData[xData.length - 1],
       splitNumber: 5,
