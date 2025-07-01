@@ -32,4 +32,4 @@ data:
     - name: Loki
       type: loki
       access: proxy
-      url: http://{{ .Release.Name }}-loki.monitoring.svc:3100
+      url: http://ray-loki.monitoring.svc:3100
