@@ -25,22 +25,14 @@ export default function OverviewEcharts({
       timer = setTimeout(fn, delay);
     };
   }
-  useEffect(() => {
-    const chartInstance = echarts.init(chartRef.current);
-    chartRef.current = chartInstance;
-    window.addEventListener('resize', debounce(() => {
-      if (chartInstance) {
-        chartInstance.resize();
-      }
-    }));
-    return () => {
-      chartInstance.dispose(); // 清理chart实例
-    };
-  }, []);
 
   useEffect(() => {
-    const chart = chartRef.current;
-    if (chart && overOption) {
+    const chartDom = chartRef.current;
+    if (!chartDom) return;
+
+    const chartInstance = echarts.init(chartDom);
+
+    if (chartInstance && overOption) {
       let newOption = { ...overOption };
       if (currentTheme === 'dark') {
         newOption = {
@@ -54,8 +46,23 @@ export default function OverviewEcharts({
           }
         }
       }
-      chart.setOption(newOption, true);
+      chartInstance.setOption(newOption, true);
     }
+
+    const handleResize = () => {
+      chartInstance.resize();
+    };
+
+    const debouncedResize = debounce(handleResize, 100);
+    window.addEventListener('resize', debouncedResize);
+
+    chartInstance.resize();
+
+    return () => {
+      window.removeEventListener('resize', debouncedResize);
+      chartInstance.dispose();
+    };
   }, [JSON.stringify(overOption), currentTheme]);
+
   return <div className='overviewEcharts' ref={chartRef} style={{ width: '100%', height: echartHeight }}></div>;
 }
