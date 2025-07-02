@@ -5,6 +5,7 @@ ray-service:
         domain: 192.168.100.198
 
     service:
+      type: ClusterIP
       nodePort: 30005
 
     openFuyao: true
@@ -27,7 +28,7 @@ ray-website:
       pullPolicy: Always
 
   service:
-    type: NodePort
+    type: ClusterIP
     port: 8080
     nodePort: 30002
 
