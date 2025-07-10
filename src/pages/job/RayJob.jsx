@@ -171,7 +171,7 @@ export default function RayJob() {
             trigger="click"
             open={popOpenJob === record.key}
             onOpenChange={newOpen => newOpen ? setPopOpenJob(record.key) : setPopOpenJob('')}>
-            <MoreOutlined style={{ color: '#346ac4' }} className={`common_antd_icon`} />
+            <MoreOutlined style={{ color: '#3f66f5' }} className={`common_antd_icon`} />
           </Popover>
         </Space>
       ),

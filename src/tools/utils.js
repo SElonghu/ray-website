@@ -108,7 +108,7 @@ export function filterServiceStatusValue(data) {
       background = '#e7434a';
       break;
     case '重启中':
-      background = '#346ac4';
+      background = '#3f66f5';
       break;
     case '服务部署中':
       background = '#715afb';
@@ -139,7 +139,7 @@ export function filterJobStatusValue(data) {
       background = '#77aef7';
       break;
     case '重试中':
-      background = '#346ac4';
+      background = '#3f66f5';
       break;
     case '暂停中':
       background = '#cccccc';

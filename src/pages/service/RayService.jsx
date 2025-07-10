@@ -159,7 +159,7 @@ export default function RayService() {
             trigger="click"
             open={popOpenService === record.key}
             onOpenChange={newOpen => newOpen ? setPopOpenService(record.key) : setPopOpenService('')}>
-            <MoreOutlined style={{ color: '#346ac4' }} className={`common_antd_icon`} />
+            <MoreOutlined style={{ color: '#3f66f5' }} className={`common_antd_icon`} />
           </Popover>
         </Space>
       ),

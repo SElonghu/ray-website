@@ -192,7 +192,7 @@ export default function RayCluster() {
             trigger="click"
             open={popOpen === record.name}
             onOpenChange={newOpen => newOpen ? setPopOpen(record.name) : setPopOpen('')}>
-            <MoreOutlined style={{ color: '#346ac4' }} className={`common_antd_icon`} />
+            <MoreOutlined style={{ color: '#3f66f5' }} className={`common_antd_icon`} />
           </Popover>
         </Space>
       ),
