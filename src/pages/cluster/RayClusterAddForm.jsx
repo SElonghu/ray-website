@@ -394,7 +394,7 @@ export default function RayClusterAddForm() {
         clusterWorkTableData.length > 1 ? (
           <ConfigProvider locale={zhCN}>
             <Popconfirm title="确认删除?" onConfirm={() => handleDeleteWorkTable(record.key)}>
-              <DeleteOutlined style={{ color: '#346ac4' }} />
+              <DeleteOutlined style={{ color: '#3f66f5' }} />
             </Popconfirm>
           </ConfigProvider>
         ) : <DeleteOutlined style={{ color: '#89939b' }} />,
@@ -706,7 +706,7 @@ export default function RayClusterAddForm() {
                     >
                       <Input className='defaultClusterAddForm' style={{ width: '320px' }} placeholder="请输入值" />
                     </Form.Item>
-                    <DeleteOutlined className='defaultClusterAddForm' style={{ color: '#346ac4' }} onClick={() => remove(name)} />
+                    <DeleteOutlined className='defaultClusterAddForm' style={{ color: '#3f66f5' }} onClick={() => remove(name)} />
                   </Space>
                 ))}
                 <Form.Item>
@@ -795,7 +795,7 @@ export default function RayClusterAddForm() {
                     >
                       <Input className='defaultClusterAddForm2' style={{ width: '320px' }} placeholder="请输入值" />
                     </Form.Item>
-                    <DeleteOutlined className='defaultClusterAddForm2' style={{ color: '#346ac4' }} onClick={() => remove(name)} />
+                    <DeleteOutlined className='defaultClusterAddForm2' style={{ color: '#3f66f5' }} onClick={() => remove(name)} />
                   </Space>
                 ))}
                 <Form.Item>

@@ -393,7 +393,7 @@ export default function RayJobAddForm() {
         jobWorkTableData.length > 1 ? (
           <ConfigProvider locale={zhCN}>
             <Popconfirm title="确认删除?" onConfirm={() => handleDeleteJobWorkTable(record.key)}>
-              <DeleteOutlined style={{ color: '#346ac4' }} />
+              <DeleteOutlined style={{ color: '#3f66f5' }} />
             </Popconfirm>
           </ConfigProvider>
         ) : <DeleteOutlined style={{ color: '#89939b' }} />,
@@ -678,7 +678,7 @@ export default function RayJobAddForm() {
                     >
                       <Input style={{ width: '320px' }} placeholder="请输入值" />
                     </Form.Item>
-                    <DeleteOutlined style={{ color: '#346ac4' }} onClick={() => remove(name)} />
+                    <DeleteOutlined style={{ color: '#3f66f5' }} onClick={() => remove(name)} />
                   </Space>
                 ))}
                 <Form.Item>
@@ -782,7 +782,7 @@ export default function RayJobAddForm() {
                     >
                       <Input className='defaultJobAddForm' style={{ width: '320px' }} placeholder="请输入值" />
                     </Form.Item>
-                    <DeleteOutlined style={{ color: '#346ac4' }} onClick={() => remove(name)} />
+                    <DeleteOutlined style={{ color: '#3f66f5' }} onClick={() => remove(name)} />
                   </Space>
                 ))}
                 <Form.Item>
@@ -871,7 +871,7 @@ export default function RayJobAddForm() {
                       >
                         <Input className='defaultJobAddForm2' style={{ width: '320px' }} placeholder="请输入值" />
                       </Form.Item>
-                      <DeleteOutlined className='defaultJobAddForm2' style={{ color: '#346ac4' }} onClick={() => remove(name)} />
+                      <DeleteOutlined className='defaultJobAddForm2' style={{ color: '#3f66f5' }} onClick={() => remove(name)} />
                     </Space>
                   ))}
                   <Form.Item>

@@ -257,9 +257,9 @@ export default function Detail() {
   return <div className="detail">
     {contextHolder}
     <p className='detail_dashboard'>
-      <InfoCircleOutlined style={{ color: '#346ac4', margin: '0 12px 0 32px' }} />
+      <InfoCircleOutlined style={{ color: '#3f66f5', margin: '0 12px 0 32px' }} />
       监控详情请前往
-      <a href={detailUrl} target='_blank' style={{ color: '#346ac4' }}>Ray Dashboard</a>
+      <a href={detailUrl} target='_blank' style={{ color: '#3f66f5' }}>Ray Dashboard</a>
       查看
     </p>
     <div className='ray_detail_info detail_common_content'>
