@@ -12,7 +12,7 @@ ray-service:
 
     images:
       core:
-        repository: harbor.openfuyao.com/openfuyao/ray-service
+        repository: cr.openfuyao.cn/openfuyao/ray-service
         pullPolicy: Always
 
 ray-website:
@@ -21,10 +21,10 @@ ray-website:
 
   images:
     core:
-      repository: harbor.openfuyao.com/openfuyao/ray-website
+      repository: cr.openfuyao.cn/openfuyao/ray-website
       pullPolicy: Always
     oauthProxy:
-      repository: harbor.openfuyao.com/openfuyao/oauth-proxy
+      repository: cr.openfuyao.cn/openfuyao/oauth-proxy
       pullPolicy: Always
 
   service:
