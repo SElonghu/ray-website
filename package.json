@@ -42,7 +42,7 @@
     "http-proxy-middleware": "^3.0.3",
     "postcss": "^8.4.38",
     "postcss-prefix-selector": "^1.16.1",
-    "vite": "^4.2.1",
+    "vite": "^4.5.13",
     "vite-plugin-css-injected-by-js": "^3.5.1",
     "vite-plugin-qiankun": "^1.0.15"
   }
