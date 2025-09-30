@@ -14,7 +14,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: cleanup
-          image: hub.oepkgs.net/openfuyao/bitnami/kubectl:1.28
+          image: cr.openfuyao.cn/openfuyao/bitnami/kubectl:1.28
           securityContext:
             runAsUser: 0 #65532
             runAsGroup: 0 #65532
