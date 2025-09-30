@@ -99,7 +99,7 @@ livenessProbe:
 
 image:
   # -- The Docker registry
-  registry: hub.oepkgs.net/openfuyao
+  registry: cr.openfuyao.cn/openfuyao
   # -- Docker image repository
   repository: grafana/grafana
   # Overrides the Grafana image tag whose default is the chart appVersion
@@ -123,7 +123,7 @@ testFramework:
   # hookType: test
   image:
     # -- The Docker registry
-    registry: hub.oepkgs.net/openfuyao
+    registry: cr.openfuyao.cn/openfuyao
     repository: bats/bats
     tag: "v1.4.1"
   imagePullPolicy: IfNotPresent
@@ -187,7 +187,7 @@ extraLabels: {}
 
 downloadDashboardsImage:
   # -- The Docker registry
-  registry: hub.oepkgs.net/openfuyao
+  registry: cr.openfuyao.cn/openfuyao
   repository: curlimages/curl
   tag: 8.9.1
   sha: ""
@@ -459,7 +459,7 @@ initChownData:
   ##
   image:
     # -- The Docker registry
-    registry: hub.oepkgs.net/openfuyao
+    registry: cr.openfuyao.cn/openfuyao
     repository: library/busybox
     tag: "1.31.1"
     sha: ""
@@ -1349,7 +1349,7 @@ imageRenderer:
   renderingCallbackURL: ""
   image:
     # -- The Docker registry
-    registry: hub.oepkgs.net/openfuyao
+    registry: cr.openfuyao.cn/openfuyao
     # image-renderer Image repository
     repository: grafana/grafana-image-renderer
     # image-renderer Image tag

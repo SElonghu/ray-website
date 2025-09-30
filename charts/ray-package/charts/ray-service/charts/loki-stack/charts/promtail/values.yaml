@@ -89,7 +89,7 @@ initContainer: []
 
 image:
   # -- The Docker registry
-  registry: hub.oepkgs.net/openfuyao
+  registry: cr.openfuyao.cn/openfuyao
   # -- Docker image repository
   repository: grafana/promtail
   # -- Overrides the image tag whose default is the chart's appVersion
@@ -584,7 +584,7 @@ sidecar:
     enabled: false
     image:
       # -- The Docker registry for sidecar config-reloader
-      registry: hub.oepkgs.net/openfuyao
+      registry: cr.openfuyao.cn/openfuyao
       # -- Docker image repository for sidecar config-reloader
       repository: jimmidyson/configmap-reload
       # -- Docker image tag for sidecar config-reloader
